@@ -396,3 +396,104 @@
 /* Checkout estruturado: informa prontidão sem abrir cobrança antes da ativação. */
 .checkout-page { min-height: 100vh; background: var(--paper); color: var(--ink); }.checkout-main { width: min(100% - 64px, 1080px); margin: 0 auto; padding: 76px 0 90px; }.checkout-hero { max-width: 650px; padding: 0 0 50px 18px; border-left: 3px solid var(--coral); }.checkout-hero h1 { margin: 12px 0 17px; font-family: var(--font-display); font-size: clamp(46px, 6vw, 75px); line-height: .92; letter-spacing: -.07em; }.checkout-hero h1 em { color: var(--coral); font-style: normal; }.checkout-hero p { color: #587176; line-height: 1.65; }.checkout-grid { display: grid; grid-template-columns: 1.35fr .85fr; gap: 42px; align-items: start; }.checkout-steps { display: grid; border-top: 1px solid rgba(14, 92, 100, .18); }.checkout-steps section { display: grid; grid-template-columns: 55px 1fr; gap: 16px; padding: 27px 0; border-bottom: 1px solid rgba(14, 92, 100, .18); }.checkout-step { color: var(--coral); font-size: 12px; font-weight: 900; }.checkout-steps h2 { margin: 0 0 13px; font-family: var(--font-display); font-size: 26px; letter-spacing: -.04em; }.checkout-detail { display: flex; gap: 12px; color: var(--teal); }.checkout-detail span { display: grid; gap: 4px; color: #587176; font-size: 13px; line-height: 1.5; }.checkout-detail strong { color: var(--teal); }.checkout-summary { padding: 28px; background: #e1f0eb; }.checkout-item { display: grid; grid-template-columns: 25px 1fr auto; gap: 8px; padding: 14px 0; border-bottom: 1px solid rgba(14, 92, 100, .15); }.checkout-item > span { color: var(--coral); font-size: 12px; font-weight: 900; }.checkout-item p { display: grid; gap: 4px; margin: 0; color: var(--teal); font-size: 13px; font-weight: 700; line-height: 1.3; }.checkout-item small { color: #587176; font-size: 10px; font-weight: 500; }.checkout-item strong { font-size: 12px; }.checkout-total { display: flex; justify-content: space-between; padding: 19px 0; color: var(--teal); }.checkout-total strong { font-size: 19px; }.checkout-status { display: flex; gap: 9px; padding: 13px; background: #fff7ef; color: var(--teal); }.checkout-status p { display: grid; gap: 3px; margin: 0; font-size: 11px; line-height: 1.5; }.checkout-summary .outline-link { display: inline-flex; margin-top: 22px; }.checkout-location { display: flex; gap: 13px; align-items: center; margin-top: 43px; padding: 22px 25px; border: 1px solid rgba(14, 92, 100, .18); color: var(--teal); }.checkout-location div { display: grid; gap: 4px; }.checkout-location span { color: #587176; font-size: 12px; }.checkout-empty { display: grid; justify-items: start; gap: 15px; padding: 47px; border: 1px dashed rgba(14, 92, 100, .3); }.checkout-empty h2 { margin: 0; font-family: var(--font-display); font-size: 28px; }
 @media (max-width: 760px) { .checkout-main { width: min(100% - 32px, 1080px); padding: 55px 0 65px; }.checkout-grid { grid-template-columns: 1fr; gap: 30px; }.checkout-summary { padding: 22px; }.checkout-location { align-items: flex-start; } }
+
+/* Farmaville Signature — storefront refinement. Brand tokens from Mascote V2. */
+:root {
+  --primary: #01697a;
+  --teal: #01697a;
+  --ink: #192a42;
+  --foreground: #192a42;
+  --background: #f7f9fa;
+  --paper: #f7f9fa;
+  --accent: #e90311;
+  --coral: #e90311;
+  --ring: #01697a;
+  --radius: .85rem;
+}
+.pharmacy-app { overflow-x: clip; }
+.pharmacy-header { min-height: 100px; gap: clamp(12px, 3vw, 36px); }
+.pharmacy-header .brand-logo { width: 124px; max-height: 76px; background: white; }
+.pharmacy-topbar { font-size: 11px; }
+.pharmacy-header .search-bar { border-radius: 12px; min-height: 48px; max-width: none; background: #edf4f5; }
+.pharmacy-header .search-bar input { font-size: 14px; }
+.header-tools button, .category-nav a { font-size: 12px; }
+.category-nav-inner { gap: clamp(12px, 3vw, 30px); }
+.pharmacy-hero.signature-hero { min-height: 0; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 26px; align-items: stretch; padding: 28px 0; }
+.signature-hero .hero-content { background: #01697a; border-radius: 26px; padding: clamp(30px, 4vw, 64px); max-width: none; color: white; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.signature-hero .hero-eyebrow { color: #fff; font-size: 12px; letter-spacing: .04em; }
+.signature-hero .hero-content h1 { font-size: clamp(42px, 5.1vw, 76px); margin: 24px 0; letter-spacing: -.065em; line-height: 1.03; }
+.signature-hero .hero-content h1 em { color: #fff; }
+.signature-hero .hero-content > p { color: #f2fafb; line-height: 1.6; font-size: 16px; margin-bottom: 24px; }
+.signature-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.signature-hero-actions .button { background: #fff; color: #01697a; border-radius: 10px; min-height: 48px; }
+.signature-hero-actions .outline-link { color: #fff; border-color: #fff; }
+.signature-hero-trust { margin-top: 27px; display: flex; align-items: center; gap: 9px; font-size: 12px; color: #f2fafb; }
+.signature-showroom { position: relative; min-height: 410px; overflow: hidden; border-radius: 26px; isolation: isolate; background: #e4f1f3; }
+.signature-showroom > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; }
+.signature-showroom-overlay { position: absolute; inset: auto 18px 18px; background: white; padding: 16px 18px; border-radius: 16px; display: flex; gap: 15px; align-items: center; justify-content: space-between; color: #01697a; box-shadow: 0 8px 28px #192a4222; }
+.signature-showroom-overlay span, .signature-showroom-overlay button { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+.signature-showroom-overlay button { background: none; border: 0; color: #01697a; }
+.service-ribbon { background: #01697a; }
+.service-ribbon svg { color: white; }
+.category-card { border-radius: 18px; background: white; border-color: #dce7eb; min-height: 128px; }
+.category-card strong { font-size: 14px; }
+.category-card:hover { border-color: #01697a; }
+.catalog-header h2, .section-intro h2, .offers-heading h2, .care-copy h2, .mascot-copy h2 { font-size: clamp(30px, 4vw, 55px); line-height: 1.06; letter-spacing: -.055em; }
+.catalog-filters { flex-wrap: wrap; max-height: none; overflow: visible; }
+.catalog-filters button { border-radius: 8px; }
+.catalog-item { border-radius: 14px; padding: 20px; min-height: 205px; }
+.catalog-item h3 { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.catalog-item p, .catalog-item-bottom span { font-size: 11px; color: #52686e; }
+.catalog-item-bottom strong { color: #b9000c; font-size: 22px; }
+.catalog-group { color: #01697a; }
+.product-card { border-radius: 16px; overflow: hidden; }
+.signature-product-placeholder { min-height: 160px; height: 100%; width: 100%; padding: 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; background: #edf4f5; color: #52686e; font-size: 13px; }
+.signature-product-placeholder svg { color: #01697a; }
+.product-detail-media .signature-product-placeholder { min-height: 360px; }
+.quick-view-media .signature-product-placeholder { min-height: 100%; }
+.care-image { transform: none; border-radius: 22px; padding: 0; overflow: hidden; }
+.care-image img, .info-story > img { object-position: 45% 63%; }
+.care-image > span { display: none; }
+.mascot-visual { border-radius: 22px; overflow: hidden; background: #edf4f5; min-height: 0; padding: 24px; }
+.mascot-visual::before { display: none; }
+.signature-mascot-pose, .signature-mascot-avatar { display: block; flex-shrink: 0; background-image: url('/farmaville/mascote-v2.webp'); background-repeat: no-repeat; background-size: 654.3% auto; background-position: 2.45% 94.4%; aspect-ratio: 313 / 470; }
+.signature-mascot-pose { width: min(100%, 220px); border-radius: 18px; }
+.signature-mascot-avatar { width: 52px; border-radius: 8px; }
+.signature-assistant-options { display: grid; gap: 8px; margin: 20px 0; }
+.signature-assistant-options > * { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: white; border: 1px solid #d6e3e6; color: #01697a; padding: 13px 16px; text-decoration: none; border-radius: 10px; font-size: 14px; font-weight: 750; }
+.signature-assistant-options > *:hover { border-color: #01697a; }
+.whatsapp-float { background: #01697a; }
+@media (max-width: 760px) {
+  .pharmacy-header .brand-logo { width: 92px; max-height: 58px; }
+  .pharmacy-hero.signature-hero { grid-template-columns: minmax(0,1fr); padding: 15px 0 20px; gap: 12px; }
+  .signature-hero .hero-content { padding: 28px 23px; border-radius: 18px; }
+  .signature-hero .hero-content h1 { font-size: clamp(39px, 10vw, 60px); margin: 17px 0; }
+  .signature-showroom { min-height: 300px; border-radius: 18px; }
+  .signature-showroom-overlay { inset: auto 10px 10px; padding: 12px; }
+  .signature-showroom-overlay span,.signature-showroom-overlay button { font-size: 11px; }
+  .catalog-item { padding: 14px; min-height: 200px; }
+  .catalog-item h3 { font-size: 12px; }
+  .catalog-item-bottom strong { font-size: 17px; }
+  .signature-hero-actions { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pharmacy-app *, .pharmacy-app *::before, .pharmacy-app *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+.signature-assistant-launch { position: fixed; bottom: 20px; left: 22px; z-index: 20; display: flex; align-items:center; gap: 9px; border: 1px solid #dce7eb; background: #fff; padding: 7px 15px 7px 7px; border-radius: 16px; box-shadow: 0 6px 22px #192a4226; color: #01697a; font-weight: 750; font-size: 13px; }
+.signature-assistant-launch .signature-mascot-avatar { width: 32px; aspect-ratio: 313 / 470; }
+.signature-assistant-dialog { max-height: min(88vh, 680px); overflow-y: auto; border-radius: 20px; color: #192a42; }
+.signature-assistant-greeting { display: flex; align-items: center; gap: 14px; }
+.signature-assistant-greeting p { font-size: 14px; line-height: 1.55; background: #edf4f5; padding: 14px; border-radius: 12px; }
+.signature-assistant-search { display: grid; gap: 8px; font-size: 13px; }
+.signature-assistant-search label { font-weight: 700; }
+.signature-assistant-search > div { display: flex; align-items: center; gap: 6px; border: 1px solid #c8dcdf; border-radius: 10px; }
+.signature-assistant-search input { padding: 12px; width: 100%; min-width: 0; }
+.signature-assistant-search button { background: #01697a; color: white; border-radius: 8px; padding: 12px; margin: 4px; }
+.signature-assistant-results { display: grid; gap: 8px; font-size: 13px; }
+.signature-assistant-results a, .signature-assistant-results button { text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #01697a; border: 1px solid #dce7eb; border-radius: 10px; padding: 10px; }
+.signature-assistant-dialog .signature-assistant-options { margin: 0; }
+@media (max-width: 480px) { .signature-assistant-launch { left: 10px; bottom: 12px; padding: 5px 9px; font-size: 11px; } .signature-assistant-launch .signature-mascot-avatar { width: 25px; } }
+.category-card small { font-size: 12px; color: #52686e; }
+.category-card .category-icon { background: #e6f1f3 !important; color: #01697a !important; }
+.category-card:nth-child(3) .category-icon { background: #fff0f0 !important; color: #b9000c !important; }

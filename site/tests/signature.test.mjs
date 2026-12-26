@@ -1,0 +1,58 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { normalizeText, groupKey, groupName, matchesDepartment, matchesProductQuery } from "../client/src/lib/signature-catalog.ts";
+
+test("accent-insensitive name matching", () => {
+  assert.equal(normalizeText("ÁGUA OXIGENADA"), "agua oxigenada");
+  assert.equal(matchesProductQuery({code:"123",name:"ÁGUA OXIGENADA",laboratory:"FARMAX",group:"PERFUMARIA"}, "agua farmax"), true);
+});
+test("SKU and out-of-catalog terms", () => {
+  const item = {code:"20601",name:"ABS INTIMUS",laboratory:"UNILEVER",group:"PERFUMARIA"};
+  assert.equal(matchesProductQuery(item,"20601"), true);
+  assert.equal(matchesProductQuery(item,"INTIMUS"), true);
+  assert.equal(matchesProductQuery(item,"inexistente"), false);
+  assert.equal(matchesProductQuery(item,""), true);
+});
+test("unifies both generic labels", () => {
+  assert.equal(groupKey("GENERICO"), groupKey("GENÉRICOS"));
+  assert.equal(groupName(groupKey("GENERICO")), "Genéricos");
+});
+test("departments retain generics, references and similar groups", () => {
+  for (const g of ["GENERICO","GENERICOS","ETICO","SIMILAR/BONIFICADO","SIMILAR ONEROSO"]) assert.ok(matchesDepartment(g,"MEDICAMENTOS"));
+  assert.equal(matchesDepartment("PERFUMARIA","MEDICAMENTOS"),false);
+});
+test("department baby and supplement maps", () => {
+  assert.ok(matchesDepartment("FRALDAS","BEBE")); assert.ok(matchesDepartment("LEITES","BEBE"));
+  assert.ok(matchesDepartment("SUPLEMENTAÇÃO","VITAMINAS_SUPLEMENTOS"));
+  assert.ok(matchesDepartment("VITAMINAS","VITAMINAS_SUPLEMENTOS"));
+  assert.ok(matchesDepartment("CONVENIÊNCIA","TODOS"));
+});
+test("asset paths exist and match WebP signature", () => {
+  for(const name of ["logo.webp","lucas.webp","fachada.webp","mascote-v2.webp"]) {
+    const data=readFileSync(new URL("../client/public/farmaville/"+name,import.meta.url));
+    assert.equal(data.subarray(0,4).toString(),"RIFF");
+    assert.equal(data.subarray(8,12).toString(),"WEBP");
+  }
+});
+test("modified pages no longer reference missing Manus assets", () => {
+  const pages = new URL("../client/src/pages/",import.meta.url);
+  for (const name of ["Home","Product","About","FAQ","Privacy","Cart","Checkout","Account","Wishlist"]) {
+    const content=readFileSync(new URL(name+".tsx",pages),"utf8");
+    assert.ok(!content.includes("/manus-storage/"),name);
+  }
+});
+test("newsletter does not claim unimplemented registration", () => {
+  const home=readFileSync(new URL("../client/src/pages/Home.tsx",import.meta.url),"utf8");
+  assert.ok(!home.includes("Cadastro recebido"));
+  assert.ok(home.includes("programa de novidades está em preparação"));
+});
+
+test("the storefront retains all 1,216 unique SKUs", async () => {
+  const { catalog } = await import("../client/src/data/catalog.ts");
+  assert.equal(catalog.length, 1216);
+  assert.equal(new Set(catalog.map(item => item.code)).size, 1216);
+  assert.ok(catalog.filter(item => matchesDepartment(item.group,"MEDICAMENTOS")).length > 0);
+  assert.ok(catalog.filter(item => matchesDepartment(item.group,"BEBE")).length > 0);
+});

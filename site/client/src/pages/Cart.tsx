@@ -31,7 +31,7 @@ export default function Cart() {
   return <div className="cart-page">
     <header className="product-page-header">
       <div className="page-header-side"><Link href="/#catalogo" className="back-link"><ArrowLeft size={16} /> Continuar comprando</Link></div>
-      <Link href="/" className="product-page-brand"><img src="/manus-storage/logo-oficial_5f581676.png" alt="Farmaville Farmácia" /></Link>
+      <Link href="/" className="product-page-brand"><img src="/farmaville/logo.webp" alt="Farmaville Farmácia" /></Link>
       <Link href="/desejos" className="product-cart-link">Desejos <BookHeart size={18} /></Link>
     </header>
     <main className="cart-layout">
