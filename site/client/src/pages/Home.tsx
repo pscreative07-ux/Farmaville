@@ -7,6 +7,7 @@ import { catalog } from "@/data/catalog";
 import { useShop } from "@/contexts/ShopContext";
 import CartDrawer from "@/components/CartDrawer";
 import SignatureAssistant from "@/components/SignatureAssistant";
+import ShowroomExperience from "@/components/ShowroomExperience";
 import { notifyProductAdded } from "@/lib/shop-feedback";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { startLogin } from "@/const";
@@ -14,22 +15,11 @@ import { groupKey, groupName, matchesDepartment, matchesProductQuery } from "@/l
 
 const logoImage = "/farmaville/logo.webp";
 const heroImage = "/farmaville/fachada.webp";
-const careImage = "/farmaville/lucas.webp";
 const whatsappUrl = "https://wa.me/5562991089398?text=" + encodeURIComponent("Olá, Farmaville! Gostaria de enviar uma receita para avaliação.");
 const contactUrl = "https://wa.me/5562991089398?text=" + encodeURIComponent("Olá, Farmaville! Gostaria de falar com a equipe.");
 const instagramUrl = "https://instagram.com/farmaville.farmacia";
 const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Av.+Goiás,+2641,+Vila+Brasil,+Anápolis,+GO,+75144-355";
 const catalogScrollKey = "farmaville-catalog-scroll";
-
-const categories = [
-  { name: "Medicamentos", group: "MEDICAMENTOS", icon: HeartPulse, tone: "teal" },
-  { name: "Vitaminas", group: "VITAMINAS_SUPLEMENTOS", icon: Sparkles, tone: "mint" },
-  { name: "Beleza e perfumaria", group: "PERFUMARIA", icon: Heart, tone: "coral" },
-  { name: "Bebê e criança", group: "BEBE", icon: Baby, tone: "yellow" },
-  { name: "Limpeza", group: "LIMPEZA", icon: PackageCheck, tone: "blue" },
-];
-
-const departmentCounts = new Map(categories.map(category => [category.group, catalog.filter(item => matchesDepartment(item.group, category.group)).length]));
 
 const featuredConfig = [
   { code: "1431901", tag: "seleção da loja" },
@@ -244,7 +234,7 @@ export default function Home() {
     window.setTimeout(() => setQuickViewAdded(false), 1800);
   };
 
-  return <div className="pharmacy-app">
+  return <div className="pharmacy-app showroom-rc3">
     <div className="pharmacy-topbar"><span><Truck size={14} /> Entrega e retirada com confirmação da loja</span><span className="topbar-separator" /><span>Atendimento farmacêutico</span><a href={contactUrl} target="_blank" rel="noreferrer">Fale com a equipe <ArrowUpRight size={13} /></a></div>
     <header className="pharmacy-header">
       <a className="pharmacy-brand" href="#inicio" onClick={() => go("inicio")}><Logo /></a>
@@ -255,26 +245,7 @@ export default function Home() {
     <nav className={menuOpen ? "category-nav is-open" : "category-nav"} aria-label="Categorias"><div className="category-nav-inner"><a href="#categorias" onClick={() => setMenuOpen(false)}>Departamentos</a><a href="#ofertas" onClick={() => setMenuOpen(false)}>Seleção da loja</a><a href="#catalogo" onClick={() => setMenuOpen(false)}>Catálogo</a><a href="#servicos" onClick={() => setMenuOpen(false)}>Serviços de saúde</a><a href="#cuidado" onClick={() => setMenuOpen(false)}>Guia de cuidado</a><a href="#programa" onClick={() => setMenuOpen(false)}>Programa Farmaville</a></div></nav>
 
     <main>
-      <section className="pharmacy-hero signature-hero" id="inicio">
-        <div className="hero-content">
-          <div className="hero-eyebrow"><MapPin size={15} /> Anápolis • Goiás</div>
-          <h1>Saúde de perto.<br/><em>Cuidado de verdade.</em></h1>
-          <p>Encontre o que precisa e conte com quem conhece você. A sua farmácia, da loja ao celular.</p>
-          <div className="signature-hero-actions">
-            <button type="button" className="button button-dark" onClick={() => go("categorias")}>Explorar produtos <ArrowRight size={17}/></button>
-            <a href={contactUrl} target="_blank" rel="noreferrer" className="outline-link">Falar com a equipe <ArrowUpRight size={16}/></a>
-          </div>
-          <div className="signature-hero-trust"><BadgeCheck size={19}/> Orientação farmacêutica e compra assistida</div>
-        </div>
-        <div className="signature-showroom">
-          <img src={careImage} alt="Lucas Antônio, farmacêutico da Farmaville, dentro da loja" fetchPriority="high" />
-          <div className="signature-showroom-overlay">
-            <div><span className="portrait-name">Lucas Antônio</span><small>Farmacêutico · Farmaville</small></div><a href={contactUrl} target="_blank" rel="noreferrer" aria-label="Falar com a equipe Farmaville"><ArrowUpRight size={24}/></a>
-          </div>
-        </div>
-      </section>
-      <section className="service-ribbon"><div><Truck size={22} /><span><strong>Entrega local</strong>Condições confirmadas no pedido</span></div><div><Stethoscope size={22} /><span><strong>Orientação farmacêutica</strong>Conte com quem entende</span></div><div><Clock3 size={22} /><span><strong>Retire na loja</strong>Disponibilidade a confirmar</span></div></section>
-      <section className="categories-section" id="categorias"><div className="section-intro"><div><h2>O que você está <em>buscando?</em></h2></div><button className="outline-link" type="button" onClick={() => handleCategory("TODOS", "Catálogo")}>Ver todo o catálogo <ArrowRight size={16}/></button></div><div className="category-grid">{categories.map(({ name, group, icon: Icon, tone }) => <button type="button" className={`category-card ${tone}`} key={name} onClick={() => handleCategory(group, name)}><span className="category-icon"><Icon size={29} strokeWidth={1.65}/></span><span className="category-text"><strong>{name}</strong><small>{departmentCounts.get(group) ?? 0} itens</small></span><ArrowUpRight size={17} /></button>)}</div></section>
+      <ShowroomExperience onExplore={handleCategory} onProduct={setQuickViewProduct} contactUrl={contactUrl} whatsappUrl={whatsappUrl} />
 
       <section className="catalog-section" id="catalogo"><div className="catalog-header"><div><h2>Seu próximo cuidado <em>começa aqui.</em></h2><p>{catalog.length.toLocaleString("pt-BR")} itens no catálogo. Preços e disponibilidade sujeitos à confirmação da loja. Para dúvidas sobre medicamentos, fale com o farmacêutico.</p></div><div className="catalog-controls"><div className="catalog-search"><Search size={16} /><input value={catalogSearchInput} onChange={(event) => { preserveCatalogScroll(); setCatalogSearchInput(event.target.value); }} placeholder="Buscar por nome, código ou laboratório" aria-label="Buscar no catálogo" /></div><div className="catalog-toolbar"><label className="filter-control"><span>Tema</span><select value={careFilter} onChange={(event) => { preserveCatalogScroll(); setCareFilter(event.target.value); }} aria-label="Filtrar por tema de cuidado">{careFilters.map((filter) => <option value={filter.value} key={filter.value}>{filter.label}</option>)}</select></label><label className="filter-control"><span>Tipo</span><select value={typeFilter} onChange={(event) => { preserveCatalogScroll(); setTypeFilter(event.target.value); }} aria-label="Filtrar por tipo de medicamento">{typeFilters.map((filter) => <option value={filter.value} key={filter.value}>{filter.label}</option>)}</select></label><label className="sort-control"><ArrowDownWideNarrow size={15} /><span>Ordenar</span><select value={sortOrder} onChange={(event) => { preserveCatalogScroll(); setSortOrder(event.target.value); }} aria-label="Ordenar produtos"><option value="relevance">Relevância</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option><option value="name">Nome</option><option value="stock">Disponibilidade</option></select></label><button type="button" className={favoritesOnly ? "favorites-filter is-active" : "favorites-filter"} onClick={() => { preserveCatalogScroll(); setFavoritesOnly((value) => !value); }}><Heart size={14} fill={favoritesOnly ? "currentColor" : "none"} /> Favoritos {favorites.length > 0 && `(${favorites.length})`}</button></div><div className="catalog-filters" role="tablist" aria-label="Filtrar catálogo">{catalogGroups.map((group) => <button type="button" role="tab" aria-selected={catalogGroup === group} className={catalogGroup === group ? "is-active" : ""} key={group} onClick={() => { preserveCatalogScroll(); setCatalogGroup(group); }}>{groupName(group)}</button>)}</div></div></div><div className="catalog-result-meta"><span>{catalogSearch || catalogGroup !== "TODOS" || careFilter !== "all" || typeFilter !== "all" || favoritesOnly ? `${catalogResults.length} itens nesta seleção` : "Seleção de produtos do catálogo"}</span><span>Ordenação: {sortOrder === "price-asc" ? "menor preço" : sortOrder === "price-desc" ? "maior preço" : sortOrder === "name" ? "nome" : sortOrder === "stock" ? "disponibilidade" : "relevância"}</span></div>{catalogReady ? <div className="catalog-grid">{visibleResults.map((item) => <article className="catalog-item" key={item.code}><Link href={`/produto/${item.code}`} className="catalog-item-link"><div><span className="catalog-group">{groupName(groupKey(item.group))}</span><h3>{item.name}</h3><p>{item.laboratory || "Laboratório não informado"} · código {item.code}</p></div><div className="catalog-item-bottom"><strong>{formatPrice(item.price)}</strong><span>{item.stock > 0 ? `${item.stock} no catálogo` : "Consulte disponibilidade"}</span></div></Link><div className="catalog-item-actions"><span className="catalog-type"><BadgeCheck size={12} /> {typeLabel(item.productType)}</span><button type="button" className={favorites.includes(item.code) ? "catalog-favorite is-active" : "catalog-favorite"} onClick={() => { toggleFavorite(item.code); toast(favorites.includes(item.code) ? "Removido dos favoritos" : "Salvo nos favoritos"); }} aria-label={favorites.includes(item.code) ? `Remover ${item.name} dos favoritos` : `Favoritar ${item.name}`}><Heart size={15} fill={favorites.includes(item.code) ? "currentColor" : "none"} /></button><button type="button" className="quick-view-button" onClick={() => setQuickViewProduct(item)} aria-label={`Visualização rápida de ${item.name}`}><Eye size={15} /></button><button type="button" className="catalog-add" onClick={() => addProduct(item.code, item.name)} aria-label={`Adicionar ${item.name} à sacola`}><Plus size={15} /></button></div></article>)}</div> : <div className="catalog-grid catalog-loading" aria-busy="true" aria-live="polite"><div className="catalog-loading-mascot"><span className="signature-mascot-avatar" role="img" aria-label="Mascote oficial da Farmaville" /><span>Preparando seu catálogo...</span></div>{loadingCards.map((_, index) => <div className="catalog-skeleton" key={`loading-${index}`}><span /><span /><span /><span /></div>)}</div>}{catalogReady && hasMoreResults && <div className="catalog-load-more"><button type="button" className="button button-dark" onClick={loadMoreProducts} disabled={isLoadingMore} aria-busy={isLoadingMore}>{isLoadingMore ? <><LoaderCircle className="loading-icon" size={16} /> Carregando produtos...</> : <>Carregar mais produtos <ArrowDownWideNarrow size={16} /></>}</button><span>Mostrando {visibleResults.length} de {catalogResults.length}</span></div>}{catalogReady && catalogResults.length === 0 && <div className="catalog-empty mascot-empty"><span className="signature-mascot-avatar" role="img" aria-label="Mascote oficial da Farmaville" /><div><strong>Não encontramos esse produto.</strong><span>Tente outro nome, SKU ou categoria. Se precisar, fale com a equipe Farmaville.</span></div></div>}</section>
 
