@@ -8,6 +8,7 @@ import App from "./App";
 import { startLogin } from "./const";
 import { getSupabaseBrowserClient } from "./lib/supabase";
 import "./index.css";
+import "./signature.css";
 
 const queryClient = new QueryClient();
 
