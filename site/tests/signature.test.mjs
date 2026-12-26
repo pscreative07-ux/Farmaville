@@ -56,3 +56,19 @@ test("the storefront retains all 1,216 unique SKUs", async () => {
   assert.ok(catalog.filter(item => matchesDepartment(item.group,"MEDICAMENTOS")).length > 0);
   assert.ok(catalog.filter(item => matchesDepartment(item.group,"BEBE")).length > 0);
 });
+
+test("RC5 suggestions are bounded and never replace the query", async () => {
+  const {suggestProductQuery} = await import("../client/src/lib/signature-catalog.ts");
+  const products = [{name:"INTIMUS GEL", laboratory:"UNILEVER"},{name:"FARMAX", laboratory:"FARMAX"}];
+  assert.equal(suggestProductQuery(products, "intimuz"), "intimus");
+  assert.equal(suggestProductQuery(products, "20601"), null);
+  assert.equal(suggestProductQuery(products, "intimus"), null);
+  assert.equal(suggestProductQuery([{name:"FARMAX FARMAZ",laboratory:""}], "farmay"), null);
+});
+test("RC5 unknown status on non-medicine is neutral, explicit required status is preserved", async () => {
+  const {prescriptionPresentation,displayProductName} = await import("../client/src/lib/signature-catalog.ts");
+  assert.equal(prescriptionPresentation("PERFUMARIA","verify").warning,false);
+  assert.equal(prescriptionPresentation("GENERICO","verify").warning,true);
+  assert.equal(prescriptionPresentation("PERFUMARIA","required").warning,true);
+  assert.equal(displayProductName("ÁGUA OXIGENADA 90ML"),"Água Oxigenada 90ml");
+});

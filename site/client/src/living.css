@@ -1,0 +1,161 @@
+/* Signature Living Gallery — RC5. Brand assets kept unchanged; architectural artwork is conceptual. */
+.living-rc5 { --gallery-ink:#092f38; --gallery-teal:#006b78; --gallery-paper:#f7f5ef; --gallery-sand:#e9dfce; background:var(--gallery-paper); }
+.living-rc5 .pharmacy-topbar { background:#092f38; min-height:26px; }
+.living-rc5 .pharmacy-header { min-height:76px; gap:clamp(15px,3vw,46px); }
+.living-rc5 .pharmacy-header .brand-logo { width:128px; max-height:72px; mix-blend-mode:multiply; mask-image:linear-gradient(to right,transparent 0,#000 8%,#000 92%,transparent 100%); }
+.living-rc5 .search-bar { border-radius:28px; background:#fff; }
+.living-rc5 .search-submit { border-radius:50%; }
+.living-rc5 .category-nav { background:var(--gallery-paper); border-top:1px solid #dedfd5; border-bottom:0; }
+.living-rc5 .category-nav-inner { justify-content:center; gap:clamp(20px,3vw,50px); }
+.living-rc5 .category-nav a { padding:12px 0; font-size:13px; }
+.living-rc5 .showroom-welcome { padding:0; background:#092f38; }
+.living-rc5 .showroom-hero-inner { position:relative; display:flex; align-items:stretch; width:100%; max-width:none; height:clamp(440px,39vw,610px); border-radius:0; background:#092f38; isolation:isolate; }
+.living-rc5 .showroom-campaign-art { position:absolute; inset:0 0 0 auto; height:100%; width:74%; max-width:none; border-radius:0; object-fit:cover; object-position:76% 50%; z-index:-2; }
+.living-rc5 .showroom-hero-inner::after { content:""; display:block; position:absolute; inset:0; background:linear-gradient(90deg,#092f38 0%,#092f38 25%,#092f38f0 34%,#092f38ae 43%,#092f3811 67%,transparent 78%); z-index:-1; pointer-events:none; }
+.living-rc5 .showroom-hero-copy { position:relative; width:min(58%,760px); padding:clamp(32px,6vw,96px); }
+.living-rc5 .showroom-hero-copy h1 { font-size:clamp(50px,6vw,90px); line-height:.99; letter-spacing:-.065em; margin:20px 0; }
+.living-rc5 .showroom-hero-copy h1 em { color:#a6ded6; }
+.living-rc5 .showroom-hero-copy p { font-size:clamp(15px,1.3vw,18px); line-height:1.55; max-width:420px; }
+.living-rc5 .showroom-enter { border-radius:30px; padding:14px 25px; }
+.living-rc5 .immersive-search-link { color:#fff; text-decoration:underline; text-underline-offset:5px; }
+.gallery-art-caption { position:absolute; bottom:18px; right:25px; color:#fff; background:#092f38b8; padding:5px 9px; font-size:11px; border-radius:4px; }
+.living-rc5 .showroom-concierge { width:min(100% - 96px,1400px); gap:12px; padding:20px 0; }
+.living-rc5 .showroom-concierge > a:hover { color:#bcece6; }
+.living-rc5 .showroom-floor { width:min(calc(100% - 96px),1400px); padding:64px 0 58px; }
+.living-rc5 .showroom-floor-title { margin-bottom:25px; align-items:flex-end; }
+.living-rc5 .showroom-floor-title h2 { font-size:clamp(38px,4.2vw,65px); }
+.living-gallery { display:grid; grid-template-columns:minmax(175px,.67fr) minmax(285px,1.32fr) minmax(280px,1fr); min-height:425px; background:#eae2d2; border-radius:3px 44px 3px 3px; overflow:hidden; }
+.gallery-navigation { padding:28px 18px 24px; background:#f0eadc; display:flex; flex-direction:column; justify-content:center; }
+.gallery-navigation-label { display:flex; justify-content:space-between; gap:4px; align-items:center; font-size:12px; color:#48676b; margin:0 6px 16px; font-weight:700; }
+.gallery-navigation-label span { font-size:11px; font-weight:500; white-space:nowrap; }
+.living-rc5 .showroom-room-list { display:flex; flex-direction:column; gap:4px; padding:0; overflow:visible; }
+.living-rc5 .showroom-room,.living-rc5 .showroom-room.is-selected { padding:6px 7px; min-width:0; max-width:none; gap:9px; width:100%; display:flex; flex-direction:row; align-items:center; background:transparent; border:0; border-radius:8px; box-shadow:none; }
+.living-rc5 .showroom-room.is-selected { background:#fff; box-shadow:inset 3px 0 #006b78; }
+.living-rc5 .showroom-room:hover { transform:none; background:#fff; box-shadow:none; }
+.living-rc5 .showroom-room-thumb { width:44px; min-width:44px; height:44px; border-radius:5px; align-self:center; }
+.living-rc5 .immersive-room-label { flex:1; padding:0; font-size:13px; min-height:44px; }
+.gallery-scene { position:relative; margin:0; min-width:0; min-height:425px; background:#d3c3aa; display:grid; place-items:center; overflow:hidden; }
+.gallery-art { width:100%; height:100%; background-image:url("/farmaville/showroom-rooms.webp"); background-size:300% 200%; background-repeat:no-repeat; aspect-ratio:1; animation:gallery-appear .38s ease-out both; }
+@keyframes gallery-appear {from{opacity:.35; filter:brightness(.9)}to{opacity:1;filter:brightness(1)}}
+.gallery-controls { position:absolute; bottom:16px; right:16px; display:flex; gap:6px; }
+.gallery-controls button { width:45px;height:45px; display:grid;place-items:center; border-radius:50%; background:#f7f5ef; color:#09353e; box-shadow:0 2px 8px #092f3820; }
+.gallery-controls button:hover { background:#abdcd6; }
+.living-rc5 .living-gallery .showroom-stage-copy { display:flex; flex-direction:column; justify-content:center; min-width:0; padding:clamp(18px,2.4vw,38px); background:#0b3941; color:#fff; }
+.living-rc5 .living-gallery .showroom-count { color:#b2e1d9; font-size:12px; }
+.living-rc5 .living-gallery .showroom-stage-copy h3 { font-size:clamp(28px,3vw,46px); color:#fff; margin:10px 0; }
+.living-rc5 .living-gallery .showroom-stage-copy p { color:#d5eae5; line-height:1.55; margin-bottom:16px; }
+.living-rc5 .living-gallery .showroom-stage-cta { background:#fff;color:#092f38; align-self:flex-start; border-radius:25px; min-height:46px; }
+.living-rc5 .living-gallery .showroom-shelf { margin-top:20px; padding:0; background:none; border:0; color:#fff; box-shadow:none; }
+.living-rc5 .living-gallery .showroom-shelf h4 { color:#abdcd6; font-size:12px; }
+.living-rc5 .living-gallery .showroom-shelf button { color:#fff; border-color:#ffffff30; padding:10px 0; font-size:12px; gap:8px; }
+.living-rc5 .living-gallery .showroom-shelf button span { color:#fff; }
+.living-rc5 .living-gallery .showroom-shelf button small,.living-rc5 .living-gallery .showroom-shelf > small { color:#b8d6d2; }
+.living-rc5 .living-gallery .showroom-shelf svg { color:#b8e7df; }
+.living-rc5 .catalog-section { width:min(calc(100% - 96px),1400px); padding:0 0 54px; }
+.living-rc5 .catalog-header h2 { font-size:clamp(36px,4.2vw,60px); }
+.living-rc5 .catalog-controls { padding:0; border:0; background:transparent; }
+.living-rc5 .catalog-search { border:1px solid #b5cac6; background:#fff; border-radius:28px; padding:0 18px; }
+.living-rc5 .catalog-search input,.living-rc5 .search-bar input { min-width:0; }
+.living-rc5 .immersive-filter-toggle,.living-rc5 .immersive-favorite,.living-rc5 .immersive-clear { border-radius:22px; min-height:44px; }
+.living-rc5 .catalog-result-meta { border-top:1px solid #d5ded7; padding-top:12px; }
+.living-rc5 .catalog-result-meta > span:first-child { color:#48676b; }
+.living-rc5 .catalog-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 26px; border-top:1px solid #d4dcd4; }
+.living-rc5 .catalog-item { background:transparent; border:0; border-bottom:1px solid #d4dcd4; border-radius:0; padding:19px 0 16px; min-height:200px; }
+.living-rc5 .catalog-item:hover { box-shadow:none; border-color:#91c1bb; }
+.living-rc5 .catalog-item h3 { font-size:17px; font-weight:650; line-height:1.3; }
+.living-rc5 .catalog-group { font-size:11px; }
+.living-rc5 .catalog-item p { font-size:12px; }
+.living-rc5 .catalog-item-bottom { border-top:0; padding:0; margin-top:15px; flex-direction:row; align-items:flex-end; justify-content:space-between; gap:12px; }
+.living-rc5 .catalog-item-bottom span { font-size:11px; max-width:113px; text-align:right; }
+.living-rc5 .catalog-item-bottom strong { color:#075762; }
+.living-rc5 .catalog-item-actions { justify-content:flex-end; }
+.living-rc5 .catalog-item-actions button { border:1px solid #cad9d4; border-radius:50%; width:44px;height:44px;min-width:44px; }
+.living-rc5 .catalog-item-actions .catalog-add { margin-left:auto; border-radius:25px; padding:0 16px; font-size:13px; }
+.gallery-suggestion { display:inline-flex; align-items:center; gap:10px; background:#006b78; color:#fff; border-radius:20px; padding:11px 15px; margin-top:8px; font-weight:700; }
+.living-rc5 .offers-section,.living-rc5 .care-section.immersive-care,.living-rc5 .mascot-section,.living-rc5 .services-section,.living-rc5 .contact-section,.living-rc5 .newsletter-section,.living-rc5 .pharmacy-footer { width:min(calc(100% - 96px),1400px); }
+.living-rc5 .product-image { min-height:auto; height:90px; background:#eee9dd; }
+.living-rc5 .product-card { border-radius:0; border:0; border-bottom:1px solid #d4ded7; }
+.living-rc5 .product-price { display:flex; flex-direction:column; }
+.living-rc5 .product-price small { font-size:11px; color:#51686b; }
+.living-rc5 .care-section.immersive-care { border-radius:3px 70px 3px 3px; min-height:475px; }
+.living-rc5 .immersive-care-portrait > img { transform:none; object-position:50% 42%; }
+.living-rc5 .immersive-contact-cta { border-radius:25px; }
+.living-rc5 .immersive-store-card { border-radius:0; border:0; border-top:1px solid #fff3; background:transparent; padding:14px 0 0; }
+.living-rc5 .mascot-section { border-radius:70px 0 0 0; background:#e9dfce; padding:40px 7%; }
+.living-rc5 .mascot-visual { background:radial-gradient(ellipse at 50% 65%,#fff9e7 0%,#e9dfce 69%); }
+.living-rc5 .signature-mascot-pose { width:min(100%,270px); border-radius:0; box-shadow:none; mix-blend-mode:multiply; mask-image:linear-gradient(to right,transparent 0%,#000 10%,#000 90%,transparent 100%); }
+.living-rc5 .mascot-copy h2 { margin-bottom:13px; }
+.living-rc5 .signature-assistant-options button,.living-rc5 .signature-assistant-options a { border:0; border-bottom:1px solid #c4cfc4; background:transparent; border-radius:0; padding-left:0; }
+.living-rc5 .mascot-actions .button { border-radius:25px; }
+.living-rc5 .services-section,.living-rc5 .contact-section { background:transparent; border:0; border-top:1px solid #d4ded7; border-radius:0; padding-left:0; padding-right:0; }
+.living-rc5 .services-list button { grid-template-columns:24px 1fr 22px; }
+.living-rc5 .signature-assistant-launch { bottom:22px; right:18px; border-radius:30px; }
+.living-rc5 .whatsapp-float { display:none; }
+.living-rc5 :is(button,a,input,select):focus-visible,.living-product :is(button,a):focus-visible { outline:3px solid #007c89; outline-offset:3px; }
+.living-product { background:#f7f5ef; }
+.living-product .product-detail { grid-template-columns:minmax(220px,.6fr) 1.4fr; max-width:1060px; }
+.living-product .product-detail-media { background:#e9dfce; border:0; border-radius:3px 40px 3px 3px; padding:25px; }
+.living-photo-pending { display:grid; place-items:center; gap:14px; padding:30px 12px; color:#0b5963; min-height:190px; text-align:center; }
+.living-photo-pending span { font-size:13px; font-weight:600; }
+.living-product .product-detail-copy h1 { font-size:clamp(30px,4vw,56px); }
+.living-product .product-add-button { border-radius:26px; }
+.living-product .product-disclaimer { font-size:12px; color:#536b70; }
+.living-product .prescription-note:not(.is-warning) { background:#e4ece5; border-color:#65938c; }
+.living-product .product-detail-price span { font-size:12px; color:#536b70; }
+@media(max-width:1000px) and (min-width:761px) { .living-gallery {grid-template-columns:170px minmax(240px,1fr) minmax(240px,1fr)} .living-rc5 .showroom-room-thumb {display:none} .living-rc5 .showroom-floor,.living-rc5 .catalog-section {width:calc(100% - 40px)} .living-rc5 .catalog-grid {grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:760px) {
+  .living-rc5 .pharmacy-header { width:calc(100% - 28px); gap:4px 10px; }
+  .living-rc5 .pharmacy-header .brand-logo { width:101px; max-height:58px; }
+  .living-rc5 .search-bar { border-radius:24px; padding-left:13px; }
+  .living-rc5 .search-bar input { font-size:14px; }
+  .living-rc5 .category-nav-inner { justify-content:flex-start; gap:12px; }
+  .living-rc5 .showroom-hero-inner { height:auto; display:flex; flex-direction:column; isolation:auto; }
+  .living-rc5 .showroom-hero-copy { order:0; position:relative; width:100%; padding:24px 22px 22px; z-index:0; }
+  .living-rc5 .showroom-hero-copy h1 { font-size:clamp(36px,10vw,48px); margin:14px 0; }
+  .living-rc5 .showroom-hero-copy p { font-size:14px; line-height:1.45; max-width:100%; margin-bottom:15px; }
+  .living-rc5 .showroom-campaign-art { order:1; position:relative; inset:auto; width:100%; height:clamp(175px,52vw,235px); object-position:76% 55%; z-index:0; }
+  .living-rc5 .showroom-hero-inner::after { display:none; }
+  .living-rc5 .immersive-hero-actions { flex-wrap:wrap; gap:8px; }
+  .living-rc5 .showroom-enter { min-height:44px; padding:10px 13px; font-size:12px; }
+  .living-rc5 .immersive-search-link { border-radius:24px; min-height:44px; padding:8px 11px; text-decoration:none; font-size:12px; }
+  .gallery-art-caption { right:10px; bottom:10px; font-size:10px; z-index:1; }
+  .living-rc5 .showroom-concierge { width:calc(100% - 28px); gap:6px; padding:10px 0 14px; }
+  .living-rc5 .showroom-concierge > a { min-height:44px; padding:6px 0; font-size:11px; }
+  .living-rc5 .showroom-floor,.living-rc5 .catalog-section,.living-rc5 .offers-section,.living-rc5 .care-section.immersive-care,.living-rc5 .mascot-section,.living-rc5 .services-section,.living-rc5 .contact-section,.living-rc5 .newsletter-section,.living-rc5 .pharmacy-footer { width:calc(100% - 28px); }
+  .living-rc5 .showroom-floor { padding:32px 0 40px; }
+  .living-rc5 .showroom-floor-title { margin-bottom:16px; }
+  .living-rc5 .showroom-floor-title h2 { font-size:34px; }
+  .living-gallery { display:flex; flex-direction:column; border-radius:3px 24px 3px 3px; min-height:0; }
+  .gallery-navigation { padding:12px; }
+  .gallery-navigation-label { margin:0 1px 8px; }
+  .living-rc5 .showroom-room-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; overflow:visible; }
+  .living-rc5 .showroom-room,.living-rc5 .showroom-room.is-selected { min-width:0; min-height:44px; padding:5px; gap:5px; }
+  .living-rc5 .showroom-room-thumb { width:32px; min-width:32px; height:32px; }
+  .living-rc5 .immersive-room-label { font-size:11px; min-height:33px; gap:2px; }
+  .living-rc5 .showroom-room .room-arrow { width:12px; }
+  .gallery-scene { min-height:0; height:auto; aspect-ratio:1.25; }
+  .gallery-art { aspect-ratio:auto; height:100%; width:100%; }
+  .gallery-controls { bottom:10px; right:10px; }
+  .living-rc5 .living-gallery .showroom-stage-copy { padding:20px; }
+  .living-rc5 .living-gallery .showroom-stage-copy h3 { font-size:30px; }
+  .living-rc5 .catalog-header h2 { font-size:34px; }
+  .living-rc5 .catalog-grid { grid-template-columns:1fr; gap:0; }
+  .living-rc5 .catalog-item { min-height:0; padding:15px 0; }
+  .living-rc5 .catalog-item h3 { font-size:16px; }
+  .living-rc5 .catalog-item-bottom { margin-top:10px; }
+  .living-rc5 .catalog-item-actions { margin-top:9px; }
+  .living-rc5 .care-section.immersive-care { min-height:0; border-radius:3px 28px 3px 3px; }
+  .living-rc5 .mascot-section { padding:24px 20px; gap:20px; border-radius:28px 0 0 0; }
+  .living-rc5 .signature-mascot-pose { width:165px; }
+  .living-rc5 .immersive-mobile-dock { border-radius:20px 20px 0 0; padding-top:7px; }
+  .living-rc5 .immersive-mobile-dock > button { font-size:11px; min-height:53px; }
+  .living-rc5 .immersive-mobile-dock .signature-mascot-avatar { width:24px;height:28px; }
+  .living-product .product-detail { padding-bottom:32px; }
+  .living-product .product-detail-media { padding:12px; }
+  .living-photo-pending { min-height:100px; padding:12px; min-width:104px; }
+}
+@media(max-width:360px) { .living-rc5 .showroom-room-thumb {display:none} .living-rc5 .showroom-hero-copy{padding:20px 16px} .living-rc5 .showroom-hero-copy h1{font-size:36px} .living-rc5 .immersive-hero-actions{gap:6px} .living-rc5 .showroom-enter,.living-rc5 .immersive-search-link{font-size:11px; padding:9px} }
+@media(prefers-reduced-motion:reduce){.living-rc5 *, .living-product *{ animation:none!important; transition:none!important; scroll-behavior:auto!important}}
+/* Visual QA: keep the desktop guide outside the catalogue and align mobile headers. */
+@media(min-width:761px){.living-rc5 .signature-assistant-launch{right:3px;width:42px;min-width:42px;padding:2px;} }
+@media(max-width:760px){.living-rc5 .showroom-floor-title{align-items:flex-start}.living-rc5 .showroom-floor-title .showroom-all{align-self:flex-start}.living-rc5 .gallery-scene{aspect-ratio:1}.living-rc5 .catalog-header{gap:10px}.living-rc5 .catalog-item-bottom span{max-width:115px}}

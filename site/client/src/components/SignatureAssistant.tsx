@@ -3,7 +3,7 @@ import { ArrowRight, MapPin, Search, Stethoscope } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Link } from "wouter";
 import { catalog } from "@/data/catalog";
-import { matchesProductQuery } from "@/lib/signature-catalog";
+import { matchesProductQuery, displayProductName, suggestProductQuery } from "@/lib/signature-catalog";
 
 type Props = {
   open?: boolean;
@@ -20,6 +20,8 @@ export default function SignatureAssistant({ contactUrl, onSearch, onLocation, o
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const results = useMemo(() => query ? catalog.filter(item => matchesProductQuery(item, query)) : [], [query]);
+
+  const suggestion = useMemo(()=>query && !results.length ? suggestProductQuery(catalog,query) : null,[query,results.length]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -48,7 +50,8 @@ export default function SignatureAssistant({ contactUrl, onSearch, onLocation, o
       </form>
       {query && <div className="signature-assistant-results" aria-live="polite">
         <strong>{results.length ? `${results.length} resultado(s) no catálogo` : "Não encontramos esse produto."}</strong>
-        {results.slice(0, 3).map(product => <Link key={product.code} href={`/produto/${product.code}`} onClick={() => setOpen(false)}><span>{product.name}</span><ArrowRight size={16}/></Link>)}
+        {suggestion && <button type="button" onClick={()=>{setInput(suggestion);setQuery(suggestion);}}>Você quis dizer {suggestion}? <ArrowRight size={16}/></button>}
+        {results.slice(0, 3).map(product => <Link key={product.code} href={`/produto/${product.code}`} onClick={() => setOpen(false)}><span>{displayProductName(product.name)}</span><ArrowRight size={16}/></Link>)}
         {!!results.length && <button type="button" onClick={() => { onSearch(query); setOpen(false); }}>Ver todos os resultados <ArrowRight size={16}/></button>}
       </div>}
       <div className="signature-assistant-options">
