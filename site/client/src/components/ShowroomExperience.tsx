@@ -30,7 +30,7 @@ export default function ShowroomExperience({ onExplore, onProduct, contactUrl, w
           <div className="showroom-location"><MapPin size={15}/> ANÁPOLIS, GO</div>
           <h1>Seu cuidado<br/>tem <em>um lugar.</em></h1>
           <p>Uma farmácia de verdade, com jeitos diferentes de encontrar o que você precisa.</p>
-          <a className="showroom-enter" href="#categorias">Entrar no showroom <ArrowDown size={19}/></a>
+          <div className="immersive-hero-actions"><a className="showroom-enter" href="#categorias">Explorar showroom <ArrowDown size={19}/></a><button type="button" className="immersive-search-link" onClick={() => onExplore("TODOS", "Catálogo")}>Buscar produto <Search size={17}/></button></div>
         </div>
         <img className="showroom-campaign-art" src="/farmaville/showroom-concept.webp" alt="Composição artística de uma cruz em cerâmica azul-petróleo em um espaço de arcos" fetchPriority="high"/>
       </div>
@@ -39,32 +39,32 @@ export default function ShowroomExperience({ onExplore, onProduct, contactUrl, w
           <img src="/farmaville/lucas.webp" alt="Lucas Antônio" />
           <div><strong>Lucas Antônio</strong><span>Farmacêutico da Farmaville</span></div>
         </div>
-        <div className="showroom-concierge-copy">Gente cuidando de gente.</div>
+        <div className="showroom-concierge-copy">Atendimento de verdade, perto de você.</div>
         <a href={contactUrl} target="_blank" rel="noreferrer">Falar com a equipe <ArrowUpRight size={18}/></a>
         <a href={whatsappUrl} target="_blank" rel="noreferrer">Enviar receita <ArrowUpRight size={18}/></a>
         <a href="#contato">Visitar a loja <ArrowUpRight size={18}/></a>
       </div>
-      <div className="showroom-bottom"><span><Truck size={18}/> Entrega local</span><span><Clock3 size={18}/> Retirada na loja</span><span><Stethoscope size={18}/> Orientação farmacêutica</span><small>Condições e disponibilidade sob confirmação.</small></div>
+      <div className="showroom-bottom"><span><PackageCheck size={18}/> Entrega local</span><span><Clock3 size={18}/> Retirada na loja</span><span><Stethoscope size={18}/> Orientação farmacêutica</span><small>Condições e disponibilidade sob confirmação.</small></div>
     </section>
     <section id="categorias" className="showroom-floor">
       <header className="showroom-floor-title">
-        <div><h2>Entre no seu <em>universo.</em></h2><p>Escolha um ambiente para explorar os produtos.</p></div>
+        <div><h2>Escolha seu <em>ambiente.</em></h2><p>Explore o cuidado no seu ritmo.</p></div>
         <button type="button" onClick={() => onExplore("TODOS", "Catálogo")} className="showroom-all"><Search size={17}/> Buscar no catálogo <ArrowRight size={17}/></button>
       </header>
       <div className="showroom-room-list" aria-label="Ambientes da farmácia">
         {rooms.map(({name, group}, i) => <button type="button" key={group} aria-pressed={selected === i} className={selected === i ? "showroom-room is-selected" : "showroom-room"} onClick={() => setSelected(i)}>
-          <span className={"showroom-room-thumb room-art-" + rooms[i].tone} aria-hidden="true"/><span>{name}</span><ArrowUpRight className="room-arrow" size={16}/>
+          <span className={"showroom-room-thumb room-art-" + rooms[i].tone} aria-hidden="true"/><span className="immersive-room-label">{name}<ArrowUpRight className="room-arrow" size={17}/></span>
         </button>)}
       </div>
       <div className={"showroom-stage tone-" + room.tone} aria-live="polite">
-        <div className={"showroom-stage-art room-art-" + room.tone} aria-hidden="true"/>
+        <div className={"showroom-stage-art room-art-" + room.tone} aria-hidden="true" key={room.tone}/>
         <div className="showroom-stage-copy" key={room.group}>
           <span className="showroom-count">{entries.length.toLocaleString("pt-BR")} produtos cadastrados</span>
           <h3>{room.label}</h3><p>{room.description}</p>
           <button type="button" onClick={() => onExplore(room.group, room.label)} className="showroom-stage-cta">Explorar ambiente <ArrowRight size={20}/></button>
         </div>
         <div className="showroom-shelf">
-          <h4>No catálogo deste ambiente</h4>
+          <h4>Encontre neste ambiente</h4>
           {sample.map(product => <button key={product.code} type="button" onClick={() => onProduct(product)}><span>{product.name}<small>{product.laboratory || "Consultar laboratório"}</small></span><ArrowUpRight size={18}/></button>)}
           {!sample.length && <p>Consulte a equipe para mais informações.</p>}
           <small>Disponibilidade e preços sujeitos à confirmação.</small>

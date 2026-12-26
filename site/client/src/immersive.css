@@ -1,0 +1,245 @@
+/* Farmaville Signature Immersive — RC4. Visual continuity across all customer touchpoints. */
+.immersive-rc4 { --iv-ink:#092f38; --iv-teal:#01697a; --iv-paper:#f7f5ef; --iv-line:#d7e1dd; --iv-cream:#efe4d0; background:var(--iv-paper); color:var(--iv-ink); }
+.immersive-rc4 .pharmacy-topbar { min-height:30px; background:var(--iv-ink); }
+.immersive-rc4 .pharmacy-header { width:min(100% - 64px,1440px); min-height:85px; gap:28px; background:transparent; }
+.immersive-rc4 .pharmacy-header .brand-logo { width:139px; max-height:82px; mix-blend-mode:multiply; }
+.immersive-rc4 .category-nav { background:#fff; border-top:1px solid #e4e9e4; border-bottom:1px solid #e4e9e4; }
+.immersive-rc4 .category-nav-inner { min-height:41px; gap:28px; width:min(100% - 64px,1440px); }
+.immersive-rc4 .category-nav a { font-size:13px; font-weight:700; }
+.immersive-rc4 .search-bar { background:#fff; border-color:#c7d6d4; border-radius:7px; }
+.immersive-rc4 .showroom-welcome { background:var(--iv-ink); padding:18px 0 0; }
+.immersive-rc4 .showroom-hero-inner { width:min(100% - 64px,1440px); height:clamp(370px,33vw,490px); padding:0; margin:0 auto; display:grid; grid-template-columns:.96fr 1.04fr; align-items:stretch; border-radius:16px; background:#06444e; overflow:hidden; }
+.immersive-rc4 .showroom-hero-inner::after { display:none; }
+.immersive-rc4 .showroom-hero-copy { width:100%; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:clamp(28px,3.7vw,64px); z-index:1; }
+.immersive-rc4 .showroom-location { color:#b6e5df; font-size:12px; letter-spacing:1.6px; }
+.immersive-rc4 .showroom-hero-copy h1 { color:#fff; font-weight:800; font-size:clamp(48px,5.1vw,79px); line-height:.99; letter-spacing:-.055em; margin:23px 0 19px; }
+.immersive-rc4 .showroom-hero-copy h1 em { color:#9be0d9; }
+.immersive-rc4 .showroom-hero-copy p { color:#d7efeb; margin-bottom:25px; max-width:360px; font-size:16px; }
+.immersive-rc4 .showroom-campaign-art { position:static; width:100%; height:100%; min-height:0; object-fit:cover; object-position:72% 53%; border-radius:46% 0 0 46% / 48% 0 0 48%; }
+.immersive-hero-actions { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.immersive-rc4 .showroom-enter { min-height:50px; background:#fff; color:var(--iv-ink); padding:13px 17px; box-shadow:none; border-radius:7px; }
+.immersive-rc4 .showroom-enter:hover { background:#c2ebe4; }
+.immersive-search-link { color:#e2f7f5; display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; min-height:44px; }
+.immersive-rc4 .showroom-concierge { width:min(100% - 64px,1440px); margin:0 auto; padding:15px 0; grid-template-columns:1.35fr 1fr 1fr .76fr .7fr; background:transparent; }
+.immersive-rc4 .showroom-concierge-person img { width:52px; height:52px; }
+.immersive-rc4 .showroom-concierge-person strong { font-size:15px; }
+.immersive-rc4 .showroom-concierge-copy { font-size:15px; }
+.immersive-rc4 .showroom-concierge > a { font-size:12px; padding:10px 14px; }
+.immersive-rc4 .showroom-bottom { display:none; }
+.immersive-rc4 .showroom-floor { width:min(100% - 64px,1440px); padding:35px 0 35px; }
+.immersive-rc4 .showroom-floor-title h2 { font-size:clamp(32px,3.5vw,52px); letter-spacing:-.055em; }
+.immersive-rc4 .showroom-floor-title p { font-size:14px; }
+.immersive-rc4 .showroom-room-list { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; background:transparent; border:0; overflow:visible; border-radius:0; }
+.immersive-rc4 .showroom-room { display:flex; flex-direction:column; align-items:stretch; gap:0; background:white; border:1px solid #d6ddd4; border-radius:10px; padding:5px; min-width:0; overflow:hidden; text-align:left; transition:transform .2s,box-shadow .2s,border .2s; }
+.immersive-rc4 .showroom-room:hover { transform:translateY(-3px); box-shadow:0 7px 16px #092f3816; }
+.immersive-rc4 .showroom-room.is-selected { border:2px solid #01697a; background:#fff; color:var(--iv-ink); padding:4px; box-shadow:0 5px 15px #092f381a; }
+.immersive-rc4 .showroom-room.is-selected::after { display:none; }
+.immersive-rc4 .showroom-room-thumb { width:100%; aspect-ratio:1; border-radius:7px; border:0; }
+.immersive-rc4 .immersive-room-label { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:12px 8px 9px; min-height:47px; font-size:14px; font-weight:750; color:var(--iv-ink); }
+.immersive-rc4 .showroom-room.is-selected .immersive-room-label { color:var(--iv-teal); }
+.immersive-rc4 .showroom-room .room-arrow { display:block; flex:none; opacity:1; color:var(--iv-teal); }
+.immersive-rc4 .showroom-stage { margin-top:13px; border:1px solid #d4ded4; border-radius:14px; grid-template-columns:.58fr 1fr 1.05fr; padding:20px; gap:25px; background:#eee7d8; }
+.immersive-rc4 .showroom-stage-art { max-width:245px; animation:immersive-enter .32s ease both; }
+@keyframes immersive-enter { from {opacity:0;transform:scale(.985)} to {opacity:1;transform:scale(1)} }
+.immersive-rc4 .showroom-stage-copy h3 { font-size:clamp(27px,3vw,44px); letter-spacing:-.055em; }
+.immersive-rc4 .showroom-shelf { padding:19px; border:1px solid #e6e5db; }
+.immersive-rc4 .showroom-stage-cta { border-radius:7px; }
+.immersive-rc4 .catalog-section { width:min(100% - 64px,1440px); border:0; padding:25px 0 50px; }
+.immersive-rc4 .catalog-header { margin-bottom:15px; }
+.immersive-rc4 .catalog-header h2 { font-size:clamp(31px,3.5vw,54px); letter-spacing:-.055em; line-height:1.04; }
+.immersive-rc4 .catalog-header > div:first-child { align-items:center; }
+.immersive-rc4 .catalog-controls { border-radius:12px; padding:12px; border-color:#d3ded9; }
+.immersive-rc4 .catalog-search { background:#f4f6f3; min-height:49px; margin:0; }
+.immersive-filter-bar { display:flex; align-items:center; gap:13px; padding:11px 0 0; }
+.immersive-filter-bar > span { flex:1; color:#4b666a; font-size:13px; }
+.immersive-filter-toggle,.immersive-favorite,.immersive-clear { display:inline-flex; gap:7px; align-items:center; justify-content:center; border:1px solid #ccdcd5; background:#fff; color:#0b5660; font-weight:700; font-size:13px; border-radius:7px; padding:10px 12px; min-height:42px; }
+.immersive-favorite.is-active { background:#e4f1ed; }
+.immersive-filters[hidden] { display:none !important; }
+.immersive-filters { padding-top:12px; }
+.immersive-rc4 .catalog-toolbar { display:flex; flex-wrap:wrap; align-items:stretch; }
+.immersive-rc4 .catalog-toolbar label { flex:1; min-width:134px; }
+.immersive-clear { flex:none; }
+.immersive-rc4 .catalog-filters { margin-top:12px; }
+.immersive-rc4 .catalog-result-meta { margin:8px 0 15px; font-size:12px; }
+.immersive-rc4 .catalog-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.immersive-rc4 .catalog-item { border:1px solid #d6e0d9; border-radius:10px; background:#fff; padding:17px; min-height:231px; display:flex; flex-direction:column; box-shadow:none; }
+.immersive-rc4 .catalog-item:hover { border-color:#91c1bb; box-shadow:0 6px 14px #092f380c; }
+.immersive-rc4 .catalog-item-link { flex:1; }
+.immersive-rc4 .catalog-group { color:#1e6b71; font-size:10px; letter-spacing:.055em; font-weight:800; }
+.immersive-rc4 .catalog-item h3 { color:#17343d; font-weight:700; font-size:14px; letter-spacing:-.015em; margin:9px 0 5px; line-height:1.35; }
+.immersive-rc4 .catalog-item p { color:#567076; font-size:11px; line-height:1.3; }
+.immersive-rc4 .catalog-item-bottom { display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin:14px 0 0; padding:10px 0 0; border-top:1px solid #e0e9e4; }
+.immersive-rc4 .catalog-item-bottom small { display:block; font-size:10px; color:#506a6f; }
+.immersive-rc4 .catalog-item-bottom strong { font-size:25px; line-height:1.2; font-weight:800; color:#075762; }
+.immersive-rc4 .catalog-item-bottom span { color:#61767a; font-size:10px; }
+.immersive-rc4 .catalog-item-actions { display:flex; gap:6px; align-items:center; margin-top:14px; }
+.immersive-rc4 .catalog-item-actions .catalog-type { margin-right:auto; font-size:10px; }
+.immersive-rc4 .catalog-item-actions button { width:40px; height:40px; min-width:40px; border-radius:7px; }
+.immersive-rc4 .catalog-item-actions .catalog-add { display:inline-flex; width:auto; gap:4px; padding:0 9px; background:#01697a; color:#fff; font-size:11px; }
+.immersive-rc4 .catalog-item-actions .catalog-add span { font-weight:750; }
+.immersive-rc4 .offers-section { width:min(100% - 64px,1440px); padding:12px 0 45px; }
+.immersive-rc4 .products-grid { gap:14px; }
+.immersive-rc4 .product-card { border-radius:10px; border-color:#d6e0d9; background:#fff; }
+.immersive-rc4 .product-image { background:#e9e6d9; }
+.immersive-rc4 .product-info h3 { font-weight:700; }
+.immersive-rc4 .care-section.immersive-care { width:min(100% - 64px,1440px); display:grid; grid-template-columns:.93fr 1.07fr; padding:0; margin:0 auto 35px; background:#09353e; color:#fff; border-radius:16px; overflow:hidden; gap:0; }
+.immersive-care-portrait { min-height:400px; height:100%; position:relative; overflow:hidden; }
+.immersive-care-portrait > img { display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:cover; object-position:50% 46%; transform:scaleX(-1); }
+.immersive-care-portrait::after { content:""; position:absolute; inset:50% 0 0; background:linear-gradient(transparent,#05292bd9); pointer-events:none; }
+.immersive-care-caption { position:absolute; z-index:1; bottom:25px; left:26px; color:#fff; }
+.immersive-care-caption strong { display:block; font-size:25px; font-weight:750; }
+.immersive-care-caption span { display:block; font-size:12px; margin-top:4px; color:#dcefed; }
+.immersive-rc4 .immersive-care .care-copy { max-width:none; display:flex; flex-direction:column; justify-content:center; padding:clamp(25px,4vw,60px); }
+.immersive-rc4 .immersive-care .section-label { color:#a9dece; letter-spacing:.12em; font-size:11px; }
+.immersive-rc4 .immersive-care h2 { color:#fff; font-size:clamp(32px,3.6vw,54px); line-height:1.04; font-weight:750; letter-spacing:-.05em; margin:12px 0; }
+.immersive-rc4 .immersive-care h2 em { color:#a1e3dc; }
+.immersive-rc4 .immersive-care p { color:#d8eeeb; max-width:490px; margin:0 0 21px; }
+.immersive-contact-cta { min-height:48px; display:inline-flex; align-items:center; gap:18px; align-self:flex-start; border-radius:7px; background:white; color:#08353b; font-size:14px; font-weight:800; padding:12px 15px; text-decoration:none; }
+.immersive-store-card { margin-top:24px; display:flex; align-items:center; gap:12px; padding:9px; background:#ffffff13; color:#fff; text-decoration:none; border:1px solid #a5d1ce40; border-radius:8px; }
+.immersive-store-card img { width:76px; height:60px; object-fit:cover; border-radius:5px; }
+.immersive-store-card span { display:grid; flex:1; gap:4px; font-size:14px; }
+.immersive-store-card small { color:#bddad5; font-size:11px; }
+.immersive-store-card > svg { flex:none; margin-right:8px; }
+.immersive-rc4 .mascot-section { background:#efeadb; display:grid; grid-template-columns:.65fr 1fr; width:min(100% - 64px,1440px); margin:0 auto 32px; padding:35px 6%; border-radius:16px; align-items:center; gap:35px; }
+.immersive-rc4 .mascot-visual { height:auto; min-height:0; border:0; background:transparent; display:grid; place-items:center; }
+.immersive-rc4 .signature-mascot-pose { width:min(100%,230px); animation:immersive-welcome 3.6s ease-in-out 1; box-shadow:0 14px 28px #574c3420; }
+@keyframes immersive-welcome {0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+.immersive-rc4 .mascot-copy h2 { font-weight:750; color:var(--iv-ink); }
+.immersive-rc4 .mascot-copy .section-label { color:#01697a; }
+.immersive-rc4 .mascot-actions .button { border-radius:7px; display:inline-flex; gap:10px; align-items:center; box-shadow:none; min-height:48px; }
+.immersive-rc4 .services-section,.immersive-rc4 .contact-section { width:min(100% - 64px,1440px); margin:0 auto 30px; background:#fff; border:1px solid var(--iv-line); border-radius:14px; padding:clamp(25px,4vw,60px); }
+.immersive-rc4 .services-heading h2,.immersive-rc4 .contact-heading h2,.immersive-rc4 .newsletter-section h2 { font-weight:750; letter-spacing:-.055em; line-height:1.05; color:var(--iv-ink); }
+.immersive-rc4 .section-label { color:#01697a; }
+.immersive-rc4 .newsletter-section { width:min(100% - 64px,1440px); padding:26px 0 38px; }
+.immersive-rc4 .pharmacy-footer { width:min(100% - 64px,1440px); padding-bottom:80px; }
+.immersive-mobile-dock { display:none; }
+.immersive-rc4 .signature-assistant-launch { bottom:68px; }
+@media(max-width:1100px){
+ .immersive-rc4 .showroom-concierge { grid-template-columns:1.2fr 1fr .8fr .8fr; }
+ .immersive-rc4 .showroom-concierge-copy { display:none; }
+ .immersive-rc4 .showroom-hero-copy h1 { font-size:clamp(40px,5.3vw,63px); }
+ .immersive-rc4 .catalog-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .immersive-rc4 .catalog-item-actions .catalog-type { display:none; }
+ .immersive-rc4 .catalog-item-actions .catalog-add { margin-left:auto; }
+}
+@media(max-width:760px){
+ .immersive-rc4 .pharmacy-header { width:calc(100% - 28px); min-height:0; gap:3px 10px; padding-top:3px; }
+ .immersive-rc4 .pharmacy-header .brand-logo { width:104px; max-height:59px; }
+ .immersive-rc4 .pharmacy-topbar { min-height:27px; }
+ .immersive-rc4 .category-nav-inner { width:calc(100% - 28px); }
+ .immersive-rc4 .showroom-welcome { padding:10px 0 0; }
+ .immersive-rc4 .showroom-hero-inner { width:calc(100% - 24px); height:365px; display:block; border-radius:11px; }
+ .immersive-rc4 .showroom-hero-copy { position:absolute; width:100%; height:auto; padding:20px 18px 0; justify-content:start; align-items:flex-start; }
+ .immersive-rc4 .showroom-hero-copy h1 { font-size:clamp(35px,9.5vw,49px); margin:11px 0 9px; }
+ .immersive-rc4 .showroom-location { font-size:10px; }
+ .immersive-rc4 .showroom-hero-copy p { margin-bottom:10px; font-size:12px; line-height:1.4; max-width:240px; }
+ .immersive-rc4 .showroom-hero-inner::after { display:block; inset:0; background:linear-gradient(180deg,#06444e 0%,#06444e 43%,#06444ec2 51%,#06444e00 65%); z-index:0; }
+ .immersive-rc4 .showroom-campaign-art { position:absolute; height:61%; width:100%; bottom:0; top:auto; object-fit:cover; object-position:right 56%; border-radius:0; }
+ .immersive-hero-actions { gap:11px; }
+ .immersive-rc4 .showroom-enter { min-height:43px; padding:9px 10px; font-size:11px; gap:5px; }
+ .immersive-search-link { font-size:11px; min-height:43px; gap:5px; }
+ .immersive-rc4 .showroom-concierge { width:calc(100% - 28px); grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:8px 0 10px; }
+ .immersive-rc4 .showroom-concierge-person { grid-column:1/-1; padding-bottom:7px; }
+ .immersive-rc4 .showroom-concierge-person img { width:42px; height:42px; }
+ .immersive-rc4 .showroom-concierge > a { padding:6px 0; font-size:11px; }
+ .immersive-rc4 .showroom-floor { width:calc(100% - 28px); padding:26px 0 23px; }
+ .immersive-rc4 .showroom-floor-title { margin-bottom:13px; }
+ .immersive-rc4 .showroom-floor-title h2 { font-size:31px; }
+ .immersive-rc4 .showroom-floor-title p { font-size:12px; }
+ .immersive-rc4 .showroom-room-list { display:flex; overflow-x:auto; padding:1px 1px 7px; gap:8px; scroll-snap-type:x mandatory; }
+ .immersive-rc4 .showroom-room { min-width:117px; max-width:117px; flex:0 0 117px; padding:4px; text-align:left; border-radius:9px; }
+ .immersive-rc4 .showroom-room.is-selected { padding:3px; }
+ .immersive-rc4 .showroom-room-thumb { aspect-ratio:1; width:100%; border-radius:6px; }
+ .immersive-rc4 .immersive-room-label { min-height:40px; padding:7px 4px 6px; font-size:11px; gap:3px; }
+ .immersive-rc4 .showroom-room .room-arrow { width:13px; }
+ .immersive-rc4 .showroom-stage { grid-template-columns:1fr 76px; gap:12px; margin-top:7px; padding:13px; border-radius:11px; }
+ .immersive-rc4 .showroom-stage-art { max-width:76px; border-radius:7px; }
+ .immersive-rc4 .showroom-stage-copy h3 { font-size:26px; }
+ .immersive-rc4 .showroom-stage-copy p { font-size:12px; }
+ .immersive-rc4 .showroom-shelf { padding:11px; }
+ .immersive-rc4 .catalog-section { width:calc(100% - 28px); padding:15px 0 32px; }
+ .immersive-rc4 .catalog-header h2 { font-size:31px; }
+ .immersive-rc4 .catalog-header p { font-size:12px; }
+ .immersive-rc4 .catalog-header { margin-bottom:10px; gap:12px; }
+ .immersive-rc4 .catalog-controls { padding:9px; }
+ .immersive-filter-bar { flex-wrap:wrap; gap:6px; }
+ .immersive-filter-bar > span { flex:1; font-size:11px; line-height:1.2; }
+ .immersive-filter-toggle,.immersive-favorite { min-height:43px; padding:8px; font-size:12px; }
+ .immersive-favorite > span { display:none; }
+ .immersive-rc4 .catalog-toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .immersive-rc4 .catalog-toolbar label { min-width:0; }
+ .immersive-rc4 .catalog-grid { grid-template-columns:1fr; gap:9px; }
+ .immersive-rc4 .catalog-item { padding:12px 13px; min-height:0; }
+ .immersive-rc4 .catalog-item h3 { font-size:14px; margin:6px 0 4px; }
+ .immersive-rc4 .catalog-item-bottom { flex-direction:row; align-items:flex-end; justify-content:space-between; margin:9px 0 0; padding-top:8px; }
+ .immersive-rc4 .catalog-item-bottom strong { font-size:24px; }
+ .immersive-rc4 .catalog-item-bottom span { max-width:112px; text-align:right; }
+ .immersive-rc4 .catalog-item-actions { margin-top:8px; }
+ .immersive-rc4 .catalog-item-actions button { width:44px; height:44px; min-width:44px; }
+ .immersive-rc4 .catalog-item-actions .catalog-add { margin-left:auto; padding:0 15px; min-width:122px; font-size:13px; }
+ .immersive-rc4 .catalog-result-meta { margin:5px 0 9px; }
+ .immersive-rc4 .offers-section { width:calc(100% - 28px); padding:10px 0 30px; }
+ .immersive-rc4 .care-section.immersive-care { width:calc(100% - 28px); grid-template-columns:1fr; margin-bottom:23px; border-radius:12px; }
+ .immersive-care-portrait { min-height:280px; }
+ .immersive-care-caption { left:17px; bottom:17px; }
+ .immersive-care-caption strong { font-size:21px; }
+ .immersive-rc4 .immersive-care .care-copy { padding:20px; }
+ .immersive-rc4 .immersive-care h2 { font-size:33px; }
+ .immersive-rc4 .mascot-section { width:calc(100% - 28px); grid-template-columns:1fr; text-align:left; padding:20px; gap:16px; margin-bottom:23px; }
+ .immersive-rc4 .signature-mascot-pose { width:125px; }
+ .immersive-rc4 .mascot-copy h2 { font-size:33px; }
+ .immersive-rc4 .services-section,.immersive-rc4 .contact-section { width:calc(100% - 28px); margin-bottom:20px; padding:22px; }
+ .immersive-rc4 .newsletter-section,.immersive-rc4 .pharmacy-footer { width:calc(100% - 28px); }
+ .immersive-rc4 .pharmacy-footer { padding-bottom:calc(95px + env(safe-area-inset-bottom)); }
+ .immersive-rc4 .signature-assistant-launch,.immersive-rc4 .whatsapp-float { display:none; }
+ .immersive-rc4 .back-to-top { bottom:calc(78px + env(safe-area-inset-bottom)); }
+ .immersive-mobile-dock { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:fixed; bottom:0; left:0; right:0; z-index:31; background:#fff; box-shadow:0 -4px 23px #092f381a; border-top:1px solid #d2dfda; padding:6px 8px max(8px,env(safe-area-inset-bottom)); }
+ .immersive-mobile-dock > button { min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#075b65; font-size:10px; font-weight:750; position:relative; }
+ .immersive-mobile-dock > button:hover,.immersive-mobile-dock > button:focus-visible { background:#e5f1ec; border-radius:7px; }
+ .immersive-mobile-dock .signature-mascot-avatar { width:19px; height:25px; border-radius:4px; }
+ .dock-cart { position:relative; }
+ .dock-cart b { position:absolute; top:-6px; right:-8px; background:#e90311; color:white; font-size:9px; min-width:14px; height:14px; border-radius:8px; padding:0 3px; text-align:center; }
+}
+@media(max-width:360px){.immersive-rc4 .showroom-hero-inner { height:345px; }.immersive-rc4 .showroom-hero-copy h1 { font-size:34px; }.immersive-rc4 .showroom-stage { grid-template-columns:1fr 58px; }.immersive-rc4 .showroom-stage-art { max-width:58px; }}
+@media(prefers-reduced-motion:reduce){.immersive-rc4 * {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Details use an explicitly labelled department artwork, never a simulated package. */
+.immersive-product { background:#f7f5ef; min-height:100vh; color:#092f38; }
+.immersive-product .product-page-header { background:transparent; }
+.immersive-product .product-page-brand img { mix-blend-mode:multiply; }
+.immersive-product .product-detail { gap:clamp(28px,5vw,76px); align-items:start; }
+.immersive-product .product-detail-media { transform:none; padding:12px; border-radius:13px; background:#fff; border:1px solid #d6e1d9; }
+.immersive-product-art { aspect-ratio:1; width:100%; max-width:520px; background-image:url("/farmaville/showroom-rooms.webp"); background-size:300% 200%; background-repeat:no-repeat; border-radius:9px; }
+.room-art-general { background-position:100% 100%; }
+.immersive-product-art-caption { padding:13px 4px 5px; display:grid; gap:4px; }
+.immersive-product-art-caption strong { color:#075760; font-size:15px; }
+.immersive-product-art-caption small { color:#5a7276; font-size:12px; line-height:1.4; }
+.immersive-product .product-detail-copy h1 { font-weight:800; letter-spacing:-.045em; line-height:1.08; }
+.immersive-product .product-detail-price { display:grid; gap:5px; }
+.immersive-product .product-add-button { background:#01697a; border-radius:7px; box-shadow:none; }
+.immersive-product .product-detail-copy .section-label { color:#01697a; }
+.immersive-route-loading { display:grid; min-height:55vh; place-items:center; color:#01697a; font-weight:700; }
+.immersive-rc4 .quick-view-media { background:#e9ece6; }
+.immersive-rc4 .quick-view-copy h2 { letter-spacing:-.035em; }
+@media(max-width:760px){
+ .immersive-product .product-detail { padding:25px 0 45px; gap:22px; display:flex; flex-direction:column; }
+ .immersive-product .product-detail-copy { order:0; width:100%; }
+ .immersive-product .product-detail-media { order:1; width:100%; }
+ .immersive-product-art { max-width:160px; }
+ .immersive-product .product-detail-media { display:flex; align-items:center; gap:12px; }
+ .immersive-product .product-detail-copy h1 { font-size:clamp(26px,7vw,39px); }
+ .immersive-product .product-detail-price strong { font-size:30px; }
+ .immersive-rc4 .quick-view-media { display:none; }
+}
+/* Final visual QA corrections: clear CTA contrast, fewer fold obstacles. */
+@media(min-width:1101px) {
+ .immersive-rc4 .showroom-hero-inner { height:clamp(370px,30vw,455px); }
+ .immersive-rc4 .showroom-room-thumb { width:min(100%,200px); align-self:center; }
+ .immersive-rc4 .showroom-room { background:#f9f7f1; }
+ .immersive-rc4 .showroom-room.is-selected { background:#fff; }
+}
+@media(max-width:760px) {
+ .immersive-rc4 .immersive-search-link { padding:8px 10px; border-radius:7px; background:#073f49; border:1px solid #8ec4c7; color:white; }
+ .immersive-rc4 .showroom-hero-inner::after { background:linear-gradient(180deg,#06444e 0%,#06444e 46%,#06444ee0 54%,#06444e00 68%); }
+ .immersive-rc4 .showroom-hero-copy p { max-width:290px; }
+ .immersive-rc4 .catalog-result-meta > span:last-child { display:none; }
+}

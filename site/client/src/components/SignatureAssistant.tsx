@@ -6,13 +6,17 @@ import { catalog } from "@/data/catalog";
 import { matchesProductQuery } from "@/lib/signature-catalog";
 
 type Props = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   contactUrl: string;
   onSearch: (query: string) => void;
   onLocation: () => void;
 };
 
-export default function SignatureAssistant({ contactUrl, onSearch, onLocation }: Props) {
-  const [open, setOpen] = useState(false);
+export default function SignatureAssistant({ contactUrl, onSearch, onLocation, open: controlledOpen, onOpenChange }: Props) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (value: boolean) => {setInternalOpen(value); onOpenChange?.(value); if (!value) {setInput(""); setQuery("");}};
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const results = useMemo(() => query ? catalog.filter(item => matchesProductQuery(item, query)) : [], [query]);

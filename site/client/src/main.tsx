@@ -10,6 +10,7 @@ import { getSupabaseBrowserClient } from "./lib/supabase";
 import "./index.css";
 import "./signature.css";
 import "./showroom.css";
+import "./immersive.css";
 
 const queryClient = new QueryClient();
 

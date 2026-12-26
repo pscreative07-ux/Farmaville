@@ -2,6 +2,7 @@
  * Harvest Almanac — shell global do Farmaville.
  * Direção: editorial rural contemporânea, assimetria acolhedora e textura de papel.
  */
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -9,14 +10,14 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
-import Product from "./pages/Product";
-import Cart from "./pages/Cart";
-import Privacy from "./pages/Privacy";
-import Wishlist from "./pages/Wishlist";
-import Account from "./pages/Account";
-import About from "./pages/About";
-import FAQ from "./pages/FAQ";
-import Checkout from "./pages/Checkout";
+const Product = lazy(() => import("./pages/Product"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Wishlist = lazy(() => import("./pages/Wishlist"));
+const Account = lazy(() => import("./pages/Account"));
+const About = lazy(() => import("./pages/About"));
+const FAQ = lazy(() => import("./pages/FAQ"));
+const Checkout = lazy(() => import("./pages/Checkout"));
 import { ShopProvider } from "./contexts/ShopContext";
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -47,7 +48,7 @@ export default function App() {
         <ShopProvider>
           <TooltipProvider>
             <Toaster />
-            <Router />
+            <Suspense fallback={<div className="immersive-route-loading" role="status">Carregando a Farmaville…</div>}><Router /></Suspense>
           </TooltipProvider>
         </ShopProvider>
       </ThemeProvider>
