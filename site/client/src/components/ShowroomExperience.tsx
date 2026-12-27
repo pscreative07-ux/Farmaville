@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, MapPin, Search, ChevronRight } from "lucide-react";
+import Character from "@/components/Character";
 import { catalog } from "@/data/catalog";
 import { matchesDepartment, displayProductName } from "@/lib/signature-catalog";
 
@@ -10,9 +11,9 @@ const rooms = [
   { name: "Bebê e criança", group: "BEBE", label: "Bebê e criança", description: "Encontre fraldas e leites cadastrados para facilitar a busca da família.", tone: "baby" },
   { name: "Limpeza", group: "LIMPEZA", label: "Limpeza", description: "Produtos cadastrados para cuidar da sua casa.", tone: "home" },
 ];
-type Props = { onExplore: (group: string, name: string) => void; onProduct: (product: (typeof catalog)[number]) => void; contactUrl: string; whatsappUrl: string };
+type Props = { onGuide: () => void; onExplore: (group: string, name: string) => void; onProduct: (product: (typeof catalog)[number]) => void; contactUrl: string; whatsappUrl: string };
 
-export default function ShowroomExperience({ onExplore, onProduct, contactUrl, whatsappUrl }: Props) {
+export default function ShowroomExperience({ onGuide, onExplore, onProduct, contactUrl, whatsappUrl }: Props) {
   const [selected, setSelected] = useState(0);
   const room = rooms[selected];
   const entries = useMemo(() => catalog.filter(item => matchesDepartment(item.group, room.group)), [room.group]);
@@ -49,6 +50,7 @@ export default function ShowroomExperience({ onExplore, onProduct, contactUrl, w
           <div className="showroom-room-list" aria-label="Ambientes da farmácia">
             {rooms.map(({name,group,tone}, i) => <button type="button" key={group} aria-pressed={selected === i} className={selected === i ? "showroom-room is-selected" : "showroom-room"} onClick={() => setSelected(i)}><span className={"showroom-room-thumb room-art-" + tone} aria-hidden="true"/><span className="immersive-room-label">{name}<ChevronRight className="room-arrow" size={17}/></span></button>)}
           </div>
+          <button type="button" className="character-gallery-guide" onClick={onGuide}><Character mood="confiante"/><span><strong>Precisa de ajuda?</strong><small>Abra o guia</small></span><ChevronRight size={16}/></button>
         </div>
         <div className={"gallery-scene tone-" + room.tone}>
           <div className={"gallery-art room-art-" + room.tone} key={room.tone} role="img" aria-label={"Escultura conceitual do ambiente " + room.name}/>

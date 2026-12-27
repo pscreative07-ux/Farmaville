@@ -86,3 +86,11 @@ test("RC6 editorial selection uses 24 unique real inventory codes and authorized
     assert.ok(readFileSync(new URL("../client/public"+path,import.meta.url)).length > 0);
   }
 });
+
+test("RC7 official character assets are individually available", () => {
+  for (const mood of ["avatar","alegria","curioso","preocupado","confiante","sorriso","saudacao-original","entrega-original","apresentacao-original","identity-lock"]) {
+    const bytes = readFileSync(new URL(`../client/public/farmaville/mascot-v2/${mood}.webp`, import.meta.url));
+    assert.equal(bytes.subarray(0,4).toString(),"RIFF");
+    assert.equal(bytes.subarray(8,12).toString(),"WEBP");
+  }
+});

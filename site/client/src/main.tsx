@@ -13,6 +13,7 @@ import "./showroom.css";
 import "./immersive.css";
 import "./living.css";
 import "./masterpiece.css";
+import "./character.css";
 
 const queryClient = new QueryClient();
 

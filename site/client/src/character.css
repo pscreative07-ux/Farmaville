@@ -1,0 +1,38 @@
+/* RC7 Signature Character Experience — source-faithful approved mascot, no new invented poses. */
+.character-art { display:block; object-fit:contain; flex-shrink:0; }
+.character-gallery-guide { display:flex; align-items:center; gap:9px; width:100%; min-height:60px; background:#fffefa; color:#0b5963; text-align:left; padding:8px 10px; margin-top:14px; border-top:1px solid #c4cdc4; border-radius:3px 12px 3px 3px; }
+.character-gallery-guide .character-art { width:44px; height:44px; }
+.character-gallery-guide span { flex:1; min-width:0; }
+.character-gallery-guide strong,.character-gallery-guide small { display:block; }
+.character-gallery-guide strong {font-size:12px; line-height:1.25;}
+.character-gallery-guide small {font-size:11px; font-weight:500; color:#49686a; margin-top:3px;}
+.character-gallery-guide:hover {background:#e1eeea;}
+.character-rc7 .mascot-section { background:#ece5d6; align-items:center; gap:clamp(24px,5vw,80px); }
+.character-rc7 .mascot-visual {background:transparent; overflow:visible; padding:0;}
+.character-portrait { display:grid; place-items:center; background:#fff; border-radius:48% 48% 12px 12px; width:min(100%,285px); padding:17px 22px 14px; box-shadow:0 15px 30px #092f3812; border:1px solid #d8ded5; }
+.character-rc7 .mascot-visual .character-art {width:100%; height:auto; max-height:335px; object-fit:contain; border-radius:40% 40% 3px 3px; }
+.character-rc7 .character-dock-avatar {width:26px;height:26px;}
+.character-launch-avatar {width:34px;height:34px; border-radius:50%; }
+.character-rc7 .signature-assistant-launch {background:#fff;color:#006b78;box-shadow:0 6px 20px #092f3833;border:1px solid #87b8b5; }
+.character-dialog .signature-assistant-greeting {background:#f2f4ee;border:1px solid #d3e1db;border-radius:14px;gap:14px;align-items:center;padding:13px;}
+.character-dialog-avatar { width:74px;height:76px; background:#fff;border-radius:50%; border:1px solid #cddad2; object-fit:contain;}
+.character-dialog .signature-assistant-greeting p {font-size:14px;line-height:1.5;color:#254a50;}
+.character-dialog .signature-assistant-options {margin:8px 0 0;}
+.character-dialog {max-height:calc(100dvh - 28px);overflow:auto;}
+.character-empty-avatar {width:62px;height:65px;}
+.character-cart-empty {width:100px;height:145px;border-radius:18px;background:white;}
+.character-cart-assist {display:flex;align-items:center;gap:12px;padding:8px 10px;margin:8px 0;background:#f7f7f3;border:1px solid #d8e4dd;border-radius:12px;}
+.character-cart-assist img {width:50px;height:74px;}
+.character-cart-assist p {font-size:12px;line-height:1.45;color:#3c6265;}
+.character-toast-avatar {width:32px;height:32px;object-fit:contain;border-radius:50%;background:white;}
+@media(max-width:760px){
+ .character-gallery-guide {margin-top:7px;padding:5px 8px; min-height:48px;}
+ .character-gallery-guide .character-art {width:34px;height:34px;}
+ .character-portrait {width:155px;border-radius:48% 48% 8px 8px;padding:9px 13px;}
+ .character-rc7 .mascot-visual .character-art {width:100%;max-height:205px;}
+ .character-rc7 .mascot-section {gap:15px;}
+ .character-dialog-avatar {width:57px;height:60px;}
+ .character-dialog .signature-assistant-greeting {gap:9px;padding:8px;}
+ .character-dialog .signature-assistant-greeting p{font-size:13px;}
+}
+@media(prefers-reduced-motion:reduce){.character-rc7 .character-art{animation:none;transition:none;}}
