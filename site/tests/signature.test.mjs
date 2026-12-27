@@ -135,3 +135,10 @@ test("RC10 constrains model results to known intents and literal catalog words",
  assert.equal(replyWithContext("Benefícios",p).section,"programa");
  assert.equal(interpretIntent("quero ver um produto",{intent:"cart",term:""},p)?.cart,true);
 });
+
+test("RC13 uses three distinct real store photographs with valid WebP headers",()=>{
+ const names=["medicamentos.webp","bebe-beleza.webp","interior.webp"];
+ const photos=names.map(name=>readFileSync(new URL("../client/public/farmaville/real/"+name,import.meta.url)));
+ for(const bytes of photos){assert.equal(bytes.subarray(0,4).toString(),"RIFF");assert.equal(bytes.subarray(8,12).toString(),"WEBP");assert.ok(bytes.length<250000)}
+ for(let i=0;i<photos.length;i++)for(let j=i+1;j<photos.length;j++)assert.ok(!photos[i].equals(photos[j]));
+});

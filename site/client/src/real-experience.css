@@ -1,0 +1,109 @@
+/* RC13 — photographic showroom; authentic imagery, independent from the RC12 concept. */
+.real-experience{--real-dark:#072d35;--real-mint:#b9e7dc;--real-paper:#f5f4ee;color:var(--real-dark);background:var(--real-paper)}
+.real-hero{min-height:clamp(620px,calc(100svh - 145px),900px);background:#092e35}
+.real-hero-image{position:absolute;inset:0 0 0 24%;overflow:hidden;z-index:-2;background:#244347}
+.real-hero-image .cine-arrival{object-position:83% 50%;filter:brightness(.94) saturate(.94) contrast(1.04);transform:rotate(14deg) scale(calc(1.28 + var(--cine-progress)*.16));transform-origin:60% 48%}
+.real-hero-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#082e35 0%,#082e35 20%,#082e35ed 32%,#082e35b3 45%,#082e351a 73%,#082e3510 100%),linear-gradient(0deg,#082e35ae 0%,transparent 38%)}
+.real-hero-content{padding-top:60px;padding-bottom:70px}
+.real-hero h1{font-size:clamp(74px,8vw,132px);letter-spacing:-.07em;line-height:.88;max-width:680px}
+.real-hero h1 em{color:#b9e7dc}
+.real-hero p{max-width:425px;color:#e6f4ef}
+.real-hero .cine-motion{margin-top:15px}
+.real-hero-note{position:absolute;bottom:22px;right:max(130px,6vw);display:flex;align-items:center;gap:8px;color:white;font-size:11px;text-shadow:0 2px 6px #10252a}
+.real-concierge{background:#0b363d}
+.real-tour{max-width:1600px;margin:auto;padding:100px 6vw 74px;scroll-margin-top:20px}
+.real-tour-heading{display:grid;grid-template-columns:1.12fr .88fr;gap:40px;align-items:end;margin-bottom:35px}
+.real-tour-heading h2,.real-guide h2{font-size:clamp(52px,6.2vw,96px);letter-spacing:-.075em;font-weight:650;line-height:.92;margin:0}
+.real-tour-heading h2 em{color:#006977;font-style:normal}
+.real-tour-heading p{font-size:17px;color:#35565b;line-height:1.6;max-width:420px;margin:0 0 6px}
+.real-tour-nav{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #b9cec6;margin-bottom:22px}
+.real-tour-nav button{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#254b50;padding:15px;border-right:1px solid #b9cec6;min-height:55px;text-align:left;font-weight:600;font-size:13px}
+.real-tour-nav button:last-child{border-right:0}
+.real-tour-nav button[aria-current=true]{background:#0a343c;color:#fff}
+.real-tour-story{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:clamp(28px,4vw,65px)}
+.real-tour-screen{position:sticky;top:28px;min-width:0;background:#0b353d;border-radius:4px 48px 4px 4px;overflow:hidden;color:#fff;box-shadow:0 18px 50px #0b353d18}
+.real-stage{animation:real-reveal .5s ease both}
+@keyframes real-reveal{from{opacity:.3;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}
+.real-frame{position:relative;aspect-ratio:1599/899;overflow:hidden;background:#0b353d;isolation:isolate}
+.real-frame.is-portrait{aspect-ratio:1599/899;display:flex;justify-content:center;background:linear-gradient(120deg,#0c3b43,#071f25)}
+.real-scene-photo{width:100%;height:100%;object-fit:contain;filter:brightness(1.035) saturate(.94) contrast(1.02)}
+.real-frame.is-portrait .real-scene-photo{width:auto;max-width:100%;height:100%}
+.real-photo-label{position:absolute;bottom:12px;left:14px;display:flex;align-items:center;gap:6px;background:#072e35d9;color:#fff;border-radius:4px;padding:6px 9px;font-size:10px;font-weight:550;letter-spacing:.01em;pointer-events:none}
+.real-hotspot{position:absolute;transform:translate(-19px,-50%);display:flex;align-items:center;gap:6px;min-width:44px;min-height:44px;color:white;z-index:2;white-space:nowrap}
+.real-pin{width:38px;height:38px;display:grid;place-items:center;background:#006b78;border:2px solid white;border-radius:50%;box-shadow:0 0 0 5px #ffffff55,0 3px 12px #0008;transition:transform .2s}
+.real-hotspot:hover .real-pin,.real-hotspot:focus-visible .real-pin{transform:scale(1.13);background:#b9e7dc;color:#0a3038}
+.real-pin-label{display:block;font-weight:650;font-size:11px;max-width:125px;white-space:normal;text-align:left;border-radius:4px;padding:6px 8px;background:#072e35ee;box-shadow:0 3px 10px #0003}
+.real-hotspot:focus-visible{outline:3px solid white;outline-offset:4px}
+.real-screen-controls{display:flex;justify-content:space-between;align-items:center;padding:12px 17px;gap:15px}
+.real-screen-controls>button{display:grid;place-items:center;border:1px solid #ffffff44;border-radius:50%;width:44px;height:44px;color:white}
+.real-screen-controls>button:disabled{opacity:.35;cursor:default}
+.real-screen-controls>div{flex:1;text-align:center;font-size:12px;font-weight:600}
+.real-meter{display:flex;justify-content:center;gap:4px;margin-top:8px}
+.real-meter i{height:3px;width:28px;background:#ffffff40;border-radius:5px}
+.real-meter i.active{background:#b9e7dc}
+.real-chapter{display:flex;flex-direction:column;justify-content:center;min-height:clamp(390px,58vh,530px);padding:26px 0;border-bottom:1px solid #bdcec5;scroll-margin-top:24px}
+.real-chapter:last-child{border-bottom:0}
+.real-chapter h3{font-size:clamp(38px,4.2vw,66px);line-height:.98;letter-spacing:-.06em;font-weight:650;margin:0 0 16px}
+.real-chapter p{color:#456568;line-height:1.6;font-size:15px;margin:0 0 24px}
+.real-dept-links{border-top:1px solid #bdcec5}
+.real-dept-links :is(button,a){width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;padding:12px 0;min-height:56px;border-bottom:1px solid #bdcec5;font-size:14px;font-weight:650;color:#0b5963}
+.real-dept-links :is(button,a):hover{color:#072d35}
+.real-dept-links small{display:block;font-size:11px;font-weight:450;color:#527272;margin-top:4px}
+.real-mobile-photo{display:none}
+.real-all-depts{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:17px 0;border-block:1px solid #bdcec5;color:#34575b}
+.real-all-depts>span{font-size:12px;margin-right:auto}.real-all-depts button{min-height:44px;display:flex;gap:9px;align-items:center;font-size:13px;font-weight:650;color:#006b78}
+.real-guide{display:grid;grid-template-columns:.95fr 1.05fr;min-height:510px;background:#0b333b;color:white;margin-bottom:72px;overflow:hidden}
+.real-guide-copy{padding:65px 5vw 65px 6vw;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;z-index:2}
+.real-guide h2{color:white}.real-guide h2 em{color:#b9e7dc;font-style:normal}
+.real-guide .cine-overline{color:#b9e7dc}.real-guide-copy p{color:#e0eeea;font-size:17px;line-height:1.6;max-width:360px;margin:22px 0}
+.real-guide-copy small{margin-top:15px;color:#b2d2cb;font-size:11px;max-width:320px;line-height:1.5}
+.real-guide-frame{position:relative;overflow:hidden;isolation:isolate;min-height:440px}
+.real-guide-bg,.real-guide-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 51%;z-index:-2}
+.real-guide-overlay{z-index:-1;background:linear-gradient(90deg,#0b333b4f,transparent 40%),linear-gradient(0deg,#091f27b0,transparent 55%)}
+.real-guide-mascot{position:absolute;inset:8% 5% 6% 10%;display:flex;align-items:flex-end;justify-content:center}
+.real-guide-mascot img{height:100%;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 12px 10px #092b36a8);animation:cine-mascot 5s ease-in-out infinite}
+.real-guide-frame>.real-photo-label{left:auto;right:12px}
+.real-experience.motion-off .real-hero-image .cine-arrival{transform:rotate(14deg) scale(1.28)}
+.real-experience.motion-off .real-stage,.real-experience.motion-off .real-guide-mascot img{animation:none}
+@media(max-width:1000px){.real-tour{padding-inline:4vw}.real-tour-story{gap:24px}.real-tour-nav button{padding:12px}.real-pin-label{font-size:10px}.real-hero-note{right:95px}}
+@media(max-width:760px){
+ .real-hero{min-height:clamp(550px,calc(100svh - 182px),710px);align-items:flex-end}
+ .real-hero-image{inset:0 0 0 0}
+ .real-hero-image .cine-arrival{object-position:58% 45%;transform:scale(calc(1 + var(--cine-progress)*.06));transform-origin:60% 30%}
+ .real-hero-shade{background:linear-gradient(0deg,#082e35 3%,#082e35f5 26%,#082e35a6 58%,#082e3520 94%)}
+ .real-hero-content{padding:130px 22px 70px}
+ .real-hero h1{font-size:clamp(58px,14vw,80px);line-height:.89}
+ .real-hero p{font-size:15px}
+ .real-hero-note{left:22px;right:auto;bottom:12px;font-size:9px}
+ .real-hero .cine-motion{margin-top:3px}
+ .real-tour{padding:52px 17px 38px}
+ .real-tour-heading{grid-template-columns:1fr;gap:16px;margin-bottom:18px}
+ .real-tour-heading h2{font-size:52px}.real-tour-heading p{font-size:15px}
+ .real-tour-nav{grid-template-columns:1fr;gap:5px;border:0;margin-bottom:18px}
+ .real-tour-nav button{min-height:43px;border:1px solid #b9cec6;border-radius:4px;padding:8px 12px}
+ .real-tour-nav button:last-child{border-right:1px solid #b9cec6}
+ .real-tour-story{display:block}
+ .real-tour-screen{display:none}
+ .real-mobile-photo{display:block;margin-bottom:20px;border-radius:3px 28px 3px 3px;overflow:hidden}
+ .real-mobile-photo .real-frame.is-portrait{aspect-ratio:4/5}
+ .real-chapter{display:block;min-height:0;padding:0 0 26px;margin-bottom:30px;scroll-margin-top:15px}
+ .real-chapter h3{font-size:39px;margin-bottom:12px}
+ .real-chapter p{font-size:14px;margin-bottom:18px}
+ .real-pin{width:28px;height:28px;border-width:1.5px;box-shadow:0 0 0 3px #ffffff66}
+ .real-pin svg{width:13px;height:13px}.real-pin-label{font-size:9px;padding:4px 5px;max-width:80px}
+ .real-hotspot{gap:3px;transform:translate(-14px,-50%)}.real-photo-label{font-size:8px;bottom:7px;left:7px;padding:4px 6px}
+ .real-all-depts{gap:3px 15px}.real-all-depts>span{width:100%;margin:0}
+ .real-guide{grid-template-columns:1fr;margin-bottom:42px}
+ .real-guide-copy{padding:34px 22px 25px}.real-guide h2{font-size:62px}.real-guide-copy p{font-size:15px;margin:15px 0}.real-guide-copy small{font-size:10px}
+ .real-guide-frame{min-height:340px}.real-guide-mascot{inset:6% 10% 7% 10%}
+ .real-guide-frame>.real-photo-label{right:8px}
+ .real-experience.motion-off .real-hero-image .cine-arrival{transform:none}
+}
+@media(max-width:360px){.real-hero-content{padding-inline:16px}.real-hero h1{font-size:54px}.real-tour-heading h2{font-size:44px}.real-pin-label{font-size:8px;max-width:74px}.real-hero-note{left:16px}}
+@media(prefers-reduced-motion:reduce){.real-stage,.real-guide-mascot img{animation:none!important}.real-hero-image .cine-arrival{transform:rotate(14deg) scale(1.28)!important}}
+
+@media(max-width:760px) and (prefers-reduced-motion:reduce){.real-hero-image .cine-arrival{transform:none!important}}
+/* A deliberate digital guide window keeps the approved mascot intact instead of posing it as a real person. */
+.real-guide-mascot{inset:auto;bottom:8%;left:50%;transform:translateX(-50%);width:min(43%,280px);height:82%;padding:18px 14px 10px;background:#fafbfc;border:1px solid #fff;border-radius:100px 100px 8px 8px;box-shadow:0 22px 55px #071d28a1;overflow:hidden}
+.real-guide-mascot img{height:100%;width:100%;max-width:none;object-fit:contain;object-position:center bottom;filter:none;animation:none!important;mix-blend-mode:normal}
+@media(max-width:760px){.real-guide-mascot{width:min(48%,210px);height:82%;padding:12px 10px 8px}}

@@ -6,7 +6,7 @@ import { ArrowDownWideNarrow, ArrowRight, ArrowUpRight, Baby, House, LayoutGrid,
 import { catalog } from "@/data/catalog";
 import { useShop } from "@/contexts/ShopContext";
 import CartDrawer from "@/components/CartDrawer";
-import CinematicExperience from "@/components/CinematicExperience";
+import RealExperience from "@/components/RealExperience";
 import Character from "@/components/Character";
 import MasterpieceEdit, { ProductPhoto } from "@/components/MasterpieceEdit";
 import { notifyProductAdded } from "@/lib/shop-feedback";
@@ -219,7 +219,7 @@ export default function Home() {
     window.setTimeout(() => setQuickViewAdded(false), 1800);
   };
 
-  return <div className="pharmacy-app showroom-rc3 immersive-rc4 living-rc5 masterpiece-rc6 character-rc7 cinematic-rc12">
+  return <div className="pharmacy-app showroom-rc3 immersive-rc4 living-rc5 masterpiece-rc6 character-rc7 cinematic-rc12 real-rc13">
     <div className="pharmacy-topbar"><span><PackageCheck size={14} /> Entrega e retirada com confirmação da loja</span><span className="topbar-separator" /><span>Atendimento farmacêutico</span><a href={contactUrl} target="_blank" rel="noreferrer">Fale com a equipe <ArrowUpRight size={13} /></a></div>
     <header className="pharmacy-header">
       <a className="pharmacy-brand" href="#inicio" onClick={() => go("inicio")}><Logo /></a>
@@ -230,7 +230,7 @@ export default function Home() {
     <nav className={menuOpen ? "category-nav is-open" : "category-nav"} aria-label="Categorias"><div className="category-nav-inner"><a href="#categorias" onClick={() => setMenuOpen(false)}>Departamentos</a><a href="#ofertas" onClick={() => setMenuOpen(false)}>Seleção da loja</a><a href="#catalogo" onClick={() => setMenuOpen(false)}>Catálogo</a><a href="#servicos" onClick={() => setMenuOpen(false)}>Serviços de saúde</a><a href="#cuidado" onClick={() => setMenuOpen(false)}>Guia de cuidado</a><a href="#programa" onClick={() => setMenuOpen(false)}>Programa Farmaville</a></div></nav>
 
     <main>
-      <CinematicExperience onGuide={openCompanion} onExplore={handleCategory} onProduct={setQuickViewProduct} contactUrl={contactUrl} whatsappUrl={whatsappUrl} />
+      <RealExperience onGuide={openCompanion} onExplore={handleCategory} contactUrl={contactUrl} whatsappUrl={whatsappUrl} />
 
       <MasterpieceEdit onPreview={setQuickViewProduct} onAdd={addProduct} />
 
