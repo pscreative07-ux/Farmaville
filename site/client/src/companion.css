@@ -1,0 +1,45 @@
+/* RC8 — original Farmaville companion: draggable, user-controlled, responsive. */
+.signature-assistant-launch{display:none!important}
+.farmaville-companion{--comp-ink:#092f38;--comp-teal:#006b78;--comp-paper:#f7f5ef;}
+.companion-anchor{position:fixed;right:12px;bottom:20px;z-index:45;touch-action:none;}
+.companion-character{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:92px;height:142px;touch-action:none;cursor:grab;user-select:none;filter:drop-shadow(0 6px 7px #092f3827);}
+.companion-character:active{cursor:grabbing;}
+.companion-character:focus-visible,.companion-panel button:focus-visible,.companion-panel a:focus-visible{outline:3px solid #1d93ae;outline-offset:3px;border-radius:8px;}
+.companion-body{width:85px;height:122px;object-fit:contain;transform-origin:50% 100%;pointer-events:none;}
+.motion-on .companion-body{animation:companion-breathe 4.5s ease-in-out infinite;}
+.motion-on .companion-character.is-happy .companion-body{animation:companion-celebrate .48s ease-out 2;}
+@keyframes companion-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.025)}}
+@keyframes companion-celebrate{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px) rotate(-3deg)}}
+.companion-label{display:flex;align-items:center;justify-content:center;gap:3px;background:var(--comp-ink);color:white;padding:5px 7px;border-radius:16px;font-size:10px;font-weight:650;white-space:nowrap;}
+.companion-mini{width:44px;height:44px;background:#fff;border:1px solid #b4cbc3;border-radius:50%;}
+.is-minimized .companion-character{height:64px;}
+.companion-hint{position:absolute;right:95px;bottom:35px;white-space:nowrap;color:#073d45;background:white;border:1px solid #bcd0c8;box-shadow:0 5px 15px #092f381a;padding:10px 13px;border-radius:15px;font-size:12px;font-weight:600;pointer-events:none;}
+.companion-panel{position:fixed;right:18px;bottom:173px;width:min(370px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 190px));display:flex;flex-direction:column;overflow:hidden;z-index:46;background:#fffefa;color:var(--comp-ink);border:1px solid #b5cac6;border-radius:20px;box-shadow:0 16px 60px #092f3833;}
+.companion-panel-header{display:flex;align-items:center;gap:10px;background:var(--comp-ink);color:white;padding:12px 13px;flex-shrink:0;}
+.companion-header-avatar{width:42px;height:42px;border-radius:50%;background:white;}
+.companion-panel-header>div{flex:1;min-width:0;display:flex;flex-direction:column;}
+.companion-panel-header strong{font-size:15px;line-height:1.3;}
+.companion-panel-header small{font-size:11px;color:#b9e3de;line-height:1.4;}
+.companion-panel-header button{display:grid;place-items:center;width:34px;height:40px;color:white;}
+.companion-conversation{padding:14px;overflow-y:auto;min-height:100px;flex:1;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;background:#f7f5ef;}
+.companion-bubble{font-size:13px;line-height:1.45;padding:11px 12px;border-radius:0 13px 13px 13px;background:#fff;border:1px solid #d5dfd7;overflow-wrap:anywhere;}
+.companion-quick{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.companion-quick button{display:flex;align-items:center;gap:7px;justify-content:center;min-height:44px;background:#e7f0ea;color:#075762;border-radius:8px;font-weight:650;font-size:12px;}
+.companion-turn{display:flex;flex-direction:column;gap:10px;}
+.companion-question{background:#075762;color:white;padding:9px 12px;font-size:13px;line-height:1.45;border-radius:13px 0 13px 13px;align-self:flex-end;max-width:88%;overflow-wrap:anywhere;}
+.companion-answer{display:flex;align-items:flex-start;gap:6px;}
+.companion-answer-avatar{width:30px;height:32px;background:white;border-radius:50%;}
+.companion-answer .companion-bubble{flex:1;min-width:0;}
+.companion-bubble p{margin:0;}
+.companion-bubble :is(a,button){display:flex;align-items:center;justify-content:space-between;gap:7px;text-align:left;color:#006b78;font-weight:650;font-size:12px;margin-top:5px;padding:7px 0;min-height:34px;border-top:1px solid #d5dfd7;width:100%;}
+.companion-input{display:flex;align-items:center;gap:5px;padding:10px 12px;border-top:1px solid #d5dfd7;}
+.companion-input input{min-width:0;flex:1;height:44px;border:1px solid #c3d3cc;border-radius:20px;padding:0 12px;font-size:13px;background:#fff;color:#092f38;}
+.companion-input button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#006b78;color:#fff;}
+.companion-input button:disabled{opacity:.45;}
+.companion-settings{display:flex;gap:9px;justify-content:center;padding:0 8px;}
+.companion-settings button{display:flex;align-items:center;gap:4px;font-size:11px;color:#41666b;min-height:32px;}
+.companion-disclaimer{display:block;text-align:center;color:#49686a;font-size:10px;padding:0 10px 10px;}
+@media(max-width:760px){.companion-anchor{right:6px;bottom:74px;}.companion-character{width:68px;height:104px;}.companion-body{width:62px;height:88px;}.companion-label{font-size:9px;padding:4px 5px;}.companion-panel{right:12px;bottom:81px;max-height:calc(100dvh - 100px);}.companion-hint{right:69px;bottom:26px;}.is-minimized .companion-character{height:59px;}}
+@media(prefers-reduced-motion:reduce){.motion-on .companion-body,.motion-on .companion-character.is-happy .companion-body{animation:none!important;}}
+/* Never place the companion above an existing cart or quick-view modal. */
+body:has(.cart-drawer-backdrop) .farmaville-companion,body:has(.quick-view-backdrop) .farmaville-companion,body:has([role="dialog"][aria-modal="true"]) .farmaville-companion{visibility:hidden;pointer-events:none;}

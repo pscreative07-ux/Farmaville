@@ -14,6 +14,7 @@ import "./immersive.css";
 import "./living.css";
 import "./masterpiece.css";
 import "./character.css";
+import "./companion.css";
 
 const queryClient = new QueryClient();
 

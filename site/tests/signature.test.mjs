@@ -94,3 +94,15 @@ test("RC7 official character assets are individually available", () => {
     assert.equal(bytes.subarray(8,12).toString(),"WEBP");
   }
 });
+
+test("RC8 assistant routes real catalog searches and medical guidance safely", async () => {
+  const {companionReply}=await import("../client/src/lib/companion-reply.ts");
+  const {catalog}=await import("../client/src/data/catalog.ts");
+  assert.equal(companionReply("Qual remédio para dor?",catalog).contact,true);
+  assert.equal(companionReply("Qual remédio para dor?",catalog).products,undefined);
+  assert.equal(companionReply("Que dose de medicamento devo tomar?",catalog).mood,"preocupado");
+  assert.ok(companionReply("Vocês têm Intimus?",catalog).products?.length);
+  assert.equal(companionReply("Qual o endereço?",catalog).map,true);
+  assert.equal(companionReply("Horários",catalog).mood,"sorriso");
+  assert.equal(companionReply("zzzzzzzz",catalog).mood,"curioso");
+});

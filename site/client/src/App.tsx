@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
+import FarmavilleCompanion from "./components/FarmavilleCompanion";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -49,6 +50,7 @@ export default function App() {
           <TooltipProvider>
             <Toaster />
             <Suspense fallback={<div className="immersive-route-loading" role="status">Carregando a Farmaville…</div>}><Router /></Suspense>
+            <FarmavilleCompanion />
           </TooltipProvider>
         </ShopProvider>
       </ThemeProvider>
