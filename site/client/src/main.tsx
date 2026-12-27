@@ -15,6 +15,7 @@ import "./living.css";
 import "./masterpiece.css";
 import "./character.css";
 import "./companion.css";
+import "./cinematic.css";
 
 const queryClient = new QueryClient();
 
