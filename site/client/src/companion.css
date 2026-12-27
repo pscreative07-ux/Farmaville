@@ -93,3 +93,41 @@ body:has(.cart-drawer-backdrop) .farmaville-companion,body:has(.quick-view-backd
  .companion-input input{height:40px;padding:0 9px;font-size:12px;}
 }
 @media(prefers-reduced-motion:reduce){.motion-on.assistant-rc9 .companion-body,.motion-on.assistant-rc9 .companion-character.is-walking .companion-body,.motion-on.assistant-rc9.is-speaking .companion-body{animation:none!important;}}
+
+/* RC10 — living character, a compact theatre driven by actual interaction. */
+.assistant-rc10 .companion-panel{width:min(430px,calc(100vw - 24px));max-height:min(730px,calc(100dvh - 207px));border-radius:24px;}
+.assistant-rc10 .companion-panel-header{padding:10px 14px;min-height:58px}
+.assistant-rc10 .companion-header-avatar{width:34px;height:34px}
+.living-stage{flex-shrink:0;display:grid;grid-template-columns:108px 1fr;align-items:center;gap:12px;background:linear-gradient(115deg,#dfece3,#f4f5ed 74%);padding:8px 15px 8px 7px;border-bottom:1px solid #c9dbd2;min-height:104px;overflow:hidden}
+.living-portrait{width:98px;height:98px;position:relative;display:grid;place-items:center;isolation:isolate}
+.living-halo{position:absolute;width:85px;height:85px;border-radius:50%;background:#eef5ee;box-shadow:inset 0 0 0 1px #a8c9be,0 7px 18px #163d3512;z-index:-1}
+.living-face{width:88px;height:88px;object-fit:contain;border-radius:50%;z-index:1;transform-origin:50% 85%}
+.motion-on .living-face{animation:living-breath 4s ease-in-out infinite}
+@keyframes living-breath{50%{transform:translateY(-2px) scale(1.025)}}
+.living-orbit{position:absolute;inset:0;border:1px dashed #7fada2;border-radius:50%;opacity:.5;pointer-events:none}
+.motion-on.is-thinking .living-orbit,.motion-on.is-listening .living-orbit{animation:living-orbit 9s linear infinite;border-color:#007c87}
+@keyframes living-orbit{to{transform:rotate(360deg)}}
+.living-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
+.living-status{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#346b68}
+.living-status>span{width:6px;height:6px;display:inline-block;border-radius:50%;background:#168579}
+.living-copy>strong{font-size:18px;line-height:1.19;letter-spacing:-.04em;color:#0b3941}
+.living-location{display:flex;gap:5px;align-items:center;align-self:flex-start;color:#006d78;border:1px solid #b7d1c4;border-radius:16px;background:#fff9;padding:5px 8px;min-height:30px;font-weight:600;font-size:10px;text-align:left}
+.living-location svg:last-child{margin-left:2px}
+.living-wave{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;height:24px;padding:4px 9px;background:#0c5962;border-radius:14px;z-index:2}
+.living-wave i{width:3px;height:5px;border-radius:3px;background:#b8e6d6;display:block}
+.motion-on .living-wave i{animation:living-wave .42s alternate infinite}
+.living-wave i:nth-child(2n){animation-delay:.13s}.living-wave i:nth-child(3n){animation-delay:.25s}
+@keyframes living-wave{to{height:15px}}
+.assistant-rc10 .companion-welcome{padding:0 0 9px}
+.assistant-rc10 .companion-welcome strong{font-size:19px}
+.assistant-rc10 .companion-conversation{min-height:70px}
+.assistant-rc10 .companion-settings.expanded{display:flex;flex-wrap:wrap;gap:4px 10px;padding:6px 12px;max-height:150px;overflow-y:auto}
+.companion-pref{display:flex;align-items:center;gap:7px;font-size:11px;line-height:1.4;color:#315b61;min-height:30px}
+.companion-pref input{accent-color:#006b78}
+.companion-pref.voice-select{flex-basis:100%;justify-content:space-between}
+.companion-pref select{max-width:65%;height:32px;border:1px solid #b7d1c4;border-radius:8px;background:#fff;padding:0 6px;}
+.companion-pref.ai-consent{flex-basis:100%;align-items:flex-start;padding:5px 0}
+.companion-thinking{display:flex;align-items:center;gap:7px;font-size:12px;color:#426463;font-weight:600}
+.companion-thinking img{width:32px;height:32px;border-radius:50%}
+@media(max-width:760px){.assistant-rc10 .companion-panel{max-height:calc(100dvh - 100px)}.living-stage{grid-template-columns:75px 1fr;min-height:77px;padding:5px 12px 5px 7px;gap:8px}.living-portrait{width:72px;height:72px}.living-halo{width:65px;height:65px}.living-face{width:68px;height:68px}.living-copy>strong{font-size:16px}.living-status{font-size:10px}.living-location{min-height:26px;padding:3px 6px}.assistant-rc10 .companion-panel-header{min-height:51px;padding:6px 10px}.assistant-rc10 .companion-header-avatar{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.motion-on .living-face,.motion-on .living-orbit,.motion-on .living-wave i{animation:none!important}}

@@ -120,3 +120,18 @@ test("RC9 assistant remembers results, answers price and quantity requests and r
   assert.equal(replyWithContext("Não consigo respirar",catalog).mood,"preocupado");
   assert.equal(replyWithContext("Departamentos",catalog).departments,true);
 });
+
+test("RC10 constrains model results to known intents and literal catalog words",async()=>{
+ const {parseIntent,groundedTerm}=await import("../shared/assistant-intent.ts");
+ const {interpretIntent,replyWithContext}=await import("../client/src/lib/assistant-conversation.ts");
+ const p=[{code:"test",name:"Intimus",laboratory:"TEST",group:"PERFUMARIA",price:9.99}];
+ assert.equal(parseIntent({intent:"buy",term:"Intimus"}),null);
+ assert.equal(groundedTerm("estou atrás de Intimus","Intimus"),true);
+ assert.equal(groundedTerm("estou atrás de algo","Intimus"),false);
+ assert.equal(interpretIntent("estou atrás de algo",{intent:"search",term:"Intimus"},p),null);
+ assert.equal(interpretIntent("estou atrás de Intimus",{intent:"search",term:"Intimus"},p)?.products?.[0].code,"test");
+ assert.equal(interpretIntent("qual remédio",{intent:"medical",term:"Intimus"},p)?.contact,true);
+ assert.equal(replyWithContext("Serviços",p).section,"servicos");
+ assert.equal(replyWithContext("Benefícios",p).section,"programa");
+ assert.equal(interpretIntent("quero ver um produto",{intent:"cart",term:""},p)?.cart,true);
+});
