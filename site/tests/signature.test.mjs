@@ -72,3 +72,17 @@ test("RC5 unknown status on non-medicine is neutral, explicit required status is
   assert.equal(prescriptionPresentation("PERFUMARIA","required").warning,true);
   assert.equal(displayProductName("ÁGUA OXIGENADA 90ML"),"Água Oxigenada 90ml");
 });
+
+test("RC6 editorial selection uses 24 unique real inventory codes and authorized photos only", async () => {
+  const {collections, approvedProductPhotos} = await import("../client/src/lib/masterpiece-catalog.ts");
+  const {catalog} = await import("../client/src/data/catalog.ts");
+  const codes = collections.flatMap(collection => [...collection.codes]);
+  assert.equal(codes.length,24);
+  assert.equal(new Set(codes).size,24);
+  assert.ok(codes.every(code => catalog.some(product => product.code === code)));
+  for (const [code, path] of Object.entries(approvedProductPhotos)) {
+    assert.ok(catalog.some(product => product.code === code));
+    assert.ok(path.startsWith("/farmaville/"));
+    assert.ok(readFileSync(new URL("../client/public"+path,import.meta.url)).length > 0);
+  }
+});

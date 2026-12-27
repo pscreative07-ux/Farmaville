@@ -12,6 +12,7 @@ import "./signature.css";
 import "./showroom.css";
 import "./immersive.css";
 import "./living.css";
+import "./masterpiece.css";
 
 const queryClient = new QueryClient();
 

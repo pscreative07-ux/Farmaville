@@ -25,7 +25,7 @@ export default function ShowroomExperience({ onExplore, onProduct, contactUrl, w
         <div className="showroom-hero-copy">
           <div className="showroom-location"><MapPin size={15}/> ANÁPOLIS, GO</div>
           <h1>Seu cuidado<br/>tem <em>um lugar.</em></h1>
-          <p>Da nossa farmácia para a sua rotina. Encontre o que precisa, com atendimento de verdade.</p>
+          <p>Encontre o que precisa, com o cuidado de quem está perto.</p>
           <div className="immersive-hero-actions">
             <a className="showroom-enter" href="#categorias">Explorar showroom <ArrowDown size={19}/></a>
             <button type="button" className="immersive-search-link" onClick={() => onExplore("TODOS", "Catálogo")}>Buscar produto <Search size={17}/></button>
@@ -42,7 +42,7 @@ export default function ShowroomExperience({ onExplore, onProduct, contactUrl, w
       </div>
     </section>
     <section id="categorias" className="showroom-floor">
-      <header className="showroom-floor-title"><div><h2>Escolha seu <em>ambiente.</em></h2><p>Explore o cuidado no seu ritmo.</p></div><button type="button" onClick={() => onExplore("TODOS", "Catálogo")} className="showroom-all"><Search size={17}/> Buscar no catálogo <ArrowRight size={17}/></button></header>
+      <header className="showroom-floor-title"><div><h2>Escolha seu <em>ambiente.</em></h2><p>Cinco departamentos, um só lugar.</p></div><button type="button" onClick={() => onExplore("TODOS", "Catálogo")} className="showroom-all"><Search size={17}/> Buscar no catálogo <ArrowRight size={17}/></button></header>
       <div className="living-gallery">
         <div className="gallery-navigation">
           <div className="gallery-navigation-label">Departamentos <span>{selected+1} de {rooms.length}</span></div>
@@ -55,9 +55,11 @@ export default function ShowroomExperience({ onExplore, onProduct, contactUrl, w
           <div className="gallery-controls"><button type="button" aria-label="Ambiente anterior" onClick={()=>step(-1)}><ArrowLeft size={19}/></button><button type="button" aria-label="Próximo ambiente" onClick={()=>step(1)}><ArrowRight size={19}/></button></div>
         </div>
         <div className="showroom-stage-copy" aria-live="polite" key={room.group}>
+          <div className="masterpiece-stage-intro">
           <span className="showroom-count">{entries.length.toLocaleString("pt-BR")} produtos cadastrados</span>
           <h3>{room.label}</h3><p>{room.description}</p>
           <button type="button" onClick={() => onExplore(room.group, room.label)} className="showroom-stage-cta">Explorar ambiente <ArrowRight size={20}/></button>
+          </div>
           <div className="showroom-shelf"><h4>Encontre neste ambiente</h4>{sample.map(product => <button key={product.code} type="button" onClick={() => onProduct(product)}><span>{displayProductName(product.name)}<small>{product.laboratory || "Consultar laboratório"}</small></span><ArrowUpRight size={16}/></button>)}{!sample.length && <p>Consulte a equipe para mais informações.</p>}<small>Disponibilidade e preços sujeitos à confirmação.</small></div>
         </div>
       </div>
