@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { useLocation, Link } from "wouter";
-import { ArrowUpRight, ChevronDown, Clock3, MapPin, MessageCircle, Move, Search, Send, ShoppingBag, X, Sparkles } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Clock3, MapPin, MessageCircle, Move, Search, Send, ShoppingBag, X, Sparkles, Mic, MicOff, Volume2, VolumeX, RefreshCw, SlidersHorizontal, Plus, LayoutGrid } from "lucide-react";
 import Character from "@/components/Character";
 import { catalog } from "@/data/catalog";
 import { useShop } from "@/contexts/ShopContext";
-import { companionReply, type CompanionReply } from "@/lib/companion-reply";
+import { replyWithContext, type AssistantReply } from "@/lib/assistant-conversation";
+import { speakPortuguese, speechRecognitionConstructor, type SpeechRecognitionLike } from "@/lib/assistant-voice";
 import { displayProductName } from "@/lib/signature-catalog";
 const contact="https://wa.me/5562991089398?text="+encodeURIComponent("Olá, Farmaville! Gostaria de falar com a equipe.");
 const map="https://www.google.com/maps/search/?api=1&query=Av.+Goiás,+2641,+Vila+Brasil,+Anápolis,+GO,+75144-355";
 const assets="/farmaville/mascot-v2/";
 const KEY="farmaville-companion-v1";
 type Position={x:number;y:number};
-type Turn={question:string;reply:CompanionReply};
+type Turn={id:number;question:string;reply:AssistantReply};
 const readPrefs=()=>{try{const p=JSON.parse(localStorage.getItem(KEY)||"{}");return {minimized:p.minimized===true,position:p.position&&Number.isFinite(p.position.x)&&Number.isFinite(p.position.y)?p.position as Position:null,motion:p.motion!==false}}catch{return {minimized:false,position:null,motion:true}}};
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
-function constrain(pos:Position):Position {return {x:clamp(pos.x,4,Math.max(4,window.innerWidth-94)),y:clamp(pos.y,8,Math.max(8,window.innerHeight-180))}}
+function constrain(pos:Position):Position {return {x:clamp(pos.x,4,Math.max(4,window.innerWidth-104)),y:clamp(pos.y,8,Math.max(8,window.innerHeight-180))}}
 export default function FarmavilleCompanion(){
  const [location,navigate]=useLocation();
- const {cartCount}=useShop();
+ const {cartCount,addToCart}=useShop();
  const [prefs]=useState(readPrefs);
  const [position,setPosition]=useState<Position|null>(()=>prefs.position?constrain(prefs.position):null);
  const [minimized,setMinimized]=useState(prefs.minimized);
@@ -27,6 +28,17 @@ export default function FarmavilleCompanion(){
  const [turns,setTurns]=useState<Turn[]>([]);
  const [celebrate,setCelebrate]=useState(false);
  const [hint,setHint]=useState(false);
+ const [walking,setWalking]=useState<"perfil-direita"|"perfil-esquerda"|null>(null);
+ const [settings,setSettings]=useState(false);
+ const [listening,setListening]=useState(false);
+ const [speaking,setSpeaking]=useState(false);
+ const [voiceNotice,setVoiceNotice]=useState("");
+ const [idlePose,setIdlePose]=useState<"saudacao"|"frente">("saudacao");
+ const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
+ const lastProductReply=useRef<AssistantReply|undefined>(undefined);
+ const nextTurn=useRef(0);
+ const hasVoice=typeof window.speechSynthesis!=="undefined";
+ const hasMic=!!speechRecognitionConstructor();
  const drag=useRef<{id:number;startX:number;startY:number;left:number;top:number;moved:boolean}|null>(null);
  const dragged=useRef(false);
  const lastCount=useRef(cartCount);
@@ -34,40 +46,49 @@ export default function FarmavilleCompanion(){
  const scroller=useRef<HTMLDivElement>(null);
  const launch=useRef<HTMLButtonElement>(null);
  const pendingSection=useRef<string|null>(null);
- const currentMood=turns.at(-1)?.reply.mood || "sorriso";
+ const currentMood=listening?"pensativo":speaking?"entusiasmado":turns.at(-1)?.reply.mood || "sorriso";
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({position,minimized,motion}))}catch{}},[position,minimized,motion]);
  useEffect(()=>{const resize=()=>setPosition(p=>p?constrain(p):null);window.addEventListener("resize",resize);return()=>window.removeEventListener("resize",resize)},[]);
  useEffect(()=>{const openGuide=()=>{setOpen(true);setHint(false)};window.addEventListener("farmaville:open-companion",openGuide);return()=>window.removeEventListener("farmaville:open-companion",openGuide)},[]);
  useEffect(()=>{if(cartCount>lastCount.current){setCelebrate(true);setHint(true);window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{setCelebrate(false);setHint(false)},4200)}lastCount.current=cartCount},[cartCount]);
  useEffect(()=>()=>window.clearTimeout(timer.current),[]);
+ useEffect(()=>{if(!motion||open||minimized||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const timer=window.setInterval(()=>setIdlePose(p=>p==="saudacao"?"frente":"saudacao"),12000);return()=>window.clearInterval(timer)},[motion,open,minimized]);
+ useEffect(()=>{if(!open){recognitionRef.current?.abort();window.speechSynthesis?.cancel();setListening(false);setSpeaking(false);setSettings(false)}},[open]);
+ useEffect(()=>()=>{recognitionRef.current?.abort();window.speechSynthesis?.cancel()},[]);
  useEffect(()=>{if(open){scroller.current?.scrollTo({top:scroller.current.scrollHeight,behavior:"auto"});setHint(false)}},[open,turns]);
  useEffect(()=>{if(location!=="/"||!pendingSection.current)return;const id=pendingSection.current;pendingSection.current=null;const t=window.setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),80);return()=>clearTimeout(t)},[location]);
  useEffect(()=>{if(!open)return;const listener=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);launch.current?.focus()}};window.addEventListener("keydown",listener);return()=>window.removeEventListener("keydown",listener)},[open]);
- function ask(value:string){const question=value.trim();if(!question)return;setTurns(t=>[...t.slice(-7),{question,reply:companionReply(question,catalog)}]);setInput("");}
+ function ask(value:string){const question=value.trim();if(!question)return;const reply=replyWithContext(question,catalog,lastProductReply.current);if(reply.products?.length)lastProductReply.current=reply;else if(reply.text.startsWith("Não encontrei"))lastProductReply.current=undefined;const id=++nextTurn.current;setTurns(t=>[...t.slice(-9),{id,question,reply}]);setInput("");setVoiceNotice("");}
+ function listen(){if(listening){recognitionRef.current?.abort();setListening(false);return}const Recognition=speechRecognitionConstructor();if(!Recognition){setVoiceNotice("O reconhecimento de voz não está disponível neste navegador. Digite sua mensagem.");return}try{window.speechSynthesis?.cancel();setSpeaking(false);const r=new Recognition();r.lang="pt-BR";r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>{const transcript=e.results[0]?.[0]?.transcript?.trim();if(transcript)setInput(transcript.slice(0,160));setListening(false);setVoiceNotice("Confira o texto reconhecido antes de enviar.")};r.onerror=()=>{setListening(false);setVoiceNotice("Não foi possível usar o microfone. Verifique a permissão ou digite sua mensagem.")};r.onend=()=>setListening(false);recognitionRef.current=r;r.start();setListening(true);setVoiceNotice("Ouvindo… o navegador pode processar o áudio em seu próprio serviço.")}catch{setListening(false);setVoiceNotice("Microfone indisponível. Use o campo de texto.")}}
+ function hear(message:string){if(speaking){window.speechSynthesis?.cancel();setSpeaking(false);return}recognitionRef.current?.abort();setListening(false);if(speakPortuguese(message,()=>setSpeaking(false))){setSpeaking(true);setVoiceNotice("")}else setVoiceNotice("A leitura em voz não está disponível neste navegador.")}
+ function clearChat(){window.speechSynthesis?.cancel();recognitionRef.current?.abort();setSpeaking(false);setListening(false);setInput("");setTurns([]);lastProductReply.current=undefined;setVoiceNotice("")}
+ function add(code:string,quantity:number){addToCart(code,quantity);setVoiceNotice("Produto adicionado. Confira sua sacola antes de concluir.");setCelebrate(true)}
  function submit(e:FormEvent){e.preventDefault();ask(input)}
  function section(id:string){setOpen(false);if(location==="/"){document.getElementById(id)?.scrollIntoView({behavior:"smooth"})}else{pendingSection.current=id;navigate("/")}}
  function onDown(e:PointerEvent<HTMLButtonElement>){if(e.button!==0)return;const rect=e.currentTarget.getBoundingClientRect();drag.current={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top,moved:false};dragged.current=false;e.currentTarget.setPointerCapture(e.pointerId)}
- function onMove(e:PointerEvent<HTMLButtonElement>){const d=drag.current;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.startX,dy=e.clientY-d.startY;if(Math.abs(dx)+Math.abs(dy)>7||d.moved){d.moved=true;dragged.current=true;setPosition(constrain({x:d.left+dx,y:d.top+dy}));setOpen(false);setHint(false)}}
- function onUp(){drag.current=null}
- const pose=celebrate?"entrega":location.startsWith("/carrinho")?"entrega":"saudacao";
- return <aside className={`farmaville-companion ${minimized?"is-minimized":""} ${motion?"motion-on":""}`} aria-label="Assistente virtual Farmaville">
+ function onMove(e:PointerEvent<HTMLButtonElement>){const d=drag.current;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.startX,dy=e.clientY-d.startY;if(Math.abs(dx)+Math.abs(dy)>7||d.moved){d.moved=true;dragged.current=true;setPosition(constrain({x:d.left+dx,y:d.top+dy}));setWalking(dx>=0?"perfil-direita":"perfil-esquerda");setOpen(false);setHint(false)}}
+ function onUp(){drag.current=null;setWalking(null)}
+ const pose=walking??(celebrate?"entrega":location.startsWith("/carrinho")?"entrega":open?"apresentacao":idlePose);
+ return <aside className={`farmaville-companion assistant-rc9 ${open?"is-open":""} ${minimized?"is-minimized":""} ${motion?"motion-on":""} ${listening?"is-listening":""} ${speaking?"is-speaking":""}`} aria-label="Assistente virtual Farmaville">
   <div className="companion-anchor" style={position?{left:position.x,top:position.y,right:"auto",bottom:"auto"}:undefined}>
    {hint&&!open&&!minimized&&<div className="companion-hint" role="status">Adicionado à sacola!</div>}
-   <button ref={launch} type="button" className={`companion-character ${celebrate?"is-happy":""}`} aria-label={open?"Fechar assistente virtual":"Abrir assistente virtual Farmaville"} aria-expanded={open} aria-controls="companion-panel" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClick={()=>{if(dragged.current){dragged.current=false;return}setOpen(v=>!v);setHint(false)}}>
+   <button ref={launch} type="button" className={`companion-character ${celebrate?"is-happy":""} ${walking?"is-walking":""}`} aria-label={open?"Fechar assistente virtual":"Abrir assistente virtual Farmaville"} aria-expanded={open} aria-controls="companion-panel" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClick={()=>{if(dragged.current){dragged.current=false;return}setOpen(v=>!v);setHint(false)}}>
      {minimized?<Character mood="avatar" className="companion-mini"/>:<img src={assets+pose+".webp"} alt="" decoding="async" draggable={false} className="companion-body"/>}
-     <span className="companion-label"><MessageCircle size={12}/> {minimized?"Assistente":"Posso ajudar?"}</span>
+     <span className="companion-label"><span className="companion-availability"/> {minimized?"Assistente":speaking?"Falando":listening?"Ouvindo":"Posso ajudar?"}</span>
    </button>
   </div>
   {open&&<section id="companion-panel" className="companion-panel" role="region" aria-label="Conversa com assistente virtual Farmaville">
-   <header className="companion-panel-header"><Character mood={currentMood} className="companion-header-avatar"/><div><strong>Assistente Farmaville</strong><small>Guia virtual da sua farmácia</small></div><button type="button" onClick={()=>{setMinimized(v=>!v);setOpen(false)}} aria-label={minimized?"Expandir personagem":"Minimizar personagem"}><ChevronDown size={19}/></button><button type="button" onClick={()=>{setOpen(false);launch.current?.focus()}} aria-label="Fechar conversa"><X size={19}/></button></header>
+   <header className="companion-panel-header"><Character mood={currentMood} className="companion-header-avatar"/><div><strong>Assistente Farmaville</strong><small>{listening?"Ouvindo você":speaking?"Respondendo em voz":"Catálogo e atendimento"}</small></div><button type="button" onClick={()=>{setMinimized(v=>!v);setOpen(false)}} aria-label={minimized?"Expandir personagem":"Minimizar personagem"}><ChevronDown size={19}/></button><button type="button" onClick={()=>{setOpen(false);launch.current?.focus()}} aria-label="Fechar conversa"><X size={19}/></button></header>
    <div ref={scroller} className="companion-conversation" aria-live="polite">
-    <div className="companion-bubble">Olá! Sou o assistente virtual da Farmaville. Posso ajudar a encontrar produtos, consultar horários ou falar com nossa equipe.</div>
-    {!turns.length&&<div className="companion-quick"><button type="button" onClick={()=>section("catalogo")}><Search size={15}/> Catálogo</button><button type="button" onClick={()=>ask("Horários")}><Clock3 size={15}/> Horários</button><button type="button" onClick={()=>ask("Endereço")}><MapPin size={15}/> Endereço</button><button type="button" onClick={()=>ask("Falar com a equipe")}><MessageCircle size={15}/> Atendimento</button></div>}
-    {turns.map((t,i)=><div key={i} className="companion-turn"><div className="companion-question">{t.question}</div><div className="companion-answer"><Character mood={t.reply.mood} className="companion-answer-avatar"/><div className="companion-bubble"><p>{t.reply.text}</p>{t.reply.suggestion&&<button onClick={()=>ask(t.reply.suggestion!)} type="button">Você quis dizer {t.reply.suggestion}?</button>}{t.reply.products?.map(p=><Link key={p.code} href={`/produto/${p.code}`} onClick={()=>setOpen(false)}>{displayProductName(p.name)} <ArrowUpRight size={14}/></Link>)}{t.reply.catalog&&<button type="button" onClick={()=>section("catalogo")}>Ver catálogo <ArrowUpRight size={14}/></button>}{t.reply.cart&&<Link href="/carrinho" onClick={()=>setOpen(false)}>Abrir sacola <ShoppingBag size={14}/></Link>}{t.reply.contact&&<a href={contact} target="_blank" rel="noreferrer">WhatsApp da Farmaville <ArrowUpRight size={14}/></a>}{t.reply.map&&<a href={map} target="_blank" rel="noreferrer">Como chegar <ArrowUpRight size={14}/></a>}</div></div></div>)}
+    <div className="companion-welcome"><img src={assets+"apresentacao.webp"} alt="" /><div><strong>Olá! Como posso ajudar?</strong><p>Encontre produtos, consulte preços de referência ou fale com nossa equipe.</p></div></div>
+    {!turns.length&&<div className="companion-quick"><button type="button" onClick={()=>section("catalogo")}><Search size={15}/> Produtos</button><button type="button" onClick={()=>ask("Horários")}><Clock3 size={15}/> Horários</button><button type="button" onClick={()=>ask("Endereço")}><MapPin size={15}/> Endereço</button><button type="button" onClick={()=>ask("Falar com a equipe")}><MessageCircle size={15}/> Atendimento</button></div>}
+    {turns.map(t=><div key={t.id} className="companion-turn"><div className="companion-question">{t.question}</div><div className="companion-answer"><Character mood={t.reply.mood} className="companion-answer-avatar"/><div className="companion-bubble"><p>{t.reply.text}</p>{t.reply.suggestion&&<button onClick={()=>ask(t.reply.suggestion!)} type="button">Você quis dizer {t.reply.suggestion}?</button>}{t.reply.products?.map(p=><article className="companion-product" key={p.code}><Link href={`/produto/${p.code}`} onClick={()=>setOpen(false)}><span>{displayProductName(p.name)}</span><ArrowUpRight size={14}/></Link>{typeof p.price==="number"&&p.price>0&&<small>Preço ref. <strong>{p.price.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></small>}<button type="button" className="companion-add" onClick={()=>add(p.code,t.reply.quantity??1)} aria-label={`Adicionar ${displayProductName(p.name)} à sacola`}><Plus size={14}/> {t.reply.quantity??1} na sacola</button></article>)}{t.reply.departments&&<button type="button" onClick={()=>section("categorias")}>Conhecer departamentos <LayoutGrid size={14}/></button>}{t.reply.catalog&&<button type="button" onClick={()=>section("catalogo")}>Ver catálogo <ArrowUpRight size={14}/></button>}{t.reply.cart&&<Link href="/carrinho" onClick={()=>setOpen(false)}>Abrir sacola <ShoppingBag size={14}/></Link>}{t.reply.contact&&<a href={contact} target="_blank" rel="noreferrer">WhatsApp da Farmaville <ArrowUpRight size={14}/></a>}{t.reply.map&&<a href={map} target="_blank" rel="noreferrer">Como chegar <ArrowUpRight size={14}/></a>}{hasVoice&&<button type="button" className="companion-listen-answer" onClick={()=>hear(t.reply.text)}>{speaking?<VolumeX size={14}/>:<Volume2 size={14}/>} {speaking?"Parar leitura":"Ouvir resposta"}</button>}</div></div></div>)}
    </div>
-   <form onSubmit={submit} className="companion-input"><input aria-label="Mensagem para o assistente" placeholder="Ex.: Vocês têm Intimus?" value={input} onChange={e=>setInput(e.target.value)} maxLength={160}/><button type="submit" aria-label="Enviar mensagem" disabled={!input.trim()}><Send size={19}/></button></form>
-   <div className="companion-settings"><button type="button" onClick={()=>setMotion(v=>!v)} aria-pressed={motion}><Sparkles size={13}/> {motion?"Pausar animação":"Ativar animação"}</button><button type="button" onClick={()=>setPosition(null)}><Move size={13}/> Reposicionar</button></div>
-   <small className="companion-disclaimer">Guia automatizado, sem orientação médica. As mensagens não são enviadas a um modelo de IA.</small>
+   {voiceNotice&&<div className="companion-notice" role="status">{voiceNotice}</div>}
+   <form onSubmit={submit} className="companion-input">{hasMic&&<button type="button" className={listening?"companion-mic recording":"companion-mic"} aria-label={listening?"Parar microfone":"Usar microfone"} aria-pressed={listening} onClick={listen} title="O áudio pode ser processado pelo serviço de reconhecimento do navegador">{listening?<MicOff size={19}/>:<Mic size={19}/>}</button>}<input aria-label="Mensagem para o assistente" placeholder="Ex.: Vocês têm Intimus?" value={input} onChange={e=>setInput(e.target.value)} maxLength={160}/><button type="submit" aria-label="Enviar mensagem" disabled={!input.trim()}><Send size={19}/></button></form>
+   <div className="companion-settings"><button type="button" onClick={()=>setSettings(v=>!v)} aria-expanded={settings}><SlidersHorizontal size={13}/> Preferências</button><button type="button" onClick={clearChat}><RefreshCw size={13}/> Nova conversa</button><a href={contact} target="_blank" rel="noreferrer"><MessageCircle size={13}/> Equipe</a></div>
+   {settings&&<div className="companion-settings expanded"><button type="button" onClick={()=>setMotion(v=>!v)} aria-pressed={motion}><Sparkles size={13}/> {motion?"Pausar animação":"Ativar animação"}</button><button type="button" onClick={()=>setPosition(null)}><Move size={13}/> Reposicionar</button></div>}
+   <small className="companion-disclaimer">Guia automatizado, sem orientação médica. O microfone pode usar o serviço do navegador.</small>
   </section>}
  </aside>
 }

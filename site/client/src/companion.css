@@ -43,3 +43,53 @@
 @media(prefers-reduced-motion:reduce){.motion-on .companion-body,.motion-on .companion-character.is-happy .companion-body{animation:none!important;}}
 /* Never place the companion above an existing cart or quick-view modal. */
 body:has(.cart-drawer-backdrop) .farmaville-companion,body:has(.quick-view-backdrop) .farmaville-companion,body:has([role="dialog"][aria-modal="true"]) .farmaville-companion{visibility:hidden;pointer-events:none;}
+/* Signature Living Assistant RC9 — richer presence and user-controlled voice. */
+.assistant-rc9 .companion-anchor {right:14px;bottom:22px;}
+.assistant-rc9 .companion-character {width:103px;height:157px;filter:drop-shadow(0 7px 8px #092f3825);}
+.assistant-rc9 .companion-body {width:100px;height:136px;object-fit:contain;}
+.assistant-rc9 .companion-label {font-size:11px;gap:5px;padding:6px 9px;background:#0b3941;box-shadow:0 5px 10px #082f3818;}
+.companion-availability {width:7px;height:7px;border-radius:50%;background:#a5e3d5;box-shadow:0 0 0 2px #ffffff22;}
+.assistant-rc9 .companion-panel {width:min(405px,calc(100vw - 24px));bottom:190px;max-height:min(680px,calc(100dvh - 207px));border-radius:22px;}
+.assistant-rc9 .companion-panel-header {padding:13px 14px;}
+.assistant-rc9 .companion-header-avatar {width:50px;height:50px;}
+.assistant-rc9 .companion-conversation {padding:14px;gap:12px;background:#f7f5ef;}
+.companion-welcome {display:flex;align-items:center;gap:12px;border-bottom:1px solid #d5dfd7;padding:2px 0 14px;}
+.companion-welcome img {width:64px;height:88px;object-fit:contain;}
+.companion-welcome strong {font-size:19px;line-height:1.2;letter-spacing:-.035em;}
+.companion-welcome p {font-size:13px;color:#425f63;margin:6px 0 0;line-height:1.4;}
+.assistant-rc9 .companion-question {background:#006b78;}
+.assistant-rc9 .companion-bubble {box-shadow:0 2px 8px #092f3807;}
+.companion-product {padding:8px 1px 4px;border-top:1px solid #d5dfd7;margin-top:7px;}
+.companion-product>a {padding:0!important;min-height:30px!important;line-height:1.35;margin:0!important;border:0!important;}
+.companion-product small {font-size:11px;color:#53686c;display:block;}
+.companion-product small strong {font-size:14px;color:#0b5963;}
+.companion-product .companion-add {min-height:34px;border:1px solid #d0e1d8;border-radius:18px;background:#e7f0ea;padding:4px 9px;width:auto;gap:5px;font-size:11px;justify-content:flex-start;}
+.companion-bubble .companion-listen-answer {justify-content:flex-start;gap:5px;color:#476b6b;font-size:11px;border:0;min-height:30px;padding:4px 0;}
+.companion-notice {background:#e7f0ea;color:#194f55;padding:7px 12px;font-size:11px;border-top:1px solid #d3e2db;}
+.companion-input .companion-mic {background:#fff;color:#006b78;border:1px solid #b7d0c7;flex-shrink:0;}
+.companion-input .companion-mic.recording {background:#006b78;color:white;}
+.assistant-rc9 .companion-settings {gap:12px;}
+.assistant-rc9 .companion-settings a {display:flex;align-items:center;gap:4px;font-size:11px;color:#41666b;min-height:32px;}
+.assistant-rc9 .companion-settings.expanded {padding:2px 9px 6px;background:#f4f7f2;}
+.assistant-rc9.is-minimized .companion-character {height:66px;}
+.motion-on.assistant-rc9 .companion-character.is-walking .companion-body {animation:companion-walk .32s ease-in-out infinite alternate;}
+@keyframes companion-walk {from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(-3px)}}
+.motion-on.assistant-rc9.is-speaking .companion-body {animation:companion-talk .66s ease-in-out infinite alternate;}
+@keyframes companion-talk {from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg) translateY(-2px)}}
+.assistant-rc9 .companion-hint {right:105px;}
+@media(max-width:760px){
+ .assistant-rc9 .companion-anchor{right:6px;bottom:74px;}
+ .assistant-rc9 .companion-character{width:72px;height:110px;}
+ .assistant-rc9 .companion-body{width:68px;height:94px;}
+ .assistant-rc9 .companion-label{font-size:9px;padding:4px 5px;}
+ .assistant-rc9 .companion-panel{bottom:81px;max-height:calc(100dvh - 100px);}
+ .assistant-rc9.is-open .companion-anchor{visibility:hidden;}
+ .assistant-rc9 .companion-header-avatar{width:40px;height:40px;}
+ .assistant-rc9 .companion-hint{right:75px;}
+ .companion-welcome img{width:53px;height:70px;}
+ .companion-welcome strong{font-size:17px;}
+ .companion-input{gap:4px;padding:8px;}
+ .companion-input button{width:40px;height:40px;}
+ .companion-input input{height:40px;padding:0 9px;font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce){.motion-on.assistant-rc9 .companion-body,.motion-on.assistant-rc9 .companion-character.is-walking .companion-body,.motion-on.assistant-rc9.is-speaking .companion-body{animation:none!important;}}

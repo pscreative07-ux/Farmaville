@@ -106,3 +106,17 @@ test("RC8 assistant routes real catalog searches and medical guidance safely", a
   assert.equal(companionReply("Horários",catalog).mood,"sorriso");
   assert.equal(companionReply("zzzzzzzz",catalog).mood,"curioso");
 });
+
+test("RC9 assistant remembers results, answers price and quantity requests and rejects sensitive medical guidance", async () => {
+  const {replyWithContext}=await import("../client/src/lib/assistant-conversation.ts");
+  const {catalog}=await import("../client/src/data/catalog.ts");
+  const result=replyWithContext("Vocês têm Intimus?",catalog);
+  assert.ok(result.products?.length);
+  assert.ok(result.products.every(p=>typeof p.price==="number"));
+  assert.equal(replyWithContext("Quanto custa?",catalog,result).products?.[0].code,result.products[0].code);
+  assert.equal(replyWithContext("Coloca 2 na sacola",catalog,result).quantity,2);
+  assert.equal(replyWithContext("Quero esse",catalog,result).action,"add");
+  assert.equal(replyWithContext("O que tomar para dor?",catalog,result).products,undefined);
+  assert.equal(replyWithContext("Não consigo respirar",catalog).mood,"preocupado");
+  assert.equal(replyWithContext("Departamentos",catalog).departments,true);
+});

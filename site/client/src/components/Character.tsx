@@ -1,5 +1,5 @@
 /** Official Farmaville Mascot Identity Lock V2.0 — approved source crops. */
-export type CharacterMood = "avatar" | "alegria" | "curioso" | "preocupado" | "confiante" | "sorriso" | "saudacao-original" | "entrega-original" | "apresentacao-original";
+export type CharacterMood = "avatar" | "alegria" | "curioso" | "preocupado" | "confiante" | "sorriso" | "saudacao-original" | "entrega-original" | "apresentacao-original" | "pensativo" | "entusiasmado" | "piscadela";
 export function characterImage(mood: CharacterMood) {
   return `/farmaville/mascot-v2/${mood}.webp`;
 }
