@@ -24,6 +24,7 @@ import "./cinematic-vision.css";
 import "./showroom-film.css";
 import "./cinematic-masterpiece.css";
 import "./cinematic-atlas.css";
+import "./cinematic-reality.css";
 
 const queryClient = new QueryClient();
 

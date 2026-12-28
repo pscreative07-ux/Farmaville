@@ -303,3 +303,26 @@ test("RC20 five new compressed editorial images never masquerade as exact SKU ph
  const source=readFileSync(new URL("../client/src/components/MasterpieceEdit.tsx",import.meta.url),"utf8");
  assert.match(source,/Imagem temática · IA · não representa os itens/);
 });
+
+test("RC21 reality media are real local clips in two web formats and still fallback",async()=>{
+ const {realityScenes,realityMedia,nearestRealityChapter}=await import("../client/src/lib/cinematic-reality.ts");
+ assert.equal(realityScenes.length,3);
+ for(const scene of realityScenes){
+  assert.ok(scene.start+scene.duration<=(scene.source===1?32:38));
+  const media=realityMedia(scene);
+  for(const [format,path] of Object.entries(media)){
+   const bytes=readFileSync(new URL("../client/public"+path,import.meta.url));
+   assert.ok(bytes.length>1000&&bytes.length<1000000,format+" file budget");
+   if(format==="mp4")assert.equal(bytes.subarray(4,8).toString(),"ftyp");
+   if(format==="webm")assert.equal(bytes.subarray(0,4).toString("hex"),"1a45dfa3");
+   if(format==="poster")assert.equal(bytes.subarray(8,12).toString(),"WEBP");
+  }
+ }
+ assert.equal(nearestRealityChapter([100,300,500],320),1);
+ assert.equal(nearestRealityChapter([100,300,500],800),2);
+ assert.equal(nearestRealityChapter([],300),0);
+ const source=readFileSync(new URL("../client/src/components/RealityExperience.tsx",import.meta.url),"utf8");
+ assert.match(source,/muted loop playsInline/);
+ assert.match(source,/IntersectionObserver/);
+ assert.match(source,/visibilitychange/);
+});

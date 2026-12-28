@@ -1,5 +1,4 @@
-import ShowroomFilm from "./ShowroomFilm";
-import AtlasEntry from "./AtlasEntry";
+import RealityExperience, {RealityEntry} from "./RealityExperience";
 import type { ReactNode } from "react";
 import { visionImages, visionDisclosure } from "@/lib/cinematic-vision";
 import { OmnichannelHub } from "./OmnichannelExperience";
@@ -49,9 +48,9 @@ export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl
   const request=()=>{if(!queued)queued=requestAnimationFrame(update)};request();window.addEventListener("scroll",request,{passive:true});window.addEventListener("resize",request);return()=>{window.removeEventListener("scroll",request);window.removeEventListener("resize",request);cancelAnimationFrame(queued)};
  },[paused,reduced]);
  const jump=(i:number)=>{setActive(i);scrollTo("real-stop-"+i)};
- return <div className={"cinematic-experience real-experience vision-experience atlas-experience"+(paused||reduced?" motion-off":"")}>
-  <AtlasEntry paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onEnter={()=>scrollTo("experiencia")}/>
-  <ShowroomFilm paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onExplore={onExplore} onGuide={onGuide}/>
+ return <div className={"cinematic-experience real-experience vision-experience atlas-experience reality-experience"+(paused||reduced?" motion-off":"")}>
+  <RealityEntry paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onEnter={()=>scrollTo("experiencia")}/>
+  <RealityExperience paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onExplore={onExplore} onGuide={onGuide}/>
   {showcase}
   <div className="cine-concierge real-concierge">
    <div className="cine-concierge-person"><img src="/farmaville/lucas.webp" alt="Lucas Antônio"/><div><strong>Lucas Antônio</strong><small>Farmacêutico da Farmaville</small></div></div>
