@@ -10,7 +10,7 @@ function useVisible(ref:React.RefObject<HTMLElement|null>){
  useEffect(()=>{const el=ref.current;if(!el)return;const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting&&entry.intersectionRatio>=.25),{threshold:[0,.25]});observer.observe(el);return()=>observer.disconnect()},[ref]);
  return visible;
 }
-function RealityVideo({scene,paused,reduced,hero=false}:{scene:RealityScene;paused:boolean;reduced:boolean;hero?:boolean}){
+export function RealityVideo({scene,paused,reduced,hero=false}:{scene:RealityScene;paused:boolean;reduced:boolean;hero?:boolean}){
  const frame=useRef<HTMLDivElement>(null),video=useRef<HTMLVideoElement>(null);
  const visible=useVisible(frame);
  const [manual,setManual]=useState(false),[userPaused,setUserPaused]=useState(false),[playing,setPlaying]=useState(false),[failed,setFailed]=useState(false),[loaded,setLoaded]=useState(false),[pageVisible,setPageVisible]=useState(()=>!document.hidden);

@@ -326,3 +326,16 @@ test("RC21 reality media are real local clips in two web formats and still fallb
  assert.match(source,/IntersectionObserver/);
  assert.match(source,/visibilitychange/);
 });
+
+test("RC22 uses one real-media tour and bounded reversible chapter navigation",async()=>{
+ const {cinemaChapters,cinemaIndex}=await import("../client/src/lib/immersive-cinema.ts");
+ assert.equal(cinemaChapters.length,3);
+ assert.equal(new Set(cinemaChapters.map(c=>c.scene.id)).size,3);
+ assert.deepEqual([-1,0,.25,.5,.75,1,2,NaN].map(cinemaIndex),[0,0,1,1,2,2,2,0]);
+ for(const chapter of cinemaChapters)assert.ok(existsSync(new URL("../client/public"+chapter.photo,import.meta.url)));
+ const source=readFileSync(new URL("../client/src/components/ImmersiveCinema.tsx",import.meta.url),"utf8");
+ assert.match(source,/RealityVideo/);assert.match(source,/Cenário editorial · IA/);
+ assert.match(source,/id="categorias"/);assert.match(source,/Link oficial em breve/);
+ const home=readFileSync(new URL("../client/src/pages/Home.tsx",import.meta.url),"utf8");
+ assert.match(home,/<ImmersiveCinema /);assert.doesNotMatch(home,/<RealExperience /);
+});
