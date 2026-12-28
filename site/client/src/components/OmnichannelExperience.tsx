@@ -1,3 +1,4 @@
+import { visionImages, visionDisclosure } from "@/lib/cinematic-vision";
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, ShoppingBag, MessageCircle, MapPin, Instagram, Music2, Bike, ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { channelUrl, channelLabels, trackChannel, readChannelCounts, clearChannelCounts, countEvent, type ExternalChannel, type ChannelEvent } from "@/lib/omnichannel";
@@ -28,20 +29,20 @@ export function OmnichannelHub({ contactUrl, onGuide }: { contactUrl:string; onG
   </section>;
 }
 const stories = [
-  {title:"Cada fase, um cuidado.", label:"Bebê e família", desc:"Conheça a linha infantil, de fraldas a itens de higiene.", image:"/farmaville/real/bebe-beleza.webp", group:"BEBE", category:"Bebê e criança", position:"42% center"},
-  {title:"Seu ritual, seu tempo.", label:"Beleza e bem-estar", desc:"Explore a seleção de perfumaria e cuidado pessoal.", image:"/farmaville/real/interior.webp", group:"PERFUMARIA", category:"Beleza e perfumaria", position:"center 43%"},
-  {title:"Cuidado de perto.", label:"Nossa farmácia", desc:"Conheça os ambientes e conte com a orientação da equipe.", image:"/farmaville/real/medicamentos.webp", group:null, category:"Visitar showroom", position:"center"},
+  {title:"Cada fase, um cuidado.", label:"Bebê e família", desc:"Conheça a linha infantil, de fraldas a itens de higiene.", image:visionImages.family, group:"BEBE", category:"Bebê e criança", position:"42% center"},
+  {title:"Seu ritual, seu tempo.", label:"Beleza e bem-estar", desc:"Explore a seleção de perfumaria e cuidado pessoal.", image:visionImages.beauty, group:"PERFUMARIA", category:"Beleza e perfumaria", position:"center 43%"},
+  {title:"Cuidado de perto.", label:"Nossa farmácia", desc:"Conheça os ambientes e conte com a orientação da equipe.", image:visionImages.arrival, group:null, category:"Visitar showroom", position:"center"},
 ] as const;
 export function SocialCampaigns({onExplore,contactUrl}:{onExplore:(group:string,name:string)=>void;contactUrl:string}) {
  const [active,setActive]=useState(0);
  const story=stories[active];
  return <section id="campanhas" className="omni-editorial">
-   <header><div><span className="omni-kicker">Vitrine Farmaville</span><h2>O cotidiano<br/>merece <em>cuidado.</em></h2></div><p>Descubra nossos setores e acompanhe a marca. As imagens são registros reais da farmácia.</p></header>
+   <header><div><span className="omni-kicker">Vitrine Farmaville</span><h2>O cotidiano<br/>merece <em>cuidado.</em></h2></div><p>Descubra nossos setores e acompanhe a marca. Uma curadoria editorial inspirada nos setores da Farmaville.</p></header>
    <div className="omni-story-layout">
      <div className="omni-story" key={active}>
-       <img src={story.image} alt={story.label+" na Farmaville"} style={{objectPosition:story.position}} loading="lazy"/>
+       <img src={story.image} alt={"Imagem editorial em IA — "+story.label} style={{objectPosition:story.position}} loading="lazy"/>
        <div className="omni-story-copy"><span>{story.label}</span><h3>{story.title}</h3><p>{story.desc}</p>{story.group?<button onClick={()=>{trackChannel("campaign");onExplore(story.group!,story.category)}}>Explorar seleção <ArrowUpRight size={17}/></button>:<a href="#categorias" onClick={()=>trackChannel("campaign")}>Conhecer a loja <ArrowUpRight size={17}/></a>}</div>
-       <div className="omni-story-progress" aria-hidden="true">{stories.map((_,i)=><span key={i} className={i===active?"active":""}/>)}</div>
+       <span className="vision-story-disclosure">{visionDisclosure}</span><div className="omni-story-progress" aria-hidden="true">{stories.map((_,i)=><span key={i} className={i===active?"active":""}/>)}</div>
      </div>
      <div className="omni-story-side"><div className="omni-story-select" aria-label="Escolher vitrine">{stories.map((s,i)=><button key={s.label} aria-pressed={active===i} onClick={()=>setActive(i)}><img src={s.image} alt="" loading="lazy"/><span>{s.label}<small>{s.title}</small></span><ArrowRight size={18}/></button>)}</div><div className="omni-story-nav"><button aria-label="Vitrine anterior" onClick={()=>setActive((active+stories.length-1)%stories.length)}><ChevronLeft size={21}/></button><span>{active+1} / {stories.length}</span><button aria-label="Próxima vitrine" onClick={()=>setActive((active+1)%stories.length)}><ChevronRight size={21}/></button></div>
        <div className="omni-social"><h3>Acompanhe a Farmaville</h3><ExternalLink name="instagram"/><ExternalLink name="tiktok"/></div>

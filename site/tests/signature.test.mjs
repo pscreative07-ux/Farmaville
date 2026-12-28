@@ -197,3 +197,18 @@ test("RC16 assistant routes pending channels without claiming availability", asy
   assert.equal(replyWithContext("Como comprar",[]).section,"canais");
   assert.equal(replyWithContext("Qual dose no iFood?",[]).mood,"preocupado");
 });
+
+test("RC17 editorial assets are separate from documentary images and correctly labeled",()=>{
+  const base=new URL("../client/public/farmaville/",import.meta.url);
+  for(const name of ["arrival.webp","arrival-mobile.webp","family.webp","beauty.webp"]){
+    const bytes=readFileSync(new URL("vision/"+name,base));
+    assert.equal(bytes.subarray(0,4).toString(),"RIFF");
+    assert.equal(bytes.subarray(8,12).toString(),"WEBP");
+    assert.ok(bytes.length<650000,"image budget exceeded");
+  }
+  for(const name of ["medicamentos.webp","bebe-beleza.webp","interior.webp"])assert.ok(existsSync(new URL("real/"+name,base)));
+  const source=readFileSync(new URL("../client/src/components/RealExperience.tsx",import.meta.url),"utf8");
+  assert.match(source,/interactive&&!editorial/);
+  assert.match(source,/Fotos reais da loja/);
+  assert.match(source,/visionDisclosure/);
+});

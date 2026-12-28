@@ -1,0 +1,66 @@
+/* RC17 — a photographic editorial interpretation, with a separate documentary viewing mode. */
+.vision-experience .real-hero {--vision-depth:var(--cine-progress,0);min-height:clamp(600px,calc(100svh - 145px),880px);overflow:hidden;background:#0a2d32}
+.vision-experience .real-hero-image{inset:0 0 0 15%;background:#0a2d32}
+.vision-experience .real-hero-image .cine-arrival{object-position:64% center;filter:brightness(.94) saturate(.93);transform:scale(calc(1.035 + var(--vision-depth)*.14)) translate3d(0,calc(var(--vision-depth)*2%),0);transform-origin:65% 48%}
+.vision-experience .real-hero-shade{background:linear-gradient(90deg,#082b31 0%,#082b31f6 16%,#082b31cb 35%,#082b3161 57%,#082b3110 80%),linear-gradient(0deg,#092b326e,transparent 30%)}
+.vision-experience .real-hero-content{padding-top:54px;padding-bottom:72px}
+.vision-experience .real-hero h1{font-size:clamp(66px,7.5vw,114px);font-weight:660;line-height:.92;letter-spacing:-.07em;max-width:760px}
+.vision-experience .real-hero h1 em{color:#bdebe0}
+.vision-experience .real-hero p{font-size:clamp(15px,1.5vw,19px);max-width:420px;line-height:1.55}
+.vision-experience .real-hero-note{background:#082b31c7;padding:7px 11px;border-radius:4px;max-width:calc(100% - 110px);font-size:11px}
+.vision-experience .cine-concierge-person img{object-position:34% 39%}
+.vision-experience.motion-off .real-hero-image .cine-arrival{transform:scale(1.035);will-change:auto}
+.vision-view-controls{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:3px 0 22px;padding:12px 0;border-top:1px solid #b9cec6}
+.vision-view-switch{display:inline-flex;background:#dfeae5;border-radius:30px;padding:4px;flex:none}
+.vision-view-switch button{font-size:13px;font-weight:650;padding:11px 17px;border-radius:30px;color:#254b50;min-height:44px}
+.vision-view-switch button[aria-pressed="true"]{background:#0b414a;color:white}
+.vision-view-controls p{font-size:12px;color:#456568;max-width:345px;line-height:1.5}
+.vision-scene{aspect-ratio:1.52}
+.vision-scene .real-scene-photo{object-fit:cover;object-position:center 50%;filter:none}
+.vision-experience .real-stage{animation:vision-appear .5s ease-out both}
+@keyframes vision-appear{from{opacity:.45;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}
+.vision-experience .real-guide-bg{object-position:74% center}
+.vision-experience .real-guide-overlay{background:linear-gradient(90deg,#0b333b8f,transparent 45%),linear-gradient(0deg,#09252baf,transparent 65%)}
+.vision-experience .real-guide-mascot{background:none;border:0;border-radius:0;box-shadow:none;width:min(52%,320px);height:93%;padding:0 0 14px;bottom:2%;left:58%}
+.vision-experience .real-guide-mascot .rc14-mascot-image{filter:drop-shadow(0 16px 20px #0b2b32a0)}
+.vision-experience .real-guide-mascot:after{left:22%;right:22%;bottom:5px;background:#061a1dbb;filter:blur(8px)}
+.vision-story-disclosure{position:absolute;top:34px;left:22px;z-index:1;color:white;background:#082b31ca;padding:6px 9px;border-radius:4px;font-size:10px}
+.omni-story{min-height:500px}
+.omni-story:before{background:linear-gradient(0deg,#032b34 0%,#032b34dc 29%,#032b3412 74%)}
+.vision-view-switch button:focus-visible{outline:3px solid #ddaa53;outline-offset:2px}
+@media(max-width:760px){
+ .vision-experience .real-hero{min-height:clamp(610px,calc(100svh - 135px),770px)}
+ .vision-experience .real-hero-image{inset:0}
+ .vision-experience .real-hero-image .cine-arrival{object-position:center 32%;transform:scale(calc(1 + var(--vision-depth)*.06));transform-origin:50% 35%}
+ .vision-experience .real-hero-shade{background:linear-gradient(0deg,#082b31 0%,#082b31f0 18%,#082b31d9 32%,#082b315f 69%,#082b3110 100%)}
+ .vision-experience .real-hero-content{padding:150px 22px 74px}
+ .vision-experience .real-hero h1{font-size:clamp(49px,13.1vw,74px);line-height:.96;letter-spacing:-.065em}
+ .vision-experience .real-hero-note{font-size:9px;max-width:calc(100% - 110px)}
+ .vision-view-controls{display:block;margin-bottom:17px}
+ .vision-view-switch{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .vision-view-switch button{font-size:12px;padding:9px 8px}
+ .vision-view-controls p{margin-top:11px}
+ .vision-scene{aspect-ratio:4/3}
+ .vision-experience .real-guide-mascot{width:min(54%,225px);height:93%;left:53%}
+ .vision-experience.motion-off .real-hero-image .cine-arrival{transform:none}
+ .omni-story{min-height:435px}
+}
+@media(max-width:360px){.vision-experience .real-hero h1{font-size:46px}.vision-experience .real-hero-content{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){.vision-experience .real-hero-image .cine-arrival{transform:none!important;will-change:auto}.vision-experience .real-stage{animation:none!important}}
+/* Keep the architectural mark inside the desktop frame, rather than cropping it at the edge. */
+@media(min-width:761px){
+ .vision-experience .real-hero-image{inset:0}
+ .vision-experience .real-hero-image .cine-arrival{object-position:right center;transform-origin:100% 48%}
+}
+/* Ground the character in the open aisle, not against the shelving. */
+@media(min-width:761px){
+ .vision-experience .real-guide-mascot{left:39%;bottom:0;height:89%;width:min(44%,300px);padding-bottom:4px}
+}
+@media(max-width:500px){
+ .vision-experience .real-hero-content{padding-top:106px}
+ .vision-experience .cine-hero-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+ .vision-experience .cine-hero-actions .cine-secondary{min-height:44px}
+}
+@media(max-width:760px){
+ .vision-experience .real-hero-note{top:12px;bottom:auto;left:auto;right:12px;max-width:calc(100% - 24px)}
+}
