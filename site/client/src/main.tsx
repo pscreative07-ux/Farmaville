@@ -21,6 +21,7 @@ import "./mascot-rc14.css";
 import "./mascot-rc15.css";
 import "./omnichannel.css";
 import "./cinematic-vision.css";
+import "./showroom-film.css";
 
 const queryClient = new QueryClient();
 

@@ -212,3 +212,26 @@ test("RC17 editorial assets are separate from documentary images and correctly l
   assert.match(source,/Fotos reais da loja/);
   assert.match(source,/visionDisclosure/);
 });
+
+import {filmPosition,sceneOpacity,filmScenes} from "../client/src/lib/showroom-film.ts";
+test("RC18 cinematic position and opacity are bounded and reversible",()=>{
+  assert.deepEqual(filmPosition(-1),{progress:0,position:0,active:0,local:0});
+  assert.equal(filmPosition(.5).active,1);
+  assert.equal(filmPosition(2).active,2);
+  assert.equal(filmPosition(NaN).active,0);
+  for(let i=0;i<=100;i++){
+    const {position,active}=filmPosition(i/100);
+    assert.ok(active>=0&&active<filmScenes.length);
+    assert.ok(Math.abs(filmScenes.reduce((sum,_,index)=>sum+sceneOpacity(position,index),0)-1)<1e-9);
+  }
+  assert.equal(sceneOpacity(.5,0),.5);
+  assert.equal(sceneOpacity(.5,1),.5);
+});
+test("RC18 panoramic images are distinct, local and optimized",()=>{
+  for(const name of ["family-wide.webp","beauty-wide.webp"]){
+    const data=readFileSync(new URL("../client/public/farmaville/vision/"+name,import.meta.url));
+    assert.equal(data.subarray(8,12).toString(),"WEBP");
+    assert.ok(data.length<300000);
+  }
+  assert.equal(new Set(filmScenes.map(s=>s.id)).size,filmScenes.length);
+});

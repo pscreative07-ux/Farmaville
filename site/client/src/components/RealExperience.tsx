@@ -1,3 +1,4 @@
+import ShowroomFilm from "./ShowroomFilm";
 import { visionImages, visionDisclosure } from "@/lib/cinematic-vision";
 import { OmnichannelHub } from "./OmnichannelExperience";
 import { useEffect, useRef, useState } from "react";
@@ -34,7 +35,7 @@ function ScenePhoto({scene,index,editorial,onExplore,interactive=true}:{scene:Sc
 }
 
 export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl}:Props){
- const [active,setActive]=useState(0),[paused,setPaused]=useState(false),[reduced,setReduced]=useState(false),[editorial,setEditorial]=useState(true);
+ const [active,setActive]=useState(0),[paused,setPaused]=useState(false),[reduced,setReduced]=useState(false),[editorial,setEditorial]=useState(false);
  const hero=useRef<HTMLElement>(null),chapters=useRef<(HTMLElement|null)[]>([]);
  useEffect(()=>{const m=window.matchMedia("(prefers-reduced-motion: reduce)");const sync=()=>setReduced(m.matches);sync();m.addEventListener("change",sync);return()=>m.removeEventListener("change",sync)},[]);
  useEffect(()=>{
@@ -54,18 +55,19 @@ export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl
     <div className="cine-local"><MapPin size={16}/> Anápolis · Goiás</div>
     <h1>Cuidado que<br/>faz parte<br/><em>da vida.</em></h1>
     <p>Sua farmácia em Anápolis, com a atenção de quem conhece você. Explore produtos, serviços e atendimento.</p>
-    <div className="cine-hero-actions"><a className="cine-primary" href="#canais" onClick={e=>{e.preventDefault();scrollTo("canais")}}>Escolher como comprar <ArrowDown size={19}/></a><button className="cine-secondary" onClick={()=>onExplore("TODOS","Catálogo")}><Search size={18}/> Buscar produto</button></div>
+    <div className="cine-hero-actions"><a className="cine-primary" href="#experiencia" onClick={e=>{e.preventDefault();scrollTo("experiencia")}}>Entrar no showroom <ArrowDown size={19}/></a><a className="cine-secondary" href="#canais"><ArrowRight size={18}/> Como comprar</a></div>
     <button className="cine-motion" type="button" disabled={reduced} aria-pressed={paused||reduced} aria-label={paused?"Retomar movimento cinematográfico":"Pausar movimento cinematográfico"} onClick={()=>setPaused(v=>!v)}>{paused||reduced?<Play size={16}/>:<Pause size={16}/>} {reduced?"Movimento reduzido":paused?"Retomar movimento":"Pausar movimento"}</button>
    </div>
    <div className="real-hero-note"><Camera size={15}/> {visionDisclosure} · Inspirada na loja</div>
   </section>
+  <ShowroomFilm paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onExplore={onExplore}/>
   <div className="cine-concierge real-concierge">
    <div className="cine-concierge-person"><img src="/farmaville/lucas.webp" alt="Lucas Antônio"/><div><strong>Lucas Antônio</strong><small>Farmacêutico da Farmaville</small></div></div>
    <div className="cine-concierge-actions"><a href={contactUrl} target="_blank" rel="noreferrer">Falar com a equipe <ArrowUpRight size={17}/></a><a href={whatsappUrl} target="_blank" rel="noreferrer">Enviar receita <ArrowUpRight size={17}/></a><a href="#contato">Encontrar loja <MapPin size={17}/></a></div>
   </div>
   <OmnichannelHub contactUrl={contactUrl} onGuide={onGuide}/>
   <section id="categorias" className="real-tour">
-   <header className="real-tour-heading"><div><span className="cine-overline">Showroom digital</span><h2>Por dentro da<br/><em>Farmaville.</em></h2></div><div><p>Explore os departamentos por imagens editoriais inspiradas na Farmaville ou consulte os registros reais da loja.</p><button className="cine-inline" onClick={()=>onExplore("TODOS","Catálogo")}>Ver catálogo completo <ArrowUpRight size={18}/></button></div></header>
+   <header className="real-tour-heading"><div><span className="cine-overline">Conheça a loja</span><h2>Por dentro da<br/><em>Farmaville.</em></h2></div><div><p>Explore os departamentos por imagens editoriais inspiradas na Farmaville ou consulte os registros reais da loja.</p><button className="cine-inline" onClick={()=>onExplore("TODOS","Catálogo")}>Ver catálogo completo <ArrowUpRight size={18}/></button></div></header>
    <div className="vision-view-controls" aria-label="Tipo de imagem"><div className="vision-view-switch"><button type="button" aria-pressed={editorial} onClick={()=>setEditorial(true)}>Experiência editorial</button><button type="button" aria-pressed={!editorial} onClick={()=>setEditorial(false)}>Fotos reais da loja</button></div><p>{editorial?"Interpretações visuais em IA, não fotografias documentais nem imagens de estoque.":"Registros originais da Farmaville. Toque nos pontos de interesse para explorar o catálogo."}</p></div>
    <nav className="real-tour-nav" aria-label="Vistas da farmácia">{scenes.map((s,i)=><button key={s.label} aria-current={i===active?"true":undefined} onClick={()=>jump(i)}>{s.label} <ArrowRight size={16}/></button>)}</nav>
    <div className="real-tour-story">
