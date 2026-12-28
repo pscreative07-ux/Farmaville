@@ -1,7 +1,8 @@
+import { channelUrl, type ExternalChannel } from "./omnichannel.ts";
 import { companionReply, type CompanionProduct, type CompanionReply } from "./companion-reply.ts";
 import { normalizeText, matchesProductQuery } from "./signature-catalog.ts";
 export type AssistantProduct = CompanionProduct & { price?: number };
-export type AssistantReply = Omit<CompanionReply,"products"> & { query?:string; section?:string; departments?:boolean; action?: "add"; quantity?:number; products?:AssistantProduct[] };
+export type AssistantReply = Omit<CompanionReply,"products"> & { query?:string; section?:string; channel?:ExternalChannel; departments?:boolean; action?: "add"; quantity?:number; products?:AssistantProduct[] };
 const medical = /\b(dose|dosagem|tomar|usar|posologia|tratamento|tratar|curar|remedio para|medicamento para|qual remedio|qual medicamento|o que tomar|indicacao|indica|recomenda|dor|febre|tosse|gripe|gravida|gestante|alergia|interacao|sintoma|efeito colateral|contraindicacao|combinar|misturar|receita|prescricao|diagnostico|pressao|diabetes|ansiedade|emergencia|serve para|efeitos|crianca pode|bebe pode)\b/;
 const urgent = /\b(falta de ar|nao consigo respirar|dor no peito|desmaio|convulsao|intoxicacao|overdose|emergencia)\b/;
 const clean=(s:string)=>normalizeText(s).replace(/[?!.,;:]+/g," ").replace(/\s+/g," ").trim();
@@ -10,6 +11,13 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
   const q=clean(raw);
   if(urgent.test(q))return {text:"Não consigo avaliar emergências. Procure atendimento de urgência imediatamente ou ligue 192 (SAMU).",mood:"preocupado"};
   if(medical.test(q))return {text:"Não consigo avaliar sintomas, receitas, doses ou segurança de medicamentos. Fale com Lucas Antônio e a equipe farmacêutica.",mood:"preocupado",contact:true};
+  const external = (["ifood","instagram","tiktok"] as const).find(key=>new RegExp("\\b"+key+"\\b").test(q));
+  if(external){
+    const name={ifood:"iFood",instagram:"Instagram",tiktok:"TikTok"}[external];
+    const href=channelUrl(external);
+    return href?{text:"Você pode acessar o canal oficial da Farmaville no "+name+".",mood:"alegria",channel:external}:{text:"O link oficial do "+name+" ainda será disponibilizado. Enquanto isso, posso levar você à central de canais ou à equipe pelo WhatsApp.",mood:"sorriso",section:"canais",contact:true};
+  }
+  if(/^(como comprar|como pedir|canais|pedidos|retirada|retirar na loja|central de pedidos|canais de atendimento)$/.test(q))return {text:"Na central de canais, você encontra o catálogo, o WhatsApp e as informações de retirada. Os pedidos e a disponibilidade são confirmados pela equipe.",mood:"alegria",section:"canais"};
   const prior=previous?.products??[];
   if(/^(obrigad[oa]|valeu|muito obrigado|muito obrigada|agradecido)$/.test(q))return {text:"Por nada! Estou aqui quando precisar. 😊",mood:"alegria"};
   if(/^(servicos|servicos de saude|atendimento farmaceutico)$/.test(q))return guideReply("services");

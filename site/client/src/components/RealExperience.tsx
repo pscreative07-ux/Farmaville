@@ -1,3 +1,4 @@
+import { OmnichannelHub } from "./OmnichannelExperience";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, Search, MessageCircle, Play, Pause, Plus, ChevronLeft, ChevronRight, Camera } from "lucide-react";
 import { catalog } from "@/data/catalog";
@@ -51,7 +52,7 @@ export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl
     <div className="cine-local"><MapPin size={16}/> Anápolis · Goiás</div>
     <h1>Entre.<br/>O cuidado<br/><em>é real.</em></h1>
     <p>Conheça a Farmaville por dentro. Sua farmácia, seus produtos e a equipe que está perto de você.</p>
-    <div className="cine-hero-actions"><a className="cine-primary" href="#categorias" onClick={e=>{e.preventDefault();scrollTo("categorias")}}>Conhecer a loja <ArrowDown size={19}/></a><button className="cine-secondary" onClick={()=>onExplore("TODOS","Catálogo")}><Search size={18}/> Buscar produto</button></div>
+    <div className="cine-hero-actions"><a className="cine-primary" href="#canais" onClick={e=>{e.preventDefault();scrollTo("canais")}}>Escolher como comprar <ArrowDown size={19}/></a><button className="cine-secondary" onClick={()=>onExplore("TODOS","Catálogo")}><Search size={18}/> Buscar produto</button></div>
     <button className="cine-motion" type="button" disabled={reduced} aria-pressed={paused||reduced} aria-label={paused?"Retomar movimento cinematográfico":"Pausar movimento cinematográfico"} onClick={()=>setPaused(v=>!v)}>{paused||reduced?<Play size={16}/>:<Pause size={16}/>} {reduced?"Movimento reduzido":paused?"Retomar movimento":"Pausar movimento"}</button>
    </div>
    <div className="real-hero-note"><Camera size={15}/> Interior da Farmaville · Foto real</div>
@@ -60,6 +61,7 @@ export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl
    <div className="cine-concierge-person"><img src="/farmaville/lucas.webp" alt="Lucas Antônio"/><div><strong>Lucas Antônio</strong><small>Farmacêutico da Farmaville</small></div></div>
    <div className="cine-concierge-actions"><a href={contactUrl} target="_blank" rel="noreferrer">Falar com a equipe <ArrowUpRight size={17}/></a><a href={whatsappUrl} target="_blank" rel="noreferrer">Enviar receita <ArrowUpRight size={17}/></a><a href="#contato">Encontrar loja <MapPin size={17}/></a></div>
   </div>
+  <OmnichannelHub contactUrl={contactUrl} onGuide={onGuide}/>
   <section id="categorias" className="real-tour">
    <header className="real-tour-heading"><div><span className="cine-overline">Tour fotográfico interativo</span><h2>Por dentro da<br/><em>Farmaville.</em></h2></div><div><p>Explore as fotos da nossa loja. Toque nos pontos de interesse para descobrir os departamentos e seus produtos cadastrados.</p><button className="cine-inline" onClick={()=>onExplore("TODOS","Catálogo")}>Ver catálogo completo <ArrowUpRight size={18}/></button></div></header>
    <nav className="real-tour-nav" aria-label="Vistas da farmácia">{scenes.map((s,i)=><button key={s.label} aria-current={i===active?"true":undefined} onClick={()=>jump(i)}>{s.label} <ArrowRight size={16}/></button>)}</nav>

@@ -19,6 +19,7 @@ import "./cinematic.css";
 import "./real-experience.css";
 import "./mascot-rc14.css";
 import "./mascot-rc15.css";
+import "./omnichannel.css";
 
 const queryClient = new QueryClient();
 

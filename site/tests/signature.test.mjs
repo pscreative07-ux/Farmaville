@@ -175,3 +175,25 @@ test("RC15 articulation has bounded independent motion and settles to neutral",a
  const next=smoothRig(neutralRig,p,.04);assert.ok(next.head>0&&next.head<p.head);assert.ok(next.jaw>0&&next.jaw<1);
  assert.deepEqual(rigTarget(0,0,0,"idle",false,false),neutralRig);
 });
+
+import { validatedChannel, channelUrl, trackChannel, readChannelCounts } from "../client/src/lib/omnichannel.ts";
+test("RC16 external channels stay unavailable until confirmed",()=>{
+  for(const name of ["ifood","instagram","tiktok"]) assert.equal(channelUrl(name),null);
+  assert.equal(validatedChannel("instagram","https://instagram.com.example.com/farmaville"),null);
+  assert.equal(validatedChannel("tiktok","http://tiktok.com/@farmaville"),null);
+  assert.equal(validatedChannel("ifood","https://www.ifood.com.br/"),null);
+  assert.ok(validatedChannel("instagram","https://www.instagram.com/example_profile/"));
+  assert.ok(validatedChannel("tiktok","https://www.tiktok.com/@example_profile"));
+  assert.ok(validatedChannel("ifood","https://www.ifood.com.br/delivery/example-city/example-store/id"));
+  assert.doesNotThrow(()=>trackChannel("catalog"));
+  assert.deepEqual(readChannelCounts(),{});
+});
+test("RC16 assistant routes pending channels without claiming availability", async()=>{
+  const {replyWithContext}=await import("../client/src/lib/assistant-conversation.ts");
+  for(const q of ["Tem iFood?","Qual é o Instagram?","TikTok"]){
+    const r=replyWithContext(q,[]);
+    assert.equal(r.section,"canais");assert.equal(r.contact,true);assert.equal(r.channel,undefined);
+  }
+  assert.equal(replyWithContext("Como comprar",[]).section,"canais");
+  assert.equal(replyWithContext("Qual dose no iFood?",[]).mood,"preocupado");
+});
