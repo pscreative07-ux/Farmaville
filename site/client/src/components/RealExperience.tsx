@@ -60,7 +60,7 @@ export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl
    </div>
    <div className="real-hero-note"><Camera size={15}/> {visionDisclosure} · Inspirada na loja</div>
   </section>
-  <ShowroomFilm paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onExplore={onExplore}/>
+  <ShowroomFilm paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onExplore={onExplore} onGuide={onGuide}/>
   <div className="cine-concierge real-concierge">
    <div className="cine-concierge-person"><img src="/farmaville/lucas.webp" alt="Lucas Antônio"/><div><strong>Lucas Antônio</strong><small>Farmacêutico da Farmaville</small></div></div>
    <div className="cine-concierge-actions"><a href={contactUrl} target="_blank" rel="noreferrer">Falar com a equipe <ArrowUpRight size={17}/></a><a href={whatsappUrl} target="_blank" rel="noreferrer">Enviar receita <ArrowUpRight size={17}/></a><a href="#contato">Encontrar loja <MapPin size={17}/></a></div>

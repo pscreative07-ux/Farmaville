@@ -216,8 +216,8 @@ test("RC17 editorial assets are separate from documentary images and correctly l
 import {filmPosition,sceneOpacity,filmScenes} from "../client/src/lib/showroom-film.ts";
 test("RC18 cinematic position and opacity are bounded and reversible",()=>{
   assert.deepEqual(filmPosition(-1),{progress:0,position:0,active:0,local:0});
-  assert.equal(filmPosition(.5).active,1);
-  assert.equal(filmPosition(2).active,2);
+  assert.equal(filmPosition(.5,3).active,1);
+  assert.equal(filmPosition(2,3).active,2);
   assert.equal(filmPosition(NaN).active,0);
   for(let i=0;i<=100;i++){
     const {position,active}=filmPosition(i/100);
@@ -234,4 +234,31 @@ test("RC18 panoramic images are distinct, local and optimized",()=>{
     assert.ok(data.length<300000);
   }
   assert.equal(new Set(filmScenes.map(s=>s.id)).size,filmScenes.length);
+});
+
+test("RC19 four chapter dissolve retains an opaque base and independent depth",async()=>{
+  const {masterpieceFrame,filmScenes}=await import("../client/src/lib/showroom-film.ts");
+  assert.equal(filmScenes.length,4);
+  assert.equal(filmScenes[3].kind,"guide");
+  const mid=masterpieceFrame(.5);
+  assert.equal(mid.active,2);
+  assert.equal(mid.frames[1].opacity,1);
+  assert.ok(Math.abs(mid.frames[2].opacity-.5)<1e-9);
+  assert.ok(Math.abs(mid.frames[1].foregroundX)>Math.abs(mid.frames[1].x));
+  for(let step=0;step<=100;step++){
+    const f=masterpieceFrame(step/100);
+    assert.ok(f.frames.every(s=>s.opacity>=0&&s.opacity<=1));
+    assert.ok(f.frames.some(s=>s.opacity===1));
+    const paused=masterpieceFrame(step/100,4,true);
+    assert.ok(paused.frames.every(s=>s.x===0&&s.y===0&&s.foregroundX===0&&s.foregroundY===0));
+  }
+  assert.equal(masterpieceFrame(0).active,0);
+  assert.equal(masterpieceFrame(1).active,3);
+});
+test("RC19 new editorial chapter art and alpha foreground are optimized WebP",()=>{
+  for(const name of ["welcome","family","beauty","foreground"]){
+    const data=readFileSync(new URL("../client/public/farmaville/vision/master-"+name+".webp",import.meta.url));
+    assert.equal(data.subarray(8,12).toString(),"WEBP");
+    assert.ok(data.length<450000);
+  }
 });
