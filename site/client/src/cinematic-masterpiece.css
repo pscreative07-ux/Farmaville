@@ -91,3 +91,4 @@
  .master-shot-family .master-shot-shade{background:linear-gradient(0deg,#082c34eb 0%,#082c34a6 10%,transparent 25%),linear-gradient(270deg,#f5eee3f5 0%,#f5eee3c7 20%,#f5eee340 48%,transparent 70%)}
 }
 @media(min-width:761px){.master-character-depth{bottom:13%}}
+@media(max-width:360px){.master-character-depth{left:48%;top:13%;bottom:56%;width:47%}}
