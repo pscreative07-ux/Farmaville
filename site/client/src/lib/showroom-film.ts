@@ -25,7 +25,11 @@ export function masterpieceFrame(progress:number,count=filmScenes.length,paused=
  const frames=Array.from({length:count},(_,index)=>{
   const delta=Math.max(-1,Math.min(1,p.position-index));
   const opacity=index===base?1:index===base+1?mix:0;
-  return {opacity,scale:paused?1:1.025+.055*(delta+1)/2,x:paused?0:-delta*1.8,y:paused?0:delta*.8,foregroundX:paused?0:delta*12,foregroundY:paused?0:-delta*3};
+  // A distinct lens path for each shot, eased at its limits.
+  const d=Math.sin(delta*Math.PI*.5);
+  const paths=[[-1.8,.65,.062],[1.45,-.7,.043],[-1.35,.85,.072],[.8,.6,.036]];
+  const [px,py,zoom]=paths[index%paths.length];
+  return {opacity,scale:paused?1:1.035+zoom*(d+1)/2,x:paused?0:d*px,y:paused?0:d*py,foregroundX:paused?0:d*12,foregroundY:paused?0:-d*3};
  });
  return {progress:p.progress,position,active,frames};
 }

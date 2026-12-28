@@ -1,4 +1,6 @@
 import ShowroomFilm from "./ShowroomFilm";
+import AtlasEntry from "./AtlasEntry";
+import type { ReactNode } from "react";
 import { visionImages, visionDisclosure } from "@/lib/cinematic-vision";
 import { OmnichannelHub } from "./OmnichannelExperience";
 import { useEffect, useRef, useState } from "react";
@@ -22,7 +24,7 @@ const scenes = [
  {title:"Mais perto de você.",label:"Conheça nosso espaço",description:"A Farmaville de Anápolis, em um registro real do interior. Converse com nossa equipe ou encontre o caminho até a loja.",image:"/farmaville/real/interior.webp",alt:"Fotografia vertical do interior real da Farmaville, com a marca na parede e gôndolas de produtos.",portrait:true,hotspots:[]},
 ] as const;
 type Scene = typeof scenes[number];
-type Props={onGuide:()=>void;onExplore:(group:string,name:string)=>void;contactUrl:string;whatsappUrl:string};
+type Props={onGuide:()=>void;onExplore:(group:string,name:string)=>void;contactUrl:string;whatsappUrl:string;showcase:ReactNode};
 const editorialScenes = [visionImages.arrival,visionImages.family,visionImages.mobile] as const;
 const scrollTo=(id:string)=>document.getElementById(id)?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"start"});
 
@@ -34,33 +36,23 @@ function ScenePhoto({scene,index,editorial,onExplore,interactive=true}:{scene:Sc
  </div>
 }
 
-export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl}:Props){
+export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl,showcase}:Props){
  const [active,setActive]=useState(0),[paused,setPaused]=useState(false),[reduced,setReduced]=useState(false),[editorial,setEditorial]=useState(false);
- const hero=useRef<HTMLElement>(null),chapters=useRef<(HTMLElement|null)[]>([]);
+ const chapters=useRef<(HTMLElement|null)[]>([]);
  useEffect(()=>{const m=window.matchMedia("(prefers-reduced-motion: reduce)");const sync=()=>setReduced(m.matches);sync();m.addEventListener("change",sync);return()=>m.removeEventListener("change",sync)},[]);
  useEffect(()=>{
   let queued=0;let previous=-1;
-  const update=()=>{queued=0;const el=hero.current;if(el){const b=el.getBoundingClientRect();el.style.setProperty("--cine-progress",String(paused||reduced?0:Math.min(1,Math.max(0,-b.top/Math.max(b.height,1)))))}
+  const update=()=>{queued=0;
    let nearest=0,distance=Infinity;const target=window.innerHeight*.52;
    chapters.current.forEach((n,i)=>{if(n){const b=n.getBoundingClientRect();const d=Math.abs((b.top+b.bottom)/2-target);if(d<distance){nearest=i;distance=d}}});if(nearest!==previous){previous=nearest;setActive(nearest)}
   };
   const request=()=>{if(!queued)queued=requestAnimationFrame(update)};request();window.addEventListener("scroll",request,{passive:true});window.addEventListener("resize",request);return()=>{window.removeEventListener("scroll",request);window.removeEventListener("resize",request);cancelAnimationFrame(queued)};
  },[paused,reduced]);
  const jump=(i:number)=>{setActive(i);scrollTo("real-stop-"+i)};
- return <div className={"cinematic-experience real-experience vision-experience"+(paused||reduced?" motion-off":"")}>
-  <section ref={hero} className="cine-hero real-hero" id="inicio">
-   <div className="real-hero-image" aria-hidden="true"><picture><source media="(max-width:760px)" srcSet={visionImages.mobile}/><img className="cine-arrival" src={visionImages.arrival} alt="" fetchPriority="high"/></picture></div>
-   <div className="real-hero-shade"/>
-   <div className="cine-hero-content real-hero-content">
-    <div className="cine-local"><MapPin size={16}/> Anápolis · Goiás</div>
-    <h1>Cuidado que<br/>faz parte<br/><em>da vida.</em></h1>
-    <p>Sua farmácia em Anápolis, com a atenção de quem conhece você. Explore produtos, serviços e atendimento.</p>
-    <div className="cine-hero-actions"><a className="cine-primary" href="#experiencia" onClick={e=>{e.preventDefault();scrollTo("experiencia")}}>Entrar no showroom <ArrowDown size={19}/></a><a className="cine-secondary" href="#canais"><ArrowRight size={18}/> Como comprar</a></div>
-    <button className="cine-motion" type="button" disabled={reduced} aria-pressed={paused||reduced} aria-label={paused?"Retomar movimento cinematográfico":"Pausar movimento cinematográfico"} onClick={()=>setPaused(v=>!v)}>{paused||reduced?<Play size={16}/>:<Pause size={16}/>} {reduced?"Movimento reduzido":paused?"Retomar movimento":"Pausar movimento"}</button>
-   </div>
-   <div className="real-hero-note"><Camera size={15}/> {visionDisclosure} · Inspirada na loja</div>
-  </section>
+ return <div className={"cinematic-experience real-experience vision-experience atlas-experience"+(paused||reduced?" motion-off":"")}>
+  <AtlasEntry paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onEnter={()=>scrollTo("experiencia")}/>
   <ShowroomFilm paused={paused} reduced={reduced} onToggle={()=>setPaused(v=>!v)} onExplore={onExplore} onGuide={onGuide}/>
+  {showcase}
   <div className="cine-concierge real-concierge">
    <div className="cine-concierge-person"><img src="/farmaville/lucas.webp" alt="Lucas Antônio"/><div><strong>Lucas Antônio</strong><small>Farmacêutico da Farmaville</small></div></div>
    <div className="cine-concierge-actions"><a href={contactUrl} target="_blank" rel="noreferrer">Falar com a equipe <ArrowUpRight size={17}/></a><a href={whatsappUrl} target="_blank" rel="noreferrer">Enviar receita <ArrowUpRight size={17}/></a><a href="#contato">Encontrar loja <MapPin size={17}/></a></div>

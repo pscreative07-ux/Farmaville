@@ -262,3 +262,44 @@ test("RC19 new editorial chapter art and alpha foreground are optimized WebP",()
     assert.ok(data.length<450000);
   }
 });
+
+test("RC20 product gallery keeps all 24 actual SKUs and contextual requests are exact",async()=>{
+ const {atlasCollections,getAtlasSelection,getAtlasContext,galleryIndex}=await import("../client/src/lib/cinematic-atlas.ts");
+ const {catalog}=await import("../client/src/data/catalog.ts");
+ const {replyWithContext}=await import("../client/src/lib/assistant-conversation.ts");
+ assert.equal(atlasCollections.length,4);
+ assert.equal(new Set(atlasCollections.flatMap(c=>c.collection.codes)).size,24);
+ for(const c of atlasCollections){
+  for(const code of c.collection.codes){
+   assert.deepEqual(getAtlasSelection({id:c.id,code}),{id:c.id,code});
+   assert.ok(catalog.some(p=>p.code===code));
+   const reply=replyWithContext(code,catalog);
+   assert.equal(reply.products?.[0]?.code,code);
+  }
+  assert.ok(replyWithContext(c.question,catalog).products?.length);
+ }
+ assert.equal(getAtlasSelection({id:"pele",code:"1575801"}),undefined);
+ assert.equal(getAtlasSelection({id:"invalid",code:"3234101"}),undefined);
+ assert.equal(getAtlasContext("nonsense"),undefined);
+ assert.equal(galleryIndex(-1,6),5);assert.equal(galleryIndex(6,6),0);
+});
+test("RC20 camera easing is bounded and fully neutral with reduced motion",async()=>{
+ const {cameraFrame}=await import("../client/src/lib/cinematic-atlas.ts");
+ assert.deepEqual(cameraFrame(.5,1,1,true),{scale:1,x:0,y:0,focus:0});
+ for(let i=0;i<=100;i++){
+  const f=cameraFrame(i/100,20,-20);
+  assert.ok(f.scale>=1.045&&f.scale<=1.121);
+  assert.ok(Math.abs(f.x)<=2.45&&Math.abs(f.y)<=1.4);
+  assert.ok(f.focus>=0&&f.focus<=1);
+ }
+});
+test("RC20 five new compressed editorial images never masquerade as exact SKU photos",async()=>{
+ const {atlasCollections}=await import("../client/src/lib/cinematic-atlas.ts");
+ for(const path of ["/farmaville/vision/atlas-entry.webp",...atlasCollections.map(c=>c.image)]){
+  const data=readFileSync(new URL("../client/public"+path,import.meta.url));
+  assert.equal(data.subarray(8,12).toString(),"WEBP");
+  assert.ok(data.length<250000);
+ }
+ const source=readFileSync(new URL("../client/src/components/MasterpieceEdit.tsx",import.meta.url),"utf8");
+ assert.match(source,/Imagem temática · IA · não representa os itens/);
+});

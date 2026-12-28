@@ -41,6 +41,9 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
   const department=departments[q];
   if(department)return {text:"Você pode explorar este departamento no catálogo. Se tiver um produto específico em mente, informe seu nome para eu localizar.",mood:"sorriso",departments:true,catalog:true};
   const term=q.replace(/^(?:ola |oi )?(?:voce teria |voces teriam |voce tem |voces tem |tem |teria |estou procurando por |estou procurando |procuro por |procuro |quero comprar |gostaria de comprar |gostaria de saber o preco d[oea] |gostaria de |quanto custa |qual o preco d[oea] |preco d[oea] |valor d[oea] |buscar |pesquisar )/,"").replace(/\b(por favor|obrigado|obrigada)\s*$/,"").trim();
+  // Exact numeric SKU wins over partial substring matches (including gallery handoffs).
+  const exact=/^\d+$/.test(term)?products.find(p=>p.code===term):undefined;
+  if(exact)return {text:"Encontrei este item no catálogo. O preço é de referência e a disponibilidade deve ser confirmada.",mood:"alegria",products:[exact],catalog:true};
   // Restrict direct lookup to recognized catalog values, no inferred medication recommendations.
   if(term!==q&&term.length>2){
     const found=products.filter(p=>matchesProductQuery(p,term));
