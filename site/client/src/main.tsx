@@ -18,6 +18,7 @@ import "./companion.css";
 import "./cinematic.css";
 import "./real-experience.css";
 import "./mascot-rc14.css";
+import "./mascot-rc15.css";
 
 const queryClient = new QueryClient();
 

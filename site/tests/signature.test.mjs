@@ -166,3 +166,12 @@ test("RC14 state machine maintains concern, avoids fake listening feedback and h
  assert.equal(mascotFrame("speaking","preocupado",true,true,true),"preocupado");
  assert.equal(mascotFrame("celebrating","sorriso",true,false,false),"alegria");
 });
+
+test("RC15 articulation has bounded independent motion and settles to neutral",async()=>{
+ const {rigTarget,smoothRig,neutralRig}=await import("../client/src/lib/mascot-rig.ts");
+ const p=rigTarget(500,-500,0,"speaking",true,false);
+ assert.ok(Math.abs(p.head)<=.04);assert.equal(p.gazeX,.0048);assert.equal(p.gazeY,-.0025);assert.equal(p.jaw,1);
+ assert.equal(rigTarget(0,0,0,"idle",true,false).jaw,0);
+ const next=smoothRig(neutralRig,p,.04);assert.ok(next.head>0&&next.head<p.head);assert.ok(next.jaw>0&&next.jaw<1);
+ assert.deepEqual(rigTarget(0,0,0,"idle",false,false),neutralRig);
+});

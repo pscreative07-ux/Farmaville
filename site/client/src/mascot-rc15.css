@@ -1,0 +1,9 @@
+/* GPU articulation over the canonical original, with the RC14 image always available as a fallback. */
+.rc15-rig{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:1}
+.rc15-rig-ready>.rc15-rig[data-renderer="webgl"]{opacity:1}
+.rc15-rig-ready>.rc14-mascot-look{opacity:0}
+.rc14-mascot-body.rc15-rig-ready>.rc15-rig{filter:drop-shadow(0 5px 5px #092d3535)}
+.rc14-mascot-face.rc15-rig-ready>.rc15-rig{transform:scale(1.06);border-radius:50%}
+.assistant-rc15 .rc14-stage{background:linear-gradient(120deg,#d3e8e0 0,#f3f6f1 68%,#fff 100%)}
+.assistant-rc15 .living-orbit{box-shadow:0 0 0 4px #fff9}
+@media(prefers-reduced-motion:reduce){.rc15-rig{display:none!important}.rc15-rig-ready>.rc14-mascot-look{opacity:1!important}}
