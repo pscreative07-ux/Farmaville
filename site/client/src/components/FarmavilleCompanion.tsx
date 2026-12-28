@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "
 import { useLocation, Link } from "wouter";
 import { ArrowUpRight, ChevronDown, Clock3, MapPin, MessageCircle, Move, Search, Send, ShoppingBag, X, Sparkles, Mic, MicOff, Volume2, VolumeX, RefreshCw, SlidersHorizontal, Plus, LayoutGrid, Compass, ShieldCheck } from "lucide-react";
 import CompanionStage from "./CompanionStage";
+import LivingMascot from "./LivingMascot";
+import {type MascotState} from "@/lib/mascot-expression";
 import { assistantAIAvailable, classifyOnServer } from "@/lib/assistant-intent-client";
 import Character from "@/components/Character";
 import { catalog } from "@/data/catalog";
@@ -11,7 +13,6 @@ import { speakPortuguese, playCareCue, speechRecognitionConstructor, type Speech
 import { displayProductName } from "@/lib/signature-catalog";
 const contact="https://wa.me/5562991089398?text="+encodeURIComponent("Olá, Farmaville! Gostaria de falar com a equipe.");
 const map="https://www.google.com/maps/search/?api=1&query=Av.+Goiás,+2641,+Vila+Brasil,+Anápolis,+GO,+75144-355";
-const assets="/farmaville/mascot-v2/";
 const KEY="farmaville-companion-v1";
 type Position={x:number;y:number};
 type Turn={id:number;question:string;reply:AssistantReply};
@@ -25,6 +26,8 @@ export default function FarmavilleCompanion(){
  const [position,setPosition]=useState<Position|null>(()=>prefs.position?constrain(prefs.position):null);
  const [minimized,setMinimized]=useState(prefs.minimized);
  const [motion,setMotion]=useState(prefs.motion);
+ const [reduced,setReduced]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+ const motionEnabled=motion&&!reduced;
  const [sound,setSound]=useState(prefs.sound);
  const [voiceURI,setVoiceURI]=useState(prefs.voiceURI);
  const [voices,setVoices]=useState<SpeechSynthesisVoice[]>([]);
@@ -45,7 +48,6 @@ export default function FarmavilleCompanion(){
  const [listening,setListening]=useState(false);
  const [speaking,setSpeaking]=useState(false);
  const [voiceNotice,setVoiceNotice]=useState("");
- const [idlePose,setIdlePose]=useState<"saudacao"|"frente">("saudacao");
  const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
  const lastProductReply=useRef<AssistantReply|undefined>(undefined);
  const nextTurn=useRef(0);
@@ -58,18 +60,19 @@ export default function FarmavilleCompanion(){
  const scroller=useRef<HTMLDivElement>(null);
  const launch=useRef<HTMLButtonElement>(null);
  const pendingSection=useRef<string|null>(null);
- const currentMood=thinking?"pensativo":listening?"pensativo":speaking?"entusiasmado":turns.at(-1)?.reply.mood || "sorriso";
+ const currentMood=thinking?"pensativo":listening?"atencao":speaking?(turns.at(-1)?.reply.mood==="preocupado"?"preocupado":"entusiasmado"):turns.at(-1)?.reply.mood || "sorriso";
+ const mascotState:MascotState=thinking?"thinking":listening?"listening":speaking?"speaking":currentMood==="preocupado"?"reply":celebrate?"celebrating":turns.length?"reply":"idle";
+ useEffect(()=>{const media=window.matchMedia("(prefers-reduced-motion: reduce)");const sync=()=>setReduced(media.matches);media.addEventListener("change",sync);sync();return()=>media.removeEventListener("change",sync)},[]);
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({position,minimized,motion,sound,voiceURI}))}catch{}},[position,minimized,motion,sound,voiceURI]);
  useEffect(()=>{if(!open)return;const c=new AbortController();void assistantAIAvailable(c.signal).then(setAIAvailable);return()=>c.abort()},[open]);
  useEffect(()=>{const update=()=>setVoices(window.speechSynthesis?.getVoices().filter(v=>v.lang.toLowerCase().startsWith("pt"))??[]);update();window.speechSynthesis?.addEventListener?.("voiceschanged",update);return()=>window.speechSynthesis?.removeEventListener?.("voiceschanged",update)},[]);
- useEffect(()=>{if(!motion||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;let t:number|undefined;const id=window.setInterval(()=>{setBlink(true);t=window.setTimeout(()=>setBlink(false),250)},4600);return()=>{clearInterval(id);clearTimeout(t);setBlink(false)}},[motion]);
- useEffect(()=>{if(!speaking||!motion)return;const interval=window.setInterval(()=>setMouth(v=>!v),200);return()=>{clearInterval(interval);setMouth(false)}},[speaking,motion]);
+ useEffect(()=>{if(!motionEnabled||!open)return;let t:number|undefined;const id=window.setInterval(()=>{setBlink(true);t=window.setTimeout(()=>setBlink(false),210)},6200);return()=>{clearInterval(id);clearTimeout(t);setBlink(false)}},[motionEnabled,open]);
+ useEffect(()=>{if(!speaking||!motionEnabled)return;const interval=window.setInterval(()=>setMouth(v=>!v),200);return()=>{clearInterval(interval);setMouth(false)}},[speaking,motionEnabled]);
  useEffect(()=>{if(location!=="/")return;const areas=["categorias","catalogo","cuidado","servicos","contato","programa"];const update=()=>{let current="categorias";for(const id of areas){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.55)current=id}setArea(current)};update();window.addEventListener("scroll",update,{passive:true});return()=>window.removeEventListener("scroll",update)},[location]);
  useEffect(()=>{const resize=()=>setPosition(p=>p?constrain(p):null);window.addEventListener("resize",resize);return()=>window.removeEventListener("resize",resize)},[]);
  useEffect(()=>{const openGuide=()=>{setOpen(true);setHint(false)};window.addEventListener("farmaville:open-companion",openGuide);return()=>window.removeEventListener("farmaville:open-companion",openGuide)},[]);
  useEffect(()=>{if(cartCount>lastCount.current){setCelebrate(true);setHint(true);window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{setCelebrate(false);setHint(false)},4200)}lastCount.current=cartCount},[cartCount]);
  useEffect(()=>()=>window.clearTimeout(timer.current),[]);
- useEffect(()=>{if(!motion||open||minimized||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const timer=window.setInterval(()=>setIdlePose(p=>p==="saudacao"?"frente":"saudacao"),12000);return()=>window.clearInterval(timer)},[motion,open,minimized]);
  useEffect(()=>{if(!open){recognitionRef.current?.abort();window.speechSynthesis?.cancel();setListening(false);setSpeaking(false);setSettings(false);activeRequest.current?.abort();activeRequest.current=null;setThinking(false)}},[open]);
  useEffect(()=>()=>{recognitionRef.current?.abort();window.speechSynthesis?.cancel()},[]);
  useEffect(()=>{if(open){scroller.current?.scrollTo({top:scroller.current.scrollHeight,behavior:"auto"});setHint(false)}},[open,turns,thinking]);
@@ -98,18 +101,17 @@ export default function FarmavilleCompanion(){
  function onDown(e:PointerEvent<HTMLButtonElement>){if(e.button!==0)return;const rect=e.currentTarget.getBoundingClientRect();drag.current={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top,moved:false};dragged.current=false;e.currentTarget.setPointerCapture(e.pointerId)}
  function onMove(e:PointerEvent<HTMLButtonElement>){const d=drag.current;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.startX,dy=e.clientY-d.startY;if(Math.abs(dx)+Math.abs(dy)>7||d.moved){d.moved=true;dragged.current=true;setPosition(constrain({x:d.left+dx,y:d.top+dy}));setWalking(dx>=0?"perfil-direita":"perfil-esquerda");setOpen(false);setHint(false)}}
  function onUp(){drag.current=null;setWalking(null)}
- const pose=walking??(celebrate?"entrega":location.startsWith("/carrinho")?"entrega":open?"apresentacao":idlePose);
- return <aside className={`farmaville-companion assistant-rc9 assistant-rc10 ${open?"is-open":""} ${minimized?"is-minimized":""} ${motion?"motion-on":""} ${listening?"is-listening":""} ${speaking?"is-speaking":""} ${thinking?"is-thinking":""}`} aria-label="Assistente virtual Farmaville">
+ return <aside className={`farmaville-companion assistant-rc9 assistant-rc10 assistant-rc14 ${open?"is-open":""} ${minimized?"is-minimized":""} ${motionEnabled?"motion-on":""} ${listening?"is-listening":""} ${speaking?"is-speaking":""} ${thinking?"is-thinking":""}`} aria-label="Assistente virtual Farmaville">
   <div className="companion-anchor" style={position?{left:position.x,top:position.y,right:"auto",bottom:"auto"}:undefined}>
    {hint&&!open&&!minimized&&<div className="companion-hint" role="status">Adicionado à sacola!</div>}
    <button ref={launch} type="button" className={`companion-character ${celebrate?"is-happy":""} ${walking?"is-walking":""}`} aria-label={open?"Fechar assistente virtual":"Abrir assistente virtual Farmaville"} aria-expanded={open} aria-controls="companion-panel" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onClick={()=>{if(dragged.current){dragged.current=false;return}if(!open&&sound)playCareCue();setOpen(v=>!v);setHint(false)}}>
-     {minimized?<Character mood="avatar" className="companion-mini"/>:<img src={assets+pose+".webp"} alt="" decoding="async" draggable={false} className="companion-body"/>}
+     {minimized?<Character mood="avatar" className="companion-mini"/>:<LivingMascot mode="body" state={mascotState} motion={motionEnabled&&!walking} className="companion-body"/>}
      <span className="companion-label"><span className="companion-availability"/> {minimized?"Assistente":speaking?"Falando":listening?"Ouvindo":thinking?"Pensando":"Posso ajudar?"}</span>
    </button>
   </div>
   {open&&<section id="companion-panel" className="companion-panel" role="region" aria-label="Conversa com assistente virtual Farmaville">
    <header className="companion-panel-header"><Character mood={currentMood} className="companion-header-avatar"/><div><strong>Assistente Farmaville</strong><small>{listening?"Ouvindo você":speaking?"Respondendo em voz":thinking?"Buscando resposta":aiAvailable&&aiOptIn?"Guia com IA habilitada":"Guia virtual da Farmaville"}</small></div><button type="button" onClick={()=>{setMinimized(v=>!v);setOpen(false)}} aria-label={minimized?"Expandir personagem":"Minimizar personagem"}><ChevronDown size={19}/></button><button type="button" onClick={()=>{setOpen(false);launch.current?.focus()}} aria-label="Fechar conversa"><X size={19}/></button></header>
-   <CompanionStage mood={currentMood} status={thinking?"Interpretando":listening?"Ouvindo":speaking?"Falando":celebrate?"Tudo certo":"À sua disposição"} section={location.startsWith("/produto")?"Ver catálogo":location.startsWith("/carrinho")?"Ir à sacola":areaNames[area]??"Explorar ambientes"} onExplore={()=>{if(location.startsWith("/carrinho")){setOpen(false)}else section(location.startsWith("/produto")?"catalogo":area)}} speaking={speaking} motion={motion} mouth={mouth} blink={blink}/>
+   <CompanionStage mood={currentMood} state={mascotState} status={thinking?"Interpretando":listening?"Ouvindo":speaking?"Falando":mascotState==="celebrating"?"Tudo certo":"À sua disposição"} section={location.startsWith("/produto")?"Ver catálogo":location.startsWith("/carrinho")?"Ir à sacola":areaNames[area]??"Explorar ambientes"} onExplore={()=>{if(location.startsWith("/carrinho")){setOpen(false)}else section(location.startsWith("/produto")?"catalogo":area)}} speaking={speaking} motion={motionEnabled} mouth={mouth} blink={blink}/>
    <div ref={scroller} className="companion-conversation" aria-live="polite">
     {!turns.length&&<div className="companion-welcome"><div><strong>O que vamos encontrar hoje?</strong><p>Digite ou fale o nome de um produto. Também posso acompanhar você pelo showroom.</p></div></div>}
     {!turns.length&&<div className="companion-quick"><button type="button" onClick={()=>section("catalogo")}><Search size={15}/> Produtos</button><button type="button" onClick={()=>section("categorias")}><Compass size={15}/> Ambientes</button><button type="button" onClick={()=>ask("Serviços")}><ShieldCheck size={15}/> Serviços</button><button type="button" onClick={()=>ask("Horários")}><Clock3 size={15}/> Horários</button><button type="button" onClick={()=>ask("Endereço")}><MapPin size={15}/> Endereço</button><button type="button" onClick={()=>ask("Falar com a equipe")}><MessageCircle size={15}/> Atendimento</button></div>}
@@ -119,7 +121,7 @@ export default function FarmavilleCompanion(){
    {voiceNotice&&<div className="companion-notice" role="status">{voiceNotice}</div>}
    <form onSubmit={submit} className="companion-input">{hasMic&&<button type="button" className={listening?"companion-mic recording":"companion-mic"} aria-label={listening?"Parar microfone":"Usar microfone"} aria-pressed={listening} onClick={listen} title="O áudio pode ser processado pelo serviço de reconhecimento do navegador">{listening?<MicOff size={19}/>:<Mic size={19}/>}</button>}<input aria-label="Mensagem para o assistente" placeholder="Ex.: Vocês têm Intimus?" value={input} onChange={e=>setInput(e.target.value)} maxLength={160}/><button type="submit" aria-label="Enviar mensagem" disabled={!input.trim()||thinking}><Send size={19}/></button></form>
    <div className="companion-settings"><button type="button" onClick={()=>setSettings(v=>!v)} aria-expanded={settings}><SlidersHorizontal size={13}/> Preferências</button><button type="button" onClick={clearChat}><RefreshCw size={13}/> Nova conversa</button><a href={contact} target="_blank" rel="noreferrer"><MessageCircle size={13}/> Equipe</a></div>
-   {settings&&<div className="companion-settings expanded"><button type="button" onClick={()=>setMotion(v=>!v)} aria-pressed={motion}><Sparkles size={13}/> {motion?"Pausar animação":"Ativar animação"}</button><button type="button" onClick={()=>setPosition(null)}><Move size={13}/> Reposicionar</button><label className="companion-pref"><input type="checkbox" checked={sound} onChange={e=>{setSound(e.target.checked);if(e.target.checked)playCareCue()}}/> Som de confirmação</label>{voices.length>0&&<label className="companion-pref voice-select">Voz em português<select value={voiceURI} onChange={e=>setVoiceURI(e.target.value)}><option value="">Automática</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select></label>}{aiAvailable&&<label className="companion-pref ai-consent"><input type="checkbox" checked={aiOptIn} onChange={e=>setAIOptIn(e.target.checked)}/> Permitir IA para interpretar buscas não resolvidas. O texto pode ser enviado à API da OpenAI; não envie dados pessoais ou de saúde.</label>}</div>}
+   {settings&&<div className="companion-settings expanded"><button type="button" onClick={()=>setMotion(v=>!v)} aria-pressed={motionEnabled} disabled={reduced}><Sparkles size={13}/> {reduced?"Movimento reduzido pelo sistema":motion?"Pausar animação":"Ativar animação"}</button><button type="button" onClick={()=>setPosition(null)}><Move size={13}/> Reposicionar</button><label className="companion-pref"><input type="checkbox" checked={sound} onChange={e=>{setSound(e.target.checked);if(e.target.checked)playCareCue()}}/> Som de confirmação</label>{voices.length>0&&<label className="companion-pref voice-select">Voz em português<select value={voiceURI} onChange={e=>setVoiceURI(e.target.value)}><option value="">Automática</option>{voices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select></label>}{aiAvailable&&<label className="companion-pref ai-consent"><input type="checkbox" checked={aiOptIn} onChange={e=>setAIOptIn(e.target.checked)}/> Permitir IA para interpretar buscas não resolvidas. O texto pode ser enviado à API da OpenAI; não envie dados pessoais ou de saúde.</label>}</div>}
    <small className="companion-disclaimer">Sem orientação médica. Voz e microfone dependem do navegador. IA externa somente com sua autorização.</small>
   </section>}
  </aside>

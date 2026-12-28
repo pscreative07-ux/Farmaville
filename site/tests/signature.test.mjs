@@ -142,3 +142,27 @@ test("RC13 uses three distinct real store photographs with valid WebP headers",(
  for(const bytes of photos){assert.equal(bytes.subarray(0,4).toString(),"RIFF");assert.equal(bytes.subarray(8,12).toString(),"WEBP");assert.ok(bytes.length<250000)}
  for(let i=0;i<photos.length;i++)for(let j=i+1;j<photos.length;j++)assert.ok(!photos[i].equals(photos[j]));
 });
+
+test("RC14 canonical identity and expression assets are complete and distinct",async()=>{
+ const {characterImage,MASCOT_ROOT}=await import("../client/src/lib/mascot-expression.ts");
+ const names=["official","avatar","sorriso","alegria","satisfacao","curioso","surpresa","atencao","preocupado","confiante"];
+ const data=names.map(n=>readFileSync(new URL("../client/public"+MASCOT_ROOT+n+".webp",import.meta.url)));
+ for(const d of data){assert.equal(d.subarray(0,4).toString(),"RIFF");assert.equal(d.subarray(8,12).toString(),"WEBP");assert.ok(d.length>1000)}
+ assert.equal(new Set(data.map(d=>d.toString("base64"))).size,names.length);
+ assert.equal(characterImage("saudacao-original"),MASCOT_ROOT+"official.webp");
+ assert.equal(characterImage("piscadela"),MASCOT_ROOT+"satisfacao.webp");
+});
+
+test("RC14 state machine maintains concern, avoids fake listening feedback and honors motion preference",async()=>{
+ const {mascotFrame}=await import("../client/src/lib/mascot-expression.ts");
+ assert.equal(mascotFrame("listening","sorriso",true,false,true),"atencao");
+ assert.equal(mascotFrame("thinking","sorriso",true,false,false),"atencao");
+ assert.equal(mascotFrame("speaking","sorriso",true,true,false),"alegria");
+ assert.equal(mascotFrame("speaking","sorriso",true,false,false),"sorriso");
+ assert.equal(mascotFrame("speaking","sorriso",false,true,true),"sorriso");
+ assert.equal(mascotFrame("idle","sorriso",true,false,true),"satisfacao");
+ assert.equal(mascotFrame("idle","sorriso",false,false,true),"sorriso");
+ assert.equal(mascotFrame("reply","preocupado",true,true,true),"preocupado");
+ assert.equal(mascotFrame("speaking","preocupado",true,true,true),"preocupado");
+ assert.equal(mascotFrame("celebrating","sorriso",true,false,false),"alegria");
+});

@@ -1,0 +1,39 @@
+/* RC14 | Official V3.1 illustration. Motion is layered, optional and never alters the artwork. */
+.rc14-mascot{--look-x:0;--look-y:0;display:block;position:relative;min-width:0;min-height:0;isolation:isolate}
+.rc14-mascot-look{display:block;width:100%;height:100%;transform-origin:50% 85%;transition:transform .25s cubic-bezier(.22,.8,.25,1)}
+.rc14-motion .rc14-mascot-look{transform:translate(calc(var(--look-x)*2.5px),calc(var(--look-y)*1.5px)) rotate(calc(var(--look-x)*2.6deg))}
+.rc14-mascot-image{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.rc14-mascot-face{overflow:hidden;border-radius:50%;background:#dce6e3}
+.rc14-mascot-face .rc14-mascot-image{object-fit:cover;object-position:center 45%;transform:scale(1.09)}
+.rc14-mascot-body .rc14-mascot-image{object-fit:contain}
+.assistant-rc14 .companion-character{width:111px;height:176px}
+.assistant-rc14 .companion-body{width:91px;height:153px}
+.assistant-rc14 .companion-body .rc14-mascot-image{width:100%;height:100%;filter:drop-shadow(0 7px 7px #092d353a)}
+.assistant-rc14 .companion-mini,.assistant-rc14 .companion-header-avatar,.assistant-rc14 .companion-answer-avatar{object-fit:cover}
+.assistant-rc14 .companion-panel{width:min(450px,calc(100vw - 24px));border-radius:24px;max-height:min(740px,calc(100dvh - 212px))}
+.assistant-rc14 .rc14-stage{grid-template-columns:112px 1fr;min-height:118px;gap:15px;padding:9px 14px 9px 11px;background:linear-gradient(115deg,#dceee8 0%,#f1f6f0 64%,#fff 100%)}
+.assistant-rc14 .living-portrait{width:106px;height:106px}
+.assistant-rc14 .living-halo{width:96px;height:96px;background:#f7faf8;box-shadow:0 0 0 1px #b6d8cc,0 5px 16px #0e4a3815}
+.assistant-rc14 .living-face{width:89px;height:89px;animation:none}
+.assistant-rc14 .living-orbit{border:1px solid #8ebfb1;opacity:.85;inset:0}
+.assistant-rc14 .rc14-stage[data-state="listening"] .living-orbit{border:2px dashed #087bad}
+.assistant-rc14 .rc14-stage[data-state="thinking"] .living-orbit{border:2px dashed #006b78}
+.assistant-rc14 .rc14-stage[data-state="speaking"] .living-orbit{border:2px solid #078bad;box-shadow:0 0 12px #078bad40}
+.assistant-rc14 .rc14-stage[data-state="celebrating"] .living-orbit{border:2px solid #0b8d68}
+.assistant-rc14 .rc14-stage[data-state="listening"] .living-status>span{background:#078bad}
+.assistant-rc14 .rc14-stage[data-state="thinking"] .living-status>span{background:#15748b}
+.assistant-rc14 .rc14-stage[data-state="speaking"] .living-status>span{background:#078bad}
+.assistant-rc14 .living-copy>strong{font-size:20px}
+.assistant-rc14 .living-wave{bottom:0;background:#084b59}
+.assistant-rc14 .rc14-stage[data-state="thinking"] .living-wave i{animation-duration:.85s}
+.assistant-rc14 .companion-label{font-size:11px}
+.signature-mascot-avatar{background-image:url('/farmaville/mascot-v31/avatar.webp')!important;background-size:cover!important;background-position:center!important}
+.signature-mascot-pose{background-image:url('/farmaville/mascot-v31/official.webp')!important;background-size:contain!important;background-position:center!important}
+.real-guide-mascot{bottom:5%;width:min(61%,360px);height:90%;padding:10px 12px 13px;border-radius:140px 140px 12px 12px;background:linear-gradient(145deg,#f8fbf9ed,#d6e8e5dc);border:1px solid #ffffffcc;box-shadow:0 22px 55px #071e2870;overflow:visible}
+.real-guide-mascot::after{content:"";position:absolute;left:21%;right:21%;bottom:8px;height:18px;border-radius:50%;background:#173a3e55;filter:blur(10px);z-index:0}
+.real-guide-mascot .rc14-mascot{width:100%;height:100%;z-index:1}
+.real-guide-mascot .rc14-mascot-image{filter:drop-shadow(0 6px 7px #153c3944)}
+.real-guide-mascot .rc14-motion .rc14-mascot-image{animation:rc14-presence 5s ease-in-out infinite!important;transform-origin:50% 100%}
+@keyframes rc14-presence{50%{transform:scale(1.013) translateY(-2px)}}
+@media(max-width:760px){.assistant-rc14 .companion-character{width:74px;height:119px}.assistant-rc14 .companion-body{width:66px;height:101px}.assistant-rc14 .companion-label{font-size:9px}.assistant-rc14 .companion-panel{max-height:calc(100dvh - 100px)}.assistant-rc14 .rc14-stage{min-height:87px;grid-template-columns:79px 1fr;padding:5px 9px;gap:9px}.assistant-rc14 .living-portrait{width:76px;height:76px}.assistant-rc14 .living-halo{width:69px;height:69px}.assistant-rc14 .living-face{width:64px;height:64px}.assistant-rc14 .living-copy>strong{font-size:16px}.real-guide-mascot{width:min(58%,218px);height:90%;padding:9px 10px 11px}}
+@media(prefers-reduced-motion:reduce){.rc14-mascot-look,.rc14-motion .rc14-mascot-look{transition:none!important;transform:none!important}.real-guide-mascot .rc14-mascot-image,.assistant-rc14 .companion-body,.assistant-rc14 .living-orbit,.assistant-rc14 .living-wave i{animation:none!important}}

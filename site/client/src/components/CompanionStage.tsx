@@ -1,7 +1,11 @@
-import Character, {type CharacterMood} from "./Character";
 import {ArrowRight, Compass} from "lucide-react";
-type Props={mood:CharacterMood;status:string;section:string;onExplore:()=>void;speaking:boolean;motion:boolean;mouth:boolean;blink:boolean};
-export default function CompanionStage({mood,status,section,onExplore,speaking,motion,mouth,blink}:Props){
- const face=speaking?(motion?(mouth?"entusiasmado":"sorriso"):"entusiasmado"):blink&&motion?"piscadela":mood;
- return <div className="living-stage"><div className="living-portrait" aria-hidden="true"><span className="living-halo"/><Character mood={face} className="living-face"/><span className="living-orbit"/>{speaking&&<div className="living-wave"><i/><i/><i/><i/><i/></div>}</div><div className="living-copy"><span className="living-status"><span/>{status}</span><strong>Oi! Eu sou seu guia.</strong><button type="button" className="living-location" onClick={onExplore}><Compass size={14}/> {section}<ArrowRight size={13}/></button></div></div>
+import LivingMascot from "./LivingMascot";
+import {mascotFrame,type CharacterMood,type MascotState} from "@/lib/mascot-expression";
+type Props={mood:CharacterMood;state:MascotState;status:string;section:string;onExplore:()=>void;speaking:boolean;motion:boolean;mouth:boolean;blink:boolean};
+export default function CompanionStage({mood,state,status,section,onExplore,speaking,motion,mouth,blink}:Props){
+ const face=mascotFrame(state,mood,motion,mouth,blink);
+ return <div className="living-stage rc14-stage" data-state={state}>
+  <div className="living-portrait" aria-hidden="true"><span className="living-halo"/><LivingMascot mode="face" face={face} state={state} motion={motion} className="living-face"/><span className="living-orbit"/>{(speaking||state==="listening"||state==="thinking")&&<div className="living-wave"><i/><i/><i/><i/><i/></div>}</div>
+  <div className="living-copy"><span className="living-status" role="status"><span/>{status}</span><strong>{state==="listening"?"Pode falar.":state==="thinking"?"Um momento…":state==="speaking"?"Estou respondendo.":state==="celebrating"?"Tudo certo!":mood==="preocupado"?"Vamos com cuidado.":"Oi! Eu sou seu guia."}</strong><button type="button" className="living-location" onClick={onExplore}><Compass size={14}/> {section}<ArrowRight size={13}/></button></div>
+ </div>
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, Search, MessageCircle, Play, Pause, Plus, ChevronLeft, ChevronRight, Camera } from "lucide-react";
 import { catalog } from "@/data/catalog";
+import LivingMascot from "./LivingMascot";
 import { matchesDepartment } from "@/lib/signature-catalog";
 
 const departments = [
@@ -77,7 +78,7 @@ export default function RealExperience({onGuide,onExplore,contactUrl,whatsappUrl
   </section>
   <section className="real-guide" id="assistente" aria-label="Conheça o assistente virtual">
    <div className="real-guide-copy"><span className="cine-overline">Seu guia virtual</span><h2>Vamos<br/><em>juntos?</em></h2><p>Eu posso ajudar você a encontrar produtos, navegar pelo catálogo e conversar com a equipe da Farmaville.</p><button className="cine-primary" onClick={onGuide}><MessageCircle size={18}/> Conversar com o mascote <ArrowRight size={18}/></button><small>Assistente virtual · Orientações sobre medicamentos: fale com o farmacêutico.</small></div>
-   <div className="real-guide-frame"><img className="real-guide-bg" src="/farmaville/real/bebe-beleza.webp" alt="Interior real da Farmaville" loading="lazy"/><div className="real-guide-overlay"/><div className="real-guide-mascot"><img src="/farmaville/mascot-v2/saudacao-original.webp" alt="Mascote oficial da Farmaville" loading="lazy"/></div><span className="real-photo-label">Foto real · Mascote em composição digital</span></div>
+   <div className="real-guide-frame"><img className="real-guide-bg" src="/farmaville/real/bebe-beleza.webp" alt="Interior real da Farmaville" loading="lazy"/><div className="real-guide-overlay"/><div className="real-guide-mascot"><LivingMascot mode="body" motion={!paused&&!reduced} label="Mascote oficial da Farmaville"/></div><span className="real-photo-label">Foto real · Mascote em composição digital</span></div>
   </section>
  </div>
 }
