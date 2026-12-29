@@ -225,3 +225,13 @@ body:has(.cinema-rc22) .farmaville-companion .companion-panel{bottom:81px;max-he
  .cinema-host-opening .cinema-opening-avatar{width:51px;height:51px}
  .cinema-host-greeting strong{font-size:10px}
 }
+
+/* RC24: user-controlled playback, with a compact progress indicator. */
+.recorded-voice-progress{display:flex;align-items:center;gap:8px;font-size:10px;font-variant-numeric:tabular-nums}
+.recorded-voice-progress progress{width:104px;height:4px;accent-color:#0e8d9a;border:0}
+.cinema-host .recorded-voice-progress progress{accent-color:#b4e4db}
+.recorded-voice button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.recorded-voice-progress progress::-webkit-progress-bar{background:currentColor;opacity:.45;border-radius:3px}
+.recorded-voice-progress progress::-webkit-progress-value{background:#0e8d9a;border-radius:3px}
+.cinema-host .recorded-voice-progress progress::-webkit-progress-value{background:#b4e4db}
