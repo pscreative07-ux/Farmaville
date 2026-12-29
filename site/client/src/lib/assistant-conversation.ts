@@ -1,10 +1,11 @@
+import { parseSearch, selectSearch, money, type SearchScope } from "./living-search.ts";
 import { pharmacy } from "./pharmacy.ts";
 import {careRoute} from "../../../shared/care-routing.ts";
 import { channelUrl, type ExternalChannel } from "./omnichannel.ts";
 import { companionReply, type CompanionProduct, type CompanionReply } from "./companion-reply.ts";
 import { normalizeText, matchesProductQuery } from "./signature-catalog.ts";
 export type AssistantProduct = CompanionProduct & { price?: number };
-export type AssistantReply = Omit<CompanionReply,"products"> & { care?: "urgent"|"crisis"|"pharmacy"; offset?:number; query?:string; section?:string; channel?:ExternalChannel; departments?:boolean; action?: "add"; quantity?:number; products?:AssistantProduct[] };
+export type AssistantReply = Omit<CompanionReply,"products"> & { care?: "urgent"|"crisis"|"pharmacy"; offset?:number; query?:string; scope?:SearchScope; section?:string; channel?:ExternalChannel; departments?:boolean; action?: "add"; quantity?:number; products?:AssistantProduct[] };
 const medical = /\b(dose|dosagem|tomar|usar|posologia|tratamento|tratar|curar|remedio para|medicamento para|qual remedio|qual medicamento|o que tomar|indicacao|indica|recomenda|dor|febre|tosse|gripe|gravida|gestante|alergia|interacao|sintoma|efeito colateral|contraindicacao|combinar|misturar|receita|prescricao|diagnostico|pressao|diabetes|ansiedade|emergencia|serve para|efeitos|crianca pode|bebe pode)\b/;
 function careResponse(raw:string):AssistantReply|null {
   const care=careRoute(raw);
@@ -12,13 +13,13 @@ function careResponse(raw:string):AssistantReply|null {
   if (care==="urgent") return {care,mood:"preocupado",text:"Não consigo avaliar emergências. Procure atendimento de urgência imediatamente ou ligue 192 (SAMU)."};
   if (care==="pharmacy" && /\b(medicamentos?|controlados?|tarja|antibioticos?|vitaminas?|suplementos?|clonazepam|alprazolam|rivotril|diazepam|zolpidem)\b/.test(normalizeText(raw)))
     return {care,mood:"preocupado",contact:true,text:"A vitrine online não inclui medicamentos ou suplementos. Fale com Lucas Antônio e a equipe farmacêutica para esclarecer sua dúvida."};
-  if (care==="pharmacy") return {care,mood:"preocupado",contact:true,text:"Não consigo avaliar sintomas, receitas, doses ou segurança de medicamentos. Fale com Lucas Antônio e a equipe farmacêutica."};
+  if (care==="pharmacy") return {care,mood:"preocupado",contact:true,text:/\b(tomei|ingeri|tomou)\b/.test(normalizeText(raw))?"Não consigo avaliar essa ingestão. Se houve possível intoxicação ou uso acima da dose orientada, procure atendimento de urgência. Para outras dúvidas, fale com Lucas Antônio.":"Não consigo avaliar sintomas, receitas, doses ou segurança de medicamentos. Fale com Lucas Antônio e a equipe farmacêutica."};
   return null;
 }
 const clean=(s:string)=>normalizeText(s).replace(/[?!.,;:]+/g," ").replace(/\s+/g," ").trim();
 const departments:Record<string,string>={"medicamentos":"MEDICAMENTOS","vitaminas":"VITAMINAS_SUPLEMENTOS","suplementos":"VITAMINAS_SUPLEMENTOS","perfumaria":"PERFUMARIA","beleza":"PERFUMARIA","fraldas":"BEBE","bebe":"BEBE","limpeza":"LIMPEZA"};
 export function replyWithContext(raw:string, products:AssistantProduct[], previous?:AssistantReply):AssistantReply{
-  const q=clean(raw);
+  const q=clean(raw).replace(/\bvc\b/g,"voce").replace(/\bvcs\b/g,"voces");
   const safe=careResponse(raw);
   if(safe)return safe;
   if(medical.test(q))return {text:"Não consigo avaliar sintomas, receitas, doses ou segurança de medicamentos. Fale com Lucas Antônio e a equipe farmacêutica.",mood:"preocupado",contact:true};
@@ -30,10 +31,14 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
     return {mood:"sorriso", text:`Alvará sanitário municipal ${pharmacy.license}. A vitrine é exclusiva para consulta de itens de cuidado pessoal.`, contact:true};
   if (/\bafe\b/.test(q))
     return {mood:"sorriso", text:pharmacy.afe ? `AFE da Anvisa · ${pharmacy.afe}` : "A equipe pode confirmar os dados da AFE da Anvisa pelo WhatsApp.", contact:true};
-  if (/\b(endereco|localizacao|onde fica|como chegar|mapa|localidade|qual o bairro|em que bairro)\b/.test(q))
+  if (/\b(endereco|localizacao|onde fica|onde (?:voces|voce) fica(?:m)?|onde voces estao|como chegar|mapa|localidade|qual o bairro|em que bairro)\b/.test(q))
     return companionReply("endereço",products);
-  if (/^(oi+|ola|opa|bom dia|boa (tarde|noite)|oie+)( (tudo bem|tudo bom|como vai|como voce esta|tudo certo|td bem|td bom))?$/.test(q))
+  if (/^(oi+|ola|opa|bom dia|boa (tarde|noite)|oie+)( (tudo bem|tudo bom|como vai|como voce esta|tudo bem com voce|tudo bem com vc|tudo certo|td bem|td bom))?$/.test(q))
     return {mood:"alegria",text:"Olá! Tudo bem por aqui. Posso ajudar a encontrar um produto, consultar horários ou falar com a equipe. O que você precisa hoje?",catalog:true};
+  if (/\b(abrem|abertura|fecham|horario|horarios|abre|aberto|fecha|fechado|funcionamento|domingo|sabado|feriado)\b/.test(q))
+    return companionReply("horário",products);
+  if (/\b(falar com (?:uma pessoa|alguem|um atendente|um humano|a equipe|o lucas)|atendimento humano|atendente humano)\b/.test(q))
+    return companionReply("WhatsApp",products);
   if (/\b(pix|cartao|cartoes|credito|debito|dinheiro|pagamento|parcelam|parcelar|parcelamento)\b/.test(q))
     return {mood:"sorriso",text:"A equipe confirma as formas de pagamento, inclusive se aceita Pix. Você pode preparar sua sacola aqui e consultar a loja pelo WhatsApp, sem cobrança no site.",contact:true,cart:true};
   if (/\b(entregam|entrega|entregar|delivery|frete|mandam|levam|receber em casa|retirar|retirada)\b/.test(q)&&!/\bifood\b/.test(q))
@@ -47,51 +52,67 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
     return href?{text:"Você pode acessar o canal oficial da Farmaville no "+name+".",mood:"alegria",channel:external}:{text:"O link oficial do "+name+" ainda será disponibilizado. Enquanto isso, posso levar você à central de canais ou à equipe pelo WhatsApp.",mood:"sorriso",section:"canais",contact:true};
   }
   if(/^(como comprar|como pedir|canais|pedidos|retirada|retirar na loja|central de pedidos|canais de atendimento)$/.test(q))return {text:"Na central de canais, você encontra o catálogo, o WhatsApp e as informações de retirada. Os pedidos e a disponibilidade são confirmados pela equipe.",mood:"alegria",section:"canais"};
-  const prior=(previous?.products??[]).filter(item=>products.some(p=>p.code===item.code));
-  const choice=q.match(/^(?:quero |e |quanto custa |ver |mostre |me mostra )?(?:o |a )?(primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|[1-4])(?: da lista)?$/)?.[1];
+  const prior=(previous?.products??[]).flatMap(item=>products.filter(p=>p.code===item.code));
+  const scope=previous?.scope || (previous?.query?{term:previous.query}:undefined);
+  const choice=q.match(/^(?:quero |e |quanto custa |ver |mostre |me mostra )?(?:o |a )?(primeir[oa]|segund[oa]|terceir[oa]|quart[oa])(?: da lista)?$/)?.[1];
   if(choice && prior.length){
     const index=/^\d$/.test(choice)?Number(choice)-1:["primeir","segund","terceir","quart"].indexOf(choice.slice(0,-1));
     const item=prior[index];
-    return item?{mood:"alegria",text:"Separei este item para você conferir. A equipe confirma o preço e a disponibilidade.",products:[item],catalog:true}
+    return item?{mood:"alegria",text:"Separei este item para você conferir. A equipe confirma o preço e a disponibilidade.",products:[item],scope,query:scope?.term,catalog:true}
       :{mood:"curioso",text:"Essa opção não aparece na seleção. Escolha um dos itens abaixo.",products:prior};
   }
-  if (/^(mais barato|qual (e )?o mais barato|o mais barato|menor preco)( deles| da lista)?$/.test(q)){
-    const item=prior.filter(p=>p.price&&p.price>0).sort((a,b)=>a.price!-b.price!)[0];
-    return item?{mood:"sorriso",text:"Entre os itens exibidos, este tem o menor preço de referência.",products:[item]}:{mood:"curioso",text:"Quais produtos vamos comparar? Digite um nome para começar."};
+  if (/^(mais barat[oa]|qual (e )?o mais barato|o mais barato|menor preco|tem (um |uma )?mais barat[oa]|algum mais barato)( deles| da lista)?$/.test(q)){
+    const pool=scope?selectSearch(products,{...scope,order:"price"}):prior;
+    const item=pool.filter(p=>typeof p.price==="number"&&p.price>0).sort((a,b)=>a.price!-b.price!)[0];
+    return item?{mood:"sorriso",text:`Entre os ${pool.length} itens da busca, este tem o menor preço de referência. Confirme a disponibilidade com a loja.`,products:[item],scope,query:scope?.term}:{mood:"curioso",text:"Quais produtos vamos comparar? Digite um nome para começar.",catalog:true};
+  }
+  if (/^(remov[ea]|retir[ea]|exclu[ia]|tir[ea]) (esse|essa|este|esta|o produto|da sacola|do carrinho)\b/.test(q))
+    return {mood:"sorriso",text:"Abra a sacola para revisar o item e sua quantidade. Você pode remover ou alterar cada produto lá.",cart:true};
+  const words:Record<string,number>={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
+  const units=q.match(/^(?:quero|adicionar|adicione|colocar|coloca|coloque|nao so|so|apenas|quanto custam|quanto fica|quanto custa)\s+(\d{1,3}|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)(?:\s+(?:na sacola|no carrinho|unidades?|desses?|destes?|desse produto|deles|delas))?$/);
+  if(units){
+    const qty=words[units[1]]??Number(units[1]);
+    if(qty<1||qty>10)return {mood:"curioso",text:"Informe uma quantidade de 1 a 10 unidades por vez."};
+    if(!prior.length)return {mood:"curioso",text:"Primeiro me diga qual produto você quer adicionar."};
+    const item=prior.length===1?prior[0]:undefined;
+    const amount=item?.price&&item.price>0?money(Math.round(item.price*100)*qty):undefined;
+    const quote=q.startsWith("quanto");
+    if(quote&&!item)return {mood:"curioso",text:"Qual dos produtos você quer calcular? Escolha uma opção.",products:prior,scope};
+    return {mood:"alegria",text:item&&amount?`${qty} unidade(s) por ${amount} no total estimado. ${quote?"Confirme os valores com a loja.":"Confirme no botão abaixo para adicionar à sacola."}`:`Escolha o produto e confirme ${qty} unidade(s) antes de adicionar à sacola.`,products:prior,scope,query:scope?.term,action:quote?undefined:"add",quantity:qty};
   }
   if(/^(obrigad[oa]|valeu|muito obrigado|muito obrigada|agradecido)$/.test(q))return {text:"Por nada! Estou aqui quando precisar. 😊",mood:"alegria"};
   if(/^(servicos|servicos de saude|atendimento farmaceutico)$/.test(q))return guideReply("services");
   if(/^(beneficios|programa|programa farmaville|novidades)$/.test(q))return guideReply("benefits");
   if(/^(guia de cuidado|cuidado|guia)$/.test(q))return guideReply("care");
   if(/^(quanto custa|qual o preco|qual o valor|e o preco|e o valor|quanto e|preco|valor)( (dele|dela|desse|deste|dessa|desta|desses|destes|dos dois|deles|delas))?$/.test(q)){
-    return prior.length?{text:prior.length===1?"Este é o preço de referência cadastrado. Confirme o valor e a disponibilidade com a loja.":"Estes são os preços de referência dos produtos encontrados. Selecione o item que procura.",mood:"sorriso",products:prior,offset:previous?.offset,query:previous?.query}:{text:"Qual produto você gostaria de consultar? Digite o nome comercial ou código.",mood:"curioso"};
+    return prior.length?{text:prior.length===1?"Este é o preço de referência cadastrado. Confirme o valor e a disponibilidade com a loja.":"Estes são os preços de referência dos produtos encontrados. Selecione o item que procura.",mood:"sorriso",products:prior,offset:previous?.offset,query:previous?.query,scope}:{text:"Qual produto você gostaria de consultar? Digite o nome comercial ou código.",mood:"curioso"};
   }
-  if(/^(tem estoque|tem disponivel|esta disponivel|tem disponibilidade|tem na loja|e o estoque|estoque|disponibilidade)$/.test(q))return {text:"O catálogo não garante estoque em tempo real. Confirme a disponibilidade com a equipe.",mood:"sorriso",contact:true,products:prior,offset:previous?.offset,query:previous?.query};
-  const number=q.match(/^(?:adicionar|adicione|colocar|coloca|coloque|quero)\s+(\d{1,2})\s*(?:na sacola|no carrinho|unidades?|desses?|destes?|desse produto)?$/);
-  if(number || /^(adicionar na sacola|adicionar a sacola|colocar na sacola|colocar no carrinho|quero esse|quero este|quero essa|quero esta|adicionar)$/.test(q)){
-    const qty=number?Math.min(10,Math.max(1,Number(number[1]))):1;
-    return prior.length?{text:`Escolha o produto abaixo para adicionar ${qty} unidade(s) à sacola. Você poderá conferir antes de concluir.`,mood:"alegria",products:prior,offset:previous?.offset,query:previous?.query,action:"add",quantity:qty}:{text:"Primeiro me diga qual produto você quer adicionar.",mood:"curioso"};
+  if(/^(tem estoque|tem disponivel|esta disponivel|tem disponibilidade|tem na loja|e o estoque|estoque|disponibilidade)$/.test(q))return {text:"O catálogo não garante estoque em tempo real. Confirme a disponibilidade com a equipe.",mood:"sorriso",contact:true,products:prior,offset:previous?.offset,query:previous?.query,scope};
+  if( /^(adicionar na sacola|adicionar a sacola|colocar na sacola|colocar no carrinho|quero esse|quero este|quero essa|quero esta|adicionar)$/.test(q)){
+    const qty=1;
+    return prior.length?{text:`Escolha o produto abaixo para adicionar ${qty} unidade(s) à sacola. Você poderá conferir antes de concluir.`,mood:"alegria",products:prior,offset:previous?.offset,query:previous?.query,scope,action:"add",quantity:qty}:{text:"Primeiro me diga qual produto você quer adicionar.",mood:"curioso"};
   }
-  if(/^(mais resultados|ver mais|outros produtos|outras opcoes|mostrar mais)$/.test(q)&&previous?.query){
-    const found=products.filter(p=>matchesProductQuery(p,previous.query!));
-    const offset=(previous.offset??0)+prior.length;
+  if(/^(mais resultados|ver mais|outros produtos|outras opcoes|mostrar mais)$/.test(q)&&scope){
+    const found=selectSearch(products,scope);
+    const offset=(previous?.offset??0)+prior.length;
     const next=found.slice(offset,offset+4);
-    return {text:next.length?"Encontrei mais opções no catálogo. Confira os detalhes.":"Não há outras opções nessa busca. Tente um nome mais específico.",mood:next.length?"alegria":"curioso",products:next,offset,query:previous.query,catalog:true};
+    return {text:next.length?"Encontrei mais opções no catálogo. Confira os detalhes.":"Não há outras opções nessa busca. Tente um nome mais específico.",mood:next.length?"alegria":"curioso",products:next,offset,scope,query:scope.term,catalog:true};
   }
   if(/^(departamentos|categorias|explorar showroom|mostrar departamentos)$/.test(q))return {text:"Conheça as coleções de pele, higiene, cabelo e família no showroom.",mood:"sorriso",departments:true};
   const department=departments[q];
   if(department&&!products.some(p=>matchesProductQuery(p,q)))return {text:"Você pode explorar este departamento no catálogo. Se tiver um produto específico em mente, informe seu nome para eu localizar.",mood:"sorriso",departments:true,catalog:true};
-  const term=q.replace(/^(?:ola |oi )?(?:voce teria |voces teriam |voce tem |voces tem |tem |teria |estou procurando por |estou procurando |procuro por |procuro |quero comprar |gostaria de comprar |gostaria de saber o preco d[oea] |gostaria de |quanto custa |qual o preco d[oea] |preco d[oea] |valor d[oea] |buscar |pesquisar )/,"").replace(/\b(por favor|obrigado|obrigada)\s*$/,"").trim();
-  // Exact numeric SKU wins over partial substring matches (including gallery handoffs).
+  const parsed=parseSearch(raw);
+  const term=parsed.term;
   const exact=/^\d+$/.test(term)?products.find(p=>p.code===term):undefined;
   if(exact)return {text:"Encontrei este item no catálogo. O preço é de referência e a disponibilidade deve ser confirmada.",mood:"alegria",products:[exact],catalog:true};
-  // Restrict direct lookup to recognized catalog values, no inferred medication recommendations.
-  if(term!==q&&term.length>2){
-    const found=products.filter(p=>matchesProductQuery(p,term));
-    if(found.length)return {text:`Encontrei ${found.length} item(ns) no catálogo. Os valores são de referência e a disponibilidade deve ser confirmada.`,mood:"alegria",products:found.slice(0,4),query:term,catalog:true};
+  const found=selectSearch(products,parsed);
+  if(found.length){
+    return {text:`Encontrei ${found.length} item(ns) no catálogo. Os valores são de referência e a disponibilidade deve ser confirmada.`,mood:"alegria",products:found.slice(0,4),scope:parsed,query:term,offset:0,catalog:true};
   }
+  if(parsed.maxCents!==undefined||parsed.size)return {text:"Não há itens nessa combinação de filtros. Posso buscar outras opções ou você pode consultar a equipe.",mood:"curioso",contact:true,catalog:true};
   const base=companionReply(raw,products) as AssistantReply;
-  if(base.products?.length){base.query=term; base.products=base.products.map(item=>products.find(p=>p.code===item.code)??item);}
+  if(base.products?.length){base.query=term;base.scope=parsed;base.products=base.products.map(item=>products.find(p=>p.code===item.code)??item);}
+
   return base;
 }
 

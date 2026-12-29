@@ -1,0 +1,73 @@
+/* RC29: the illustrated host remains the approved V3.1 artwork. */
+.living-rc29 .cinema-opening-picture picture{display:block;width:100%;height:100%}
+.living-rc29 .cinema-opening{min-height:clamp(625px,calc(100svh - 110px),900px)}
+.living-rc29 .cinema-opening-shade{background:linear-gradient(90deg,#062b32f5 0%,#062b32d9 25%,#062b3270 47%,#062b3210 76%),linear-gradient(0deg,#062b32c7,transparent 24%)}
+.living-rc29 .cinema-host-opening{bottom:86px;right:9%;width:clamp(190px,22vw,320px);isolation:isolate}
+.living-rc29 .cinema-host-opening .cinema-opening-body{height:clamp(310px,38vw,515px);filter:drop-shadow(5px 8px 9px #092b3159) brightness(.97) contrast(1.01)}
+.living-rc29 .cinema-host-opening>span.cinema-host-ground{bottom:66px;height:24px;width:64%;left:18%;filter:blur(4px);background:radial-gradient(ellipse,#0c2129c9 0%,#18323977 42%,transparent 73%);}
+.living-rc29 .cinema-host-opening>span.cinema-host-greeting{background:#092f37e3;border-color:#d2e9e782;max-width:260px;min-height:62px;padding:12px 15px;box-shadow:0 12px 34px #0b263758}
+.living-rc29 .cinema-chapter-media{justify-content:center;background:#082b30;border-radius:18px 70px 18px 18px}
+.living-rc29 .cinema-chapter-media .cinema-film-back{filter:blur(28px) brightness(.37) saturate(.65);transform:scale(1.12)}
+.living-rc29 .cinema-film-shade{background:radial-gradient(ellipse at center,transparent,#06292ea3)}
+.living-rc29 .cinema-rc22 .pharmacy-header .brand-logo{width:116px}
+.living-rc29 .fv-catalog-edits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.fv-catalog-edits button{height:140px;min-width:0;position:relative;overflow:hidden;isolation:isolate;background:#0c373f;border:1px solid #b2c9c6;border-radius:14px;cursor:pointer}
+.fv-catalog-edits button img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:-2;transition:transform .4s}
+.fv-catalog-edits button:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#062e34e8,transparent 80%);z-index:-1}
+.fv-catalog-edits button span{position:absolute;left:12px;right:12px;bottom:13px;color:white;display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;font-weight:650;font-size:14px}
+.fv-catalog-edits button:hover img{transform:scale(1.045)}
+.fv-catalog-edits button[aria-pressed=true]{outline:3px solid #008694;outline-offset:2px}
+.fv-catalog-note{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#5e7474;margin:10px 0 20px}
+.fv-catalog-note button{color:#086970;font-weight:700;min-height:36px}
+.living-rc29 .catalog-grid{gap:12px}
+.living-rc29 .catalog-item{border:1px solid #cdded9;background:#fbfaf6;border-radius:14px;padding:17px;box-shadow:0 4px 15px #23454a06}
+.living-rc29 .catalog-item:hover{border-color:#70a8aa}
+.living-rc29 .catalog-item h3{font-size:16px;line-height:1.36;font-weight:650;letter-spacing:-.02em;overflow-wrap:anywhere}
+.living-rc29 .catalog-item-actions button{flex-shrink:0}
+.fv-dialog .fv-voice-archive{font-size:12px;color:#37616a;margin-top:10px}
+.fv-dialog .fv-voice-archive summary{cursor:pointer;padding:8px 0;min-height:35px;text-decoration:underline;text-underline-offset:3px}
+.fv-dialog .companion-welcome{padding:11px 14px}
+.fv-dialog .companion-quick button{min-height:40px}
+@media(max-width:760px){
+ .living-rc29 .cinema-opening{min-height:clamp(540px,calc(100svh - 163px),790px);padding:40px 18px 55px}
+ .living-rc29 .cinema-opening-picture img{object-position:50% 55%;transform:scale(1.01)}
+ .living-rc29 .cinema-opening-shade{background:linear-gradient(0deg,#062b32fc 0%,#062b32e8 34%,#062b3299 49%,#062b3220 75%,#062b3210 100%)}
+ .living-rc29 .cinema-host-opening{top:16px;right:15px;bottom:auto;width:calc(100% - 30px);max-width:none;height:clamp(200px,calc(100svh - 500px),325px);display:block;border:0;background:none;box-shadow:none;backdrop-filter:none;padding:0;border-radius:0}
+ .living-rc29 .cinema-host-opening .cinema-opening-body{display:block;position:absolute;left:38%;top:0;bottom:0;width:60%;height:100%;filter:drop-shadow(3px 6px 6px #092d375e) brightness(.98)}
+ .living-rc29 .cinema-host-opening .cinema-opening-avatar{display:none}
+ .living-rc29 .cinema-host-opening>span.cinema-host-ground{display:block;bottom:0;left:47%;width:45%;height:17px;filter:blur(3px)}
+ .living-rc29 .cinema-host-opening>span.cinema-host-greeting{position:absolute;top:25%;left:0;max-width:49%;width:auto;min-height:0;border:1px solid #c0e5df80;box-shadow:0 5px 15px #0c293c50;border-radius:14px 14px 3px 14px;padding:9px 10px;gap:4px}
+ .living-rc29 .cinema-host-greeting strong{white-space:normal;font-size:12px;line-height:1.2}
+ .living-rc29 .cinema-host-greeting svg{flex-shrink:0}
+ .living-rc29 .cinema-opening h1{font-size:clamp(47px,13vw,70px);text-shadow:0 2px 16px #062b3250}
+ .living-rc29 .cinema-opening p{max-width:35ch;color:#f6f8f4}
+ .living-rc29 .cinema-chapter-media{border-radius:14px 48px 14px 14px}
+ .living-rc29 .fv-catalog-edits{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .fv-catalog-edits button{height:104px}.fv-catalog-edits button span{font-size:12px;bottom:9px;left:9px;right:9px}
+ .living-rc29 .catalog-item{padding:15px;border-radius:13px}
+ .fv-dialog .companion-welcome{padding:9px 12px}
+ .fv-dialog .fv-voice-archive{margin-top:4px}
+}
+@media(max-width:380px){.living-rc29 .cinema-host-opening{height:clamp(174px,calc(100svh - 500px),240px)}.living-rc29 .cinema-host-opening>span.cinema-host-greeting{padding:8px;max-width:51%}}
+@media(prefers-reduced-motion:reduce){.fv-catalog-edits button img{transition:none}.fv-catalog-edits button:hover img{transform:none}}
+/* On a phone the character is framed as a portrait, grounded in the foreground. */
+.living-rc29.cinema-rc22 .pharmacy-header .brand-logo{width:116px}
+@media(max-width:760px){
+ .living-rc29.cinema-rc22 .pharmacy-header .brand-logo{width:93px}
+ .living-rc29 .cinema-host-opening .cinema-opening-body{left:42%;width:58%;overflow:hidden;mask-image:linear-gradient(black 88%,transparent 100%);filter:drop-shadow(3px 6px 6px #092d374c)}
+ .living-rc29 .cinema-host-opening .cinema-opening-body .rc14-mascot-image{width:100%;height:auto;object-fit:contain;object-position:center top}
+ .living-rc29 .cinema-host-opening .cinema-opening-body .rc14-mascot-look{height:auto;min-height:100%}
+ .living-rc29 .cinema-host-opening>span.cinema-host-ground{display:none}
+ body:has(.living-rc29) .farmaville-companion .companion-panel.fv-dialog{inset:0;height:100dvh;width:100%;max-height:100dvh;max-width:none;box-sizing:border-box;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom,0px);z-index:1010}
+ body:has(.living-rc29):has(.companion-panel.fv-dialog){overflow:hidden}
+ body:has(.living-rc29):has(.companion-panel.fv-dialog) .immersive-mobile-dock{visibility:hidden}
+ body:has(.living-rc29) .fv-dialog .companion-conversation{min-height:0}
+}
+@media(min-width:1050px){
+ .living-rc29 .cinema-host-opening{right:17%;bottom:71px}
+}
+@keyframes fv29-arrival{from{opacity:0;transform:translate3d(0,13px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:no-preference){
+ .living-rc29 .cinema-experience:not(.motion-off) .cinema-opening-content{animation:fv29-arrival .72s cubic-bezier(.2,.7,.3,1) both}
+ .living-rc29 .cinema-experience:not(.motion-off) .cinema-host-opening{animation:fv29-arrival .85s cubic-bezier(.2,.7,.3,1) both}
+}

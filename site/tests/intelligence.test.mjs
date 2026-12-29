@@ -56,7 +56,7 @@ test("Shopping conversation covers payment, delivery, follow-ups and voice",()=>
  assert.deepEqual(second.products,[list.products[1]]);
  assert.equal(ask("quanto custa?",second).products[0].code,list.products[1].code);
  assert.equal(ask("coloca 2 na sacola",second).quantity,2);
- assert.equal(ask("o mais barato",list).products[0].price,Math.min(...list.products.map(p=>p.price)));
+ assert.equal(ask("o mais barato",list).products[0].price,Math.min(...catalog.filter(p=>p.name.toLowerCase().includes("sabonete")).map(p=>p.price)));
  const next=ask("ver mais",list),third=ask("ver mais",next);
  assert.ok(!third.products.some(p=>list.products.some(x=>x.code===p.code)));
  for(const q of ["Produtos","Obrigado","Adicionar"])assert.equal(voiceBankEntry(ask(q).text)?.profile,"acolhedora-03");

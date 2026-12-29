@@ -16,7 +16,7 @@ const social=[{id:"ifood",label:"iFood",Icon:Bike},{id:"instagram",label:"Instag
 export default function ImmersiveCinema({onGuide,onExplore,contactUrl,whatsappUrl,showcase}:Props){
  const [hostRecording,setHostRecording]=useState(false),[hostJaw,setHostJaw]=useState(0);
  const [paused,setPaused]=useState(false),[reduced,setReduced]=useState(false),[compact,setCompact]=useState(false);
- const [active,setActive]=useState(0),[view,setView]=useState<"film"|"photo">("film"),[fullFrame,setFullFrame]=useState(false);
+ const [active,setActive]=useState(0),[view,setView]=useState<"film"|"photo">("film"),[fullFrame,setFullFrame]=useState(true);
  const hero=useRef<HTMLElement>(null),tour=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null);
  const chapter=cinemaChapters[active];
  const motion=!paused&&!reduced;
@@ -36,11 +36,11 @@ export default function ImmersiveCinema({onGuide,onExplore,contactUrl,whatsappUr
  const toggle=()=>setPaused(v=>!v);
  return <div className={"cinematic-experience atlas-experience cinema-experience"+(!motion?" motion-off":"")}>
   <section id="inicio" className="cinema-opening" ref={hero} aria-label="Bem-vindo à Farmaville">
-   <div className="cinema-opening-picture"><img src="/farmaville/vision/atlas-entry.webp" alt="" fetchPriority="high" decoding="async"/></div><div className="cinema-opening-shade"/>
+   <div className="cinema-opening-picture"><picture><source media="(max-width: 760px)" srcSet="/farmaville/vision/arrival-mobile.webp"/><img src="/farmaville/vision/atlas-entry.webp" alt="" fetchPriority="high" decoding="async"/></picture></div><div className="cinema-opening-shade"/>
    <div className="cinema-opening-content"><div className="fv-intro"><span className="cinema-loc"><MapPin size={14}/> Anápolis, Goiás</span><StoreFilm/></div><h1>O cuidado<br/>abre <em>portas.</em></h1><p>Uma farmácia perto de você. Entre, conheça nossos ambientes e descubra como podemos ajudar.</p>
     <div className="cinema-opening-actions"><a href="#experiencia" onClick={e=>{e.preventDefault();scrollTo("experiencia")}}>Entrar no showroom <ArrowDown size={18}/></a><a href="#catalogo">Buscar produtos <ArrowUpRight size={18}/></a></div>
    </div>
-   <button className="cinema-host-opening" onClick={onGuide} aria-label="Conversar com o mascote da Farmaville"><span className="cinema-host-ground" aria-hidden="true"/><LivingMascot mode="body" state="idle" motion={motion} label="Mascote oficial Farmaville" className="cinema-opening-body"/><LivingMascot mode="face" state="idle" motion={motion} label="" className="cinema-opening-avatar"/><span className="cinema-host-greeting"><span><small>Seu guia virtual</small><strong>Olá! Vamos juntos?</strong></span><MessageCircle size={20}/></span></button>
+   <button className="cinema-host-opening" onClick={onGuide} aria-label="Conversar com o mascote da Farmaville"><span className="cinema-host-ground" aria-hidden="true"/><LivingMascot mode="body" state="idle" motion={motion&&!compact} label="Mascote oficial Farmaville" className="cinema-opening-body"/><LivingMascot mode="face" state="idle" motion={motion} label="" className="cinema-opening-avatar"/><span className="cinema-host-greeting"><span><small>Seu guia virtual</small><strong>Olá! Vamos juntos?</strong></span><MessageCircle size={20}/></span></button>
    <div className="cinema-opening-bottom"><span><Camera size={13}/> Cenário editorial · IA</span><button onClick={toggle} disabled={reduced} aria-pressed={!motion}>{motion?<Pause size={15}/>:<Play size={15}/>} {reduced?"Movimento reduzido":paused?"Retomar movimento":"Pausar movimento"}</button></div>
   </section>
   <section id="experiencia" ref={tour} className={"cinema-tour"+(compact||reduced?" cinema-static":"")} aria-label="Tour real pela Farmaville">
