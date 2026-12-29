@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "id": "74989233b2445472",
+    "text": "Primeiro me diga qual produto você quer adicionar.",
+    "path": "/farmaville/audio/voice-bank/74989233b2445472.mp3",
+    "approved": true,
+    "sha256": "c62d6d479b1b3e0424e44676c897f2d389a58fe30bd45e1c941d359bb47a688c",
+    "seconds": 3.36,
+    "profile": "acolhedora-03",
+    "validation": "owner-audition"
+  },
+  {
+    "id": "77d55f3c2fbafce4",
+    "text": "Por nada! Estou aqui quando precisar. 😊",
+    "path": "/farmaville/audio/voice-bank/77d55f3c2fbafce4.mp3",
+    "approved": true,
+    "sha256": "9963a3aac7fc72992827209943a34cc7d5fbfb77764ecfbe855d6062c14b1287",
+    "seconds": 2.68,
+    "profile": "acolhedora-03",
+    "validation": "owner-audition"
+  },
+  {
+    "id": "814157b32e8daa19",
+    "text": "Você pode explorar os departamentos ou informar o nome exato do produto aqui.",
+    "path": "/farmaville/audio/voice-bank/814157b32e8daa19.mp3",
+    "approved": true,
+    "sha256": "df4d7a7096e80e1153bffe75768905eaa56af6e05d1d294dc31d1947bf8bf787",
+    "seconds": 5.72,
+    "profile": "acolhedora-03",
+    "validation": "owner-audition"
+  }
+]
