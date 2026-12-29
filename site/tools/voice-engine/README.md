@@ -11,7 +11,7 @@ $py = "D:\Clara_Workspace\FarmavilleVoiceVenv\Scripts\python.exe"
 & $py -m pip install chatterbox-tts==0.1.7
 & $py tools/voice-engine/generate.py --reference "D:\CAMINHO\Farmaville-Audio-Original.wav" --output "D:\Clara_Workspace\FarmavilleVoiceCandidates" --device cpu --limit 1
 ```
-A primeira execução baixa os pesos públicos do Chatterbox Multilingual. O áudio de referência permanece local. A síntese em CPU pode ser lenta. O modelo desta versão suporta português (pt); não há garantia de sotaque, pronúncia ou identidade perfeita. Não remova o watermark do modelo.
+A primeira execução baixa os pesos públicos do Chatterbox Multilingual. O áudio de referência permanece local. O gerador é restrito ao português e não inicializa o segmentador opcional de chinês. Depois do primeiro download, defina `$env:HF_HUB_OFFLINE = "1"` para carregar os pesos do cache local. A síntese em CPU pode ser lenta. O modelo desta versão suporta português (pt); não há garantia de sotaque, pronúncia ou identidade perfeita. Não remova o watermark do modelo.
 
 Após ouvir a fala e confirmar se a voz, conteúdo e pronúncia são aceitáveis, use o ID real (nome do WAV, sem extensão):
 ```powershell

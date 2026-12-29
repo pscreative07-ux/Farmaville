@@ -3,6 +3,7 @@ import argparse, hashlib, json, os, pathlib, time
 import torch
 import torchaudio
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+from chatterbox.models.tokenizers.tokenizer import ChineseCangjieConverter
 
 p = argparse.ArgumentParser()
 p.add_argument("--reference", required=True, type=pathlib.Path)
@@ -23,6 +24,9 @@ torch.set_num_interop_threads(1)
 torch.manual_seed(26)
 phrases = json.loads(pathlib.Path(__file__).with_name("phrases.json").read_text(encoding="utf-8"))
 print(f"Carregando Chatterbox multilingual, {device}", flush=True)
+# This generator only synthesizes Portuguese; the optional Chinese segmenter
+# would otherwise download an unrelated model at startup.
+ChineseCangjieConverter._init_segmenter = lambda self: None
 model = ChatterboxMultilingualTTS.from_pretrained(device=device)
 for phrase in phrases[:args.limit]:
     id = hashlib.sha256(phrase.encode()).hexdigest()[:16]
