@@ -366,3 +366,28 @@ test("RC25 audio-driven continuous jaw uses a bounded timeline and preserves the
  assert.equal(rigTarget(0,0,0,"speaking",.43,false).jaw,.43);
  assert.equal(rigTarget(0,0,0,"idle",.43,false).jaw,0);
 });
+
+test("RC26 only uses explicitly approved same-origin exact replies, never arbitrary text",async()=>{
+ const {validatedVoiceBank,voiceBankEntry,requestBankAudio}=await import("../client/src/lib/voice-bank.ts");
+ const {isApprovedVoiceReply}=await import("../shared/voice-replies.ts");
+ const text="Primeiro me diga qual produto você quer adicionar.";
+ const id="1234567890abcdef",entry={id,text,path:"/farmaville/audio/voice-bank/"+id+".mp3",approved:true,sha256:"a".repeat(64),seconds:3};
+ assert.equal(isApprovedVoiceReply(text),true);
+ assert.equal(validatedVoiceBank([entry]).get(text),entry);
+ for(const invalid of [{...entry,approved:false},{...entry,path:"https://example.org/test.mp3"},{...entry,text:"Texto arbitrário"},{...entry,seconds:100},{...entry,sha256:"bad"}])assert.equal(validatedVoiceBank([invalid]).size,0);
+ assert.equal(voiceBankEntry("Texto arbitrário"),undefined);
+ const phrases=JSON.parse(readFileSync(new URL("../tools/voice-engine/phrases.json",import.meta.url),"utf8"));
+ assert.equal(phrases.length,35);assert.ok(phrases.every(isApprovedVoiceReply));
+ const assistant=readFileSync(new URL("../client/src/components/FarmavilleCompanion.tsx",import.meta.url),"utf8");
+ assert.match(assistant,/requestBankAudio/);assert.doesNotMatch(assistant,/requestVoiceReply|dynamicVoiceAvailable/);
+});
+
+test("RC26 legacy gateway is disabled independently of inherited environment",async()=>{
+ const {default:handler}=await import("../server/mascot-voice.ts");
+ for(const method of ["GET","POST"]){
+  let body;const res={statusCode:0,setHeader(){},end(v){body=JSON.parse(v)}};
+  await handler({method},res);
+  assert.equal(res.statusCode,method==="GET"?200:503);
+  assert.deepEqual(body,method==="GET"?{enabled:false}:{error:"disabled_static_voice_bank"});
+ }
+});

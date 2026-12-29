@@ -56,18 +56,6 @@ function voiceConfig(env = process.env) {
     return null;
   }
 }
-var hits = /* @__PURE__ */ new Map();
-var global = { until: 0, count: 0 };
-function quota(ip, now = Date.now()) {
-  if (now >= global.until) global = { until: now + 6e4, count: 0 };
-  for (const [key, value] of Array.from(hits)) if (value.until <= now) hits.delete(key);
-  const hit = hits.get(ip) ?? { until: now + 6e4, count: 0 };
-  if (hit.count >= 3 || global.count >= 30) return false;
-  hit.count++;
-  global.count++;
-  hits.set(ip, hit);
-  return true;
-}
 async function synthesizeApproved(text, config, fetcher = fetch) {
   if (!isApprovedVoiceReply(text)) return null;
   const response = await fetcher(config.url, {
@@ -103,43 +91,10 @@ async function synthesizeApproved(text, config, fetcher = fetch) {
   return Buffer.concat(chunks, size);
 }
 async function handler(req, res) {
-  const config = voiceConfig();
-  const send = (status, data) => {
-    res.statusCode = status;
-    res.setHeader("Content-Type", "application/json");
-    res.setHeader("Cache-Control", "no-store");
-    res.end(JSON.stringify(data));
-  };
-  if (req.method === "GET") return send(200, { enabled: !!config });
-  if (req.method !== "POST") return send(405, { error: "method" });
-  if (!config) return send(503, { error: "disabled" });
-  if (!req.headers.origin || !req.headers.host || !["https://" + req.headers.host, "http://" + req.headers.host].includes(req.headers.origin)) return send(403, { error: "origin" });
-  if (!String(req.headers["content-type"]).startsWith("application/json")) return send(415, { error: "content_type" });
-  if (Number(req.headers["content-length"] || 0) > 2048) return send(413, { error: "size" });
-  try {
-    let body = req.body;
-    if (!body) {
-      let raw = "";
-      for await (const chunk of req) {
-        raw += String(chunk);
-        if (raw.length > 2048) return send(413, { error: "size" });
-      }
-      body = JSON.parse(raw);
-    }
-    if (typeof body === "string") body = JSON.parse(body);
-    const text = body?.text;
-    if (!isApprovedVoiceReply(text)) return send(400, { error: "reply_not_approved" });
-    if (!quota(String(req.socket.remoteAddress || "unknown").slice(0, 100))) return send(429, { error: "limit" });
-    const bytes = await synthesizeApproved(text, config);
-    if (!bytes) return send(502, { error: "unavailable" });
-    res.statusCode = 200;
-    res.setHeader("Cache-Control", "no-store");
-    res.setHeader("Content-Type", "audio/mpeg");
-    res.setHeader("Content-Length", bytes.length);
-    res.end(bytes);
-  } catch {
-    return send(502, { error: "unavailable" });
-  }
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "no-store");
+  res.statusCode = req.method === "GET" ? 200 : req.method === "POST" ? 503 : 405;
+  res.end(JSON.stringify(req.method === "GET" ? { enabled: false } : { error: "disabled_static_voice_bank" }));
 }
 export {
   handler as default,
