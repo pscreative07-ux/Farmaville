@@ -1,6 +1,6 @@
 import {isApprovedVoiceReply} from "../../../shared/voice-replies.ts";
 import manifest from "./voice-bank-manifest.json" with {type:"json"};
-export type VoiceEntry = { id:string; text:string; path:string; approved:true; sha256:string; seconds:number };
+export type VoiceEntry = { id:string; text:string; path:string; approved:true; sha256:string; seconds:number; profile?:"acolhedora-03"; validation?:"owner-audition"|"local-asr-preview" };
 export function validatedVoiceBank(raw:unknown): Map<string,VoiceEntry>{
  const entries=new Map<string,VoiceEntry>();
  if(!Array.isArray(raw))return entries;

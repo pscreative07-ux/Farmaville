@@ -391,3 +391,33 @@ test("RC26 legacy gateway is disabled independently of inherited environment",as
   assert.deepEqual(body,method==="GET"?{enabled:false}:{error:"disabled_static_voice_bank"});
  }
 });
+
+test("RC27 Acolhedora bank includes approved sample and checks every deployed content hash",async()=>{
+ const {createHash}=await import("node:crypto");
+ const {voiceBankEntry,voiceBankAvailable,requestBankAudio}=await import("../client/src/lib/voice-bank.ts");
+ const manifest=JSON.parse(readFileSync(new URL("../client/src/lib/voice-bank-manifest.json",import.meta.url),"utf8"));
+ assert.equal(voiceBankAvailable,manifest.length>0);
+ assert.ok(manifest.length<=35);
+ assert.equal(new Set(manifest.map(x=>x.id)).size,manifest.length);
+ const official=voiceBankEntry("Primeiro me diga qual produto você quer adicionar.");
+ if(official){assert.equal(official.profile,"acolhedora-03");assert.equal(official.validation,"owner-audition")}
+ for(const entry of manifest){
+  const bytes=readFileSync(new URL("../client/public"+entry.path,import.meta.url));
+  assert.equal(entry.profile,"acolhedora-03");
+  assert.ok(["owner-audition"].includes(entry.validation));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),entry.sha256);
+  assert.equal(createHash("sha256").update(entry.text).digest("hex").slice(0,16),entry.id);
+  assert.equal(voiceBankEntry(entry.text)?.id,entry.id);
+  assert.doesNotMatch(entry.text,/\d|emerg.nci|medicamento|farmac.utic|sintoma|receita|doses|orienta..o m.dica|seguran.a/i);
+ }
+ if(!official)return;
+ const bytes=readFileSync(new URL("../client/public"+official.path,import.meta.url));
+ const originalFetch=globalThis.fetch;
+ try{
+  globalThis.fetch=async()=>new Response(bytes,{headers:{"Content-Type":"audio/mpeg"}});
+  assert.equal((await requestBankAudio(official,new AbortController().signal))?.byteLength,bytes.length);
+  globalThis.fetch=async()=>new Response(new Uint8Array(bytes.length),{headers:{"Content-Type":"audio/mpeg"}});
+  assert.equal(await requestBankAudio(official,new AbortController().signal),null);
+ }finally{globalThis.fetch=originalFetch}
+ assert.equal(voiceBankEntry("Texto livre"),undefined);
+});
