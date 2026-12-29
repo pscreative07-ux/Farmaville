@@ -29,7 +29,7 @@ export function groupName(group: string): string {
     CONVENIENCIA: "Conveniência", FRALDAS: "Fraldas", LEITES: "Leites", LIMPEZA: "Limpeza",
     SUPLEMENTACAO: "Suplementação", VITAMINAS: "Vitaminas", HOSPITALAR: "Hospitalar",
     "SIMILAR/BONIFICADO": "Similares", "SIMILAR ONEROSO": "Similares onerosos",
-    "SEM GRUPO": "Sem categoria", VAREJINHO: "Varejo",
+    "SEM GRUPO": "Sem categoria", VAREJINHO: "Linha capilar",
   };
   return names[group] ?? group;
 }

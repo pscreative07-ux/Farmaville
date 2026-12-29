@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 /**
  * Commerce router — backend-agnostic tRPC surface for the storefront.
  *
@@ -32,9 +33,10 @@ const cartLineUpdateSchema = z.object({
   quantity: z.number().int().min(0).max(99),
 });
 
-export const commerceRouter = router({
+export function createCommerceRouter(procedure: typeof publicProcedure) {
+return router({
   products: router({
-    list: publicProcedure
+    list: procedure
       .input(
         z
           .object({
@@ -46,36 +48,36 @@ export const commerceRouter = router({
       .query(async ({ input }) => {
         return listProducts(input ?? {});
       }),
-    byHandle: publicProcedure
+    byHandle: procedure
       .input(z.object({ handle: z.string().min(1) }))
       .query(async ({ input }) => {
         return getProductByHandle(input.handle);
       }),
   }),
   collections: router({
-    list: publicProcedure
+    list: procedure
       .input(z.object({ first: z.number().int().min(1).max(50).optional() }).optional())
       .query(async ({ input }) => {
         return listCollections(input?.first);
       }),
-    byHandle: publicProcedure
+    byHandle: procedure
       .input(z.object({ handle: z.string().min(1) }))
       .query(async ({ input }) => {
         return getCollectionByHandle(input.handle);
       }),
   }),
   cart: router({
-    create: publicProcedure
+    create: procedure
       .input(z.object({ lines: z.array(cartLineInputSchema).min(1).max(50) }))
       .mutation(async ({ input }) => {
         return createCart(input.lines);
       }),
-    get: publicProcedure
+    get: procedure
       .input(z.object({ cartId: z.string().min(1) }))
       .query(async ({ input }) => {
         return getCart(input.cartId);
       }),
-    addLines: publicProcedure
+    addLines: procedure
       .input(
         z.object({
           cartId: z.string().min(1),
@@ -85,7 +87,7 @@ export const commerceRouter = router({
       .mutation(async ({ input }) => {
         return addCartLines(input.cartId, input.lines);
       }),
-    updateLines: publicProcedure
+    updateLines: procedure
       .input(
         z.object({
           cartId: z.string().min(1),
@@ -108,7 +110,7 @@ export const commerceRouter = router({
         if (!cart) cart = await getCart(input.cartId);
         return cart;
       }),
-    removeLines: publicProcedure
+    removeLines: procedure
       .input(
         z.object({
           cartId: z.string().min(1),
@@ -121,4 +123,11 @@ export const commerceRouter = router({
   }),
 });
 
+
+}
+// The RC28 preview only prepares enquiries. Do not expose Shopify inventory
+// or permit bypassing the curated list, even with store credentials present.
+export const commerceRouter = createCommerceRouter(publicProcedure.use(() => {
+  throw new TRPCError({code:"FORBIDDEN",message:"Use o atendimento da Farmaville."});
+}));
 export type CommerceRouter = typeof commerceRouter;

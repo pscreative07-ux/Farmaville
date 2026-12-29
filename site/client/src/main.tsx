@@ -26,6 +26,7 @@ import "./cinematic-masterpiece.css";
 import "./cinematic-atlas.css";
 import "./cinematic-reality.css";
 import "./immersive-cinema.css";
+import "./intelligence.css";
 
 const queryClient = new QueryClient();
 

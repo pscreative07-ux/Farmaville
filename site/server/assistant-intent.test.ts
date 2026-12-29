@@ -8,3 +8,11 @@ describe("Farmaville constrained model adapter",()=>{
  it("rejects fabricated product and unapproved intent",async()=>{expect(await classifyQuestion("procuro algo",mock("search","Intimus"))).toBeNull();expect(await classifyQuestion("comprar agora",mock("buy",""))).toBeNull()});
  it("does not depend on external service availability",async()=>{expect(await classifyQuestion("oi",vi.fn(async()=>new Response("",{status:429})) as unknown as typeof fetch)).toBeNull()});
 });
+
+it("keeps urgent requests away from the external classifier",async()=>{
+ const fetcher=vi.fn();
+ for(const question of ["quero me matar","estou passando mal","que dose tomar?"]){
+  expect(await classifyQuestion(question,fetcher)).toBeNull();
+ }
+ expect(fetcher).not.toHaveBeenCalled();
+});

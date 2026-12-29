@@ -1,9 +1,9 @@
 /** Only owner-confirmed storefront/profile URLs belong here. No generic platform redirects. */
 export type ExternalChannel = "ifood" | "instagram" | "tiktok";
 export const officialChannels: Record<ExternalChannel, string | null> = {
-  ifood: null,
-  instagram: null,
-  tiktok: null,
+  ifood: import.meta.env?.VITE_FARMAVILLE_IFOOD || null,
+  instagram: import.meta.env?.VITE_FARMAVILLE_INSTAGRAM || null,
+  tiktok: import.meta.env?.VITE_FARMAVILLE_TIKTOK || null,
 };
 export function validatedChannel(key: ExternalChannel, raw: string | null): string | null {
   if (!raw) return null;

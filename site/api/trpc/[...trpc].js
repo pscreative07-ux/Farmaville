@@ -202,6 +202,7 @@ var systemRouter = router({
 });
 
 // server/routers/commerce.ts
+import { TRPCError as TRPCError4 } from "@trpc/server";
 import { z as z2 } from "zod";
 
 // server/_core/shopify.ts
@@ -636,71 +637,76 @@ var cartLineUpdateSchema = z2.object({
   /** 0 means "remove this line" — the route forwards to removeLines. */
   quantity: z2.number().int().min(0).max(99)
 });
-var commerceRouter = router({
-  products: router({
-    list: publicProcedure.input(
-      z2.object({
-        first: z2.number().int().min(1).max(100).optional(),
-        collectionHandle: z2.string().min(1).optional()
-      }).optional()
-    ).query(async ({ input }) => {
-      return listProducts(input ?? {});
-    }),
-    byHandle: publicProcedure.input(z2.object({ handle: z2.string().min(1) })).query(async ({ input }) => {
-      return getProductByHandle(input.handle);
-    })
-  }),
-  collections: router({
-    list: publicProcedure.input(z2.object({ first: z2.number().int().min(1).max(50).optional() }).optional()).query(async ({ input }) => {
-      return listCollections(input?.first);
-    }),
-    byHandle: publicProcedure.input(z2.object({ handle: z2.string().min(1) })).query(async ({ input }) => {
-      return getCollectionByHandle(input.handle);
-    })
-  }),
-  cart: router({
-    create: publicProcedure.input(z2.object({ lines: z2.array(cartLineInputSchema).min(1).max(50) })).mutation(async ({ input }) => {
-      return createCart(input.lines);
-    }),
-    get: publicProcedure.input(z2.object({ cartId: z2.string().min(1) })).query(async ({ input }) => {
-      return getCart(input.cartId);
-    }),
-    addLines: publicProcedure.input(
-      z2.object({
-        cartId: z2.string().min(1),
-        lines: z2.array(cartLineInputSchema).min(1).max(50)
+function createCommerceRouter(procedure) {
+  return router({
+    products: router({
+      list: procedure.input(
+        z2.object({
+          first: z2.number().int().min(1).max(100).optional(),
+          collectionHandle: z2.string().min(1).optional()
+        }).optional()
+      ).query(async ({ input }) => {
+        return listProducts(input ?? {});
+      }),
+      byHandle: procedure.input(z2.object({ handle: z2.string().min(1) })).query(async ({ input }) => {
+        return getProductByHandle(input.handle);
       })
-    ).mutation(async ({ input }) => {
-      return addCartLines(input.cartId, input.lines);
     }),
-    updateLines: publicProcedure.input(
-      z2.object({
-        cartId: z2.string().min(1),
-        lines: z2.array(cartLineUpdateSchema).min(1).max(50)
+    collections: router({
+      list: procedure.input(z2.object({ first: z2.number().int().min(1).max(50).optional() }).optional()).query(async ({ input }) => {
+        return listCollections(input?.first);
+      }),
+      byHandle: procedure.input(z2.object({ handle: z2.string().min(1) })).query(async ({ input }) => {
+        return getCollectionByHandle(input.handle);
       })
-    ).mutation(async ({ input }) => {
-      const toRemove = input.lines.filter((l) => l.quantity === 0).map((l) => l.lineId);
-      const toUpdate = input.lines.filter((l) => l.quantity > 0);
-      let cart = null;
-      if (toUpdate.length) {
-        cart = await updateCartLines(input.cartId, toUpdate);
-      }
-      if (toRemove.length) {
-        cart = await removeCartLines(input.cartId, toRemove);
-      }
-      if (!cart) cart = await getCart(input.cartId);
-      return cart;
     }),
-    removeLines: publicProcedure.input(
-      z2.object({
-        cartId: z2.string().min(1),
-        lineIds: z2.array(z2.string().min(1)).min(1).max(50)
+    cart: router({
+      create: procedure.input(z2.object({ lines: z2.array(cartLineInputSchema).min(1).max(50) })).mutation(async ({ input }) => {
+        return createCart(input.lines);
+      }),
+      get: procedure.input(z2.object({ cartId: z2.string().min(1) })).query(async ({ input }) => {
+        return getCart(input.cartId);
+      }),
+      addLines: procedure.input(
+        z2.object({
+          cartId: z2.string().min(1),
+          lines: z2.array(cartLineInputSchema).min(1).max(50)
+        })
+      ).mutation(async ({ input }) => {
+        return addCartLines(input.cartId, input.lines);
+      }),
+      updateLines: procedure.input(
+        z2.object({
+          cartId: z2.string().min(1),
+          lines: z2.array(cartLineUpdateSchema).min(1).max(50)
+        })
+      ).mutation(async ({ input }) => {
+        const toRemove = input.lines.filter((l) => l.quantity === 0).map((l) => l.lineId);
+        const toUpdate = input.lines.filter((l) => l.quantity > 0);
+        let cart = null;
+        if (toUpdate.length) {
+          cart = await updateCartLines(input.cartId, toUpdate);
+        }
+        if (toRemove.length) {
+          cart = await removeCartLines(input.cartId, toRemove);
+        }
+        if (!cart) cart = await getCart(input.cartId);
+        return cart;
+      }),
+      removeLines: procedure.input(
+        z2.object({
+          cartId: z2.string().min(1),
+          lineIds: z2.array(z2.string().min(1)).min(1).max(50)
+        })
+      ).mutation(async ({ input }) => {
+        return removeCartLines(input.cartId, input.lineIds);
       })
-    ).mutation(async ({ input }) => {
-      return removeCartLines(input.cartId, input.lineIds);
     })
-  })
-});
+  });
+}
+var commerceRouter = createCommerceRouter(publicProcedure.use(() => {
+  throw new TRPCError4({ code: "FORBIDDEN", message: "Use o atendimento da Farmaville." });
+}));
 
 // server/db.ts
 import { desc, eq } from "drizzle-orm";

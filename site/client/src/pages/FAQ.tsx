@@ -5,9 +5,9 @@ import { Link } from "wouter";
 const questions = [
   ["Como confirmo a disponibilidade de um produto?", "O catálogo organiza os produtos enviados pela Farmaville. Antes da conclusão, a equipe confirma preço, disponibilidade e os próximos passos do pedido."],
   ["Como funciona a entrega ou retirada?", "Na sacola, informe o CEP para receber uma estimativa ou selecione retirada na loja. Cobertura, custo e prazo são confirmados pela Farmaville antes da conclusão."],
-  ["Posso enviar uma receita pelo site?", "O botão de receitas abre o WhatsApp oficial (62) 99108-9398. O envio inicia uma avaliação; não representa aprovação automática, confirmação de venda ou substitui orientação profissional habilitada."],
-  ["Onde acompanho meu pedido?", "Quando o pedido for concluído pela plataforma de vendas, as atualizações serão associadas à sua conta. Enquanto a integração está em configuração, a equipe confirma o andamento pelo canal de atendimento."],
-  ["Como funcionam cupons e descontos?", "Quando a loja estiver ativa, cupons e condições promocionais serão informados e aplicados no checkout. A elegibilidade depende das regras vigentes da Farmaville."],
+  ["Como falar sobre uma receita?", "Entre em contato com o farmacêutico pelo WhatsApp (62) 99108-9398. Evite enviar dados de saúde ao assistente virtual."],
+  ["Onde acompanho meu pedido?", "Depois de enviar sua lista, acompanhe a confirmação diretamente com a equipe na conversa do WhatsApp."],
+  ["Como funcionam cupons e descontos?", "A equipe avalia o cupom informado ao conferir sua lista no WhatsApp."],
 ];
 
 export default function FAQ() {

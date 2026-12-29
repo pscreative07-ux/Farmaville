@@ -1,13 +1,42 @@
-/* Farmaville — etapa de checkout estruturada; não processa cobranças antes da ativação do operador. */
-import { ArrowLeft, BadgeCheck, CircleAlert, CreditCard, MapPin, ShoppingBag, Store, Truck } from "lucide-react";
-import { Link } from "wouter";
-import { useShop } from "@/contexts/ShopContext";
-import { commerceConfig } from "@/lib/commerce-config";
+import {useState} from "react";
+import {Link} from "wouter";
+import {ArrowLeft,ArrowUpRight,Check,Copy,MessageCircle,Store,Truck} from "lucide-react";
+import {useShop} from "@/contexts/ShopContext";
+import {enquiry,formatReal} from "@/lib/enquiry";
+import {displayProductName} from "@/lib/signature-catalog";
+import {trackChannel} from "@/lib/omnichannel";
 
-const formatPrice = (value: number) => `R$ ${value.toFixed(2).replace(".", ",")}`;
-
-export default function Checkout() {
-  const { cartLines, subtotal, fulfillment, shipping } = useShop();
-  const receiving = fulfillment === "pickup" ? <><Store size={18} /><span><strong>Retirada na loja</strong>Av. Goiás, 2641 · Vila Brasil, Anápolis</span></> : <><Truck size={18} /><span><strong>Entrega em Anápolis</strong>Área atendida, taxa e prazo serão confirmados pela Farmaville.</span></>;
-  return <div className="checkout-page"><header className="product-page-header"><div className="page-header-side"><Link href="/carrinho" className="back-link"><ArrowLeft size={16} /> Voltar para a sacola</Link></div><Link href="/" className="product-page-brand"><img src="/farmaville/logo.webp" alt="Farmaville Farmácia" /></Link><Link href="/duvidas" className="product-cart-link">Precisa de ajuda?</Link></header><main className="checkout-main"><section className="checkout-hero"><span className="section-label">etapa de pagamento</span><h1>Estamos preparando<br /><em>seu checkout.</em></h1><p>Esta página organiza a próxima etapa da sua compra. Nenhuma cobrança será feita enquanto a loja, o catálogo e o Mercado Pago estiverem em ativação.</p></section>{cartLines.length === 0 ? <div className="checkout-empty"><ShoppingBag size={26} /><h2>Adicione produtos antes de continuar.</h2><Link href="/#catalogo" className="button button-dark">Ir ao catálogo</Link></div> : <div className="checkout-grid"><div className="checkout-steps"><section><span className="checkout-step">01</span><div><h2>Recebimento</h2><div className="checkout-detail">{receiving}</div></div></section><section><span className="checkout-step">02</span><div><h2>Pagamento</h2><div className="checkout-detail"><CreditCard size={18} /><span><strong>{commerceConfig.payment.provider} via {commerceConfig.payment.platform}</strong>Aguardando reivindicação da loja e conexão do aplicativo pelo titular.</span></div></div></section><section><span className="checkout-step">03</span><div><h2>Confirmação do pedido</h2><div className="checkout-detail"><BadgeCheck size={18} /><span><strong>Confirmação antes da conclusão</strong>Preço, estoque, entrega e itens sujeitos a receita serão revisados pela operação.</span></div></div></section></div><aside className="checkout-summary"><span className="section-label">sua sacola</span>{cartLines.map(({ product, quantity }) => <div className="checkout-item" key={product.code}><span>{quantity}×</span><p>{product.name}<small>Código {product.code}</small></p><strong>{formatPrice(product.price * quantity)}</strong></div>)}<div className="checkout-total"><span>Produtos</span><strong>{formatPrice(subtotal)}</strong></div><div className="checkout-status"><CircleAlert size={16} /><p><strong>Ativação pendente</strong>A loja deve ser reivindicada e o Mercado Pago conectado antes de iniciar pagamentos.</p></div><Link href="/carrinho" className="outline-link">Ajustar minha sacola <ArrowLeft size={15} /></Link></aside></div>}<section className="checkout-location"><MapPin size={20} /><div><strong>Atendimento e retirada em Anápolis</strong><span>Farmaville · Av. Goiás, 2641 · Vila Brasil · Lucas Antônio</span></div></section></main></div>;
+export default function Checkout(){
+ const {cartLines,fulfillment,setFulfillment,coupon}=useShop();
+ const request=enquiry(cartLines.map(l=>({code:l.product.code,quantity:l.quantity})),fulfillment,coupon);
+ const [copied,setCopied]=useState("");
+ const [manual,setManual]=useState(false);
+ const didCopy=copied===request?.message;
+ async function copy(){
+  if(!request)return;
+  try{await navigator.clipboard.writeText(request.message);setCopied(request.message)}
+  catch{setManual(true)}
+ }
+ return <div className="fv-order">
+  <header><Link href="/carrinho"><ArrowLeft size={17}/> Sacola</Link><Link href="/"><img src="/farmaville/logo.webp" alt="Farmaville Farmácia"/></Link><button className="fv-help" onClick={()=>window.dispatchEvent(new Event("farmaville:open-companion"))}>Ajuda <MessageCircle size={16}/></button></header>
+  <main><section><span className="fv-kicker">Farmaville · Anápolis</span>
+   <h1>{request?<>Tudo certo <em>por aqui?</em></>:"Sua sacola está vazia."}</h1>
+   {request?<><p>Confira a lista antes de abrir o WhatsApp. Você decide quando enviar a mensagem. A equipe confirma valores, disponibilidade e pagamento.</p>
+    <fieldset><legend>Como prefere receber?</legend>
+     {(["pickup","delivery"] as const).map(key=><button key={key} type="button" aria-pressed={fulfillment===key} onClick={()=>setFulfillment(key)}>
+      {key==="pickup"?<Store/>:<Truck/>}<span>{key==="pickup"?"Retirar na loja":"Consultar entrega"}<small>{key==="pickup"?"Av. Goiás, 2641 · Vila Brasil":"Cobertura, prazo e taxa a confirmar"}</small></span>{fulfillment===key&&<Check size={17}/>}</button>)}
+    </fieldset></>:<Link className="fv-action" href="/#catalogo">Explorar seleção <ArrowUpRight/></Link>}</section>
+   {request&&<section className="fv-ticket"><span className="fv-kicker">Sua consulta</span>
+    <ul>{cartLines.map(({product,quantity})=><li key={product.code}><b>{quantity}×</b><span>{displayProductName(product.name)}<small>Cód. {product.code}</small></span><strong>{formatReal(product.price*quantity)}</strong></li>)}</ul>
+    <div className="fv-sum">Subtotal estimado <strong>{formatReal(request.total)}</strong></div>
+    <small>Sem taxas ou descontos. Nenhuma cobrança pelo site.</small>
+    <details open={request.copyFirst||manual}><summary>Conferir mensagem</summary><textarea readOnly aria-label="Mensagem para a Farmaville" value={request.message} rows={7} onFocus={e=>e.target.select()}/></details>
+    {request.copyFirst&&<p>Lista longa. Copie a mensagem e cole na conversa com a equipe.</p>}
+    <button className="fv-copy" onClick={copy}>{didCopy?<Check size={16}/>:<Copy size={16}/>}{didCopy?"Copiada":"Copiar mensagem"}</button>
+    {manual&&<p role="status">Selecione e copie o texto acima.</p>}
+    <a className="fv-action" href={request.href} target="_blank" rel="noreferrer" onClick={()=>trackChannel("whatsapp")}><MessageCircle size={20}/> {request.copyFirst?"Abrir WhatsApp":"Continuar no WhatsApp"}<ArrowUpRight size={18}/></a>
+    <Link href="/carrinho">Editar minha sacola</Link>
+   </section>}
+  </main>
+ </div>
 }

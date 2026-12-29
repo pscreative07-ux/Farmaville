@@ -1,3 +1,4 @@
+import {selectedLines,quantityLimit} from "@/lib/enquiry";
 /* Farmaville — Care Counter: estado comercial compartilhado, com ações claras e sem promessas operacionais não configuradas. */
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { catalog, type PharmacyProduct } from "@/data/catalog";
@@ -53,11 +54,8 @@ function readState() {
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const initial = readState();
-  const [favorites, setFavorites] = useState<string[]>(initial.favorites);
-  const [cartLines, setCartLines] = useState<CartLine[]>(() => initial.cart.map((line: { code: string; quantity: number }) => {
-    const product = catalog.find((item) => item.code === line.code);
-    return product ? { product, quantity: Math.max(1, line.quantity) } : null;
-  }).filter(Boolean) as CartLine[]);
+  const [favorites, setFavorites] = useState<string[]>(()=>catalog.filter(p=>initial.favorites.includes(p.code)).map(p=>p.code));
+  const [cartLines, setCartLines] = useState<CartLine[]>(() => selectedLines(initial.cart));
   const [fulfillment, setFulfillment] = useState<Fulfillment>("delivery");
   const [cep, setCep] = useState("");
   const [shipping, setShipping] = useState<ShippingEstimate | null>(null);
@@ -74,7 +72,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const subtotal = useMemo(() => cartLines.reduce((total, line) => total + line.product.price * line.quantity, 0), [cartLines]);
   const remainingForFreeShipping = freeShippingThreshold === null ? null : Math.max(0, freeShippingThreshold - Math.max(0, subtotal - discountTotal));
   const couponStatus = !coupon ? "idle" : coupon.length < 4 ? "format_invalid" : "ready";
-  const couponMessage = couponStatus === "idle" ? "Digite um código promocional." : couponStatus === "format_invalid" ? "Use pelo menos 4 caracteres." : "Cupom salvo para validação no checkout.";
+  const couponMessage = couponStatus === "idle" ? "Digite um código promocional." : couponStatus === "format_invalid" ? "Use pelo menos 4 caracteres." : "Cupom salvo para consulta com a equipe.";
   const applyCoupon = (value: string) => {
     const normalized = value.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 24);
     setCoupon(normalized);
@@ -83,16 +81,19 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
   const addToCart = (code: string, quantity = 1) => {
     const product = catalog.find((item) => item.code === code);
-    if (!product) return;
+    if (!product || !Number.isSafeInteger(quantity) || quantity<1) return;
+    quantity=Math.min(quantity,quantityLimit);
     trackEvent("cart_add", { product_code: product.code, product_name: product.name, quantity });
     setCartLines((current) => {
       const existing = current.find((line) => line.product.code === code);
-      if (existing) return current.map((line) => line.product.code === code ? { ...line, quantity: line.quantity + quantity } : line);
+      if (existing) return current.map((line) => line.product.code === code ? { ...line, quantity: Math.min(quantityLimit,line.quantity + quantity) } : line);
       return [...current, { product, quantity }];
     });
   };
 
   const updateQuantity = (code: string, quantity: number) => {
+    if (!Number.isSafeInteger(quantity)) return;
+    quantity=Math.min(quantityLimit,quantity);
     if (quantity <= 0) {
       setCartLines((current) => current.filter((line) => line.product.code !== code));
       return;

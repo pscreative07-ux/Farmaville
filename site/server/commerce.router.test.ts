@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TRPCError } from "@trpc/server";
 import type { TrpcContext } from "./_core/context";
-import { appRouter } from "./routers";
+import { appRouter as storefront } from "./routers";
+import { publicProcedure, router } from "./_core/trpc";
+import { createCommerceRouter } from "./routers/commerce";
+const appRouter = router({commerce: createCommerceRouter(publicProcedure)});
 
 type AuthenticatedUser = NonNullable<TrpcContext["user"]>;
 
@@ -200,4 +203,11 @@ describe("commerce.cart", () => {
       code: "INTERNAL_SERVER_ERROR",
     });
   });
+});
+
+it("RC28 refuses Shopify catalogue and cart even when configured", async()=>{
+  const caller=storefront.createCaller(makeCtx());
+  await expect(caller.commerce.products.list()).rejects.toMatchObject({code:"FORBIDDEN"});
+  await expect(caller.commerce.cart.create({lines:[{variantId:"x",quantity:1}]})).rejects.toMatchObject({code:"FORBIDDEN"});
+  expect(fetchMock).not.toHaveBeenCalled();
 });

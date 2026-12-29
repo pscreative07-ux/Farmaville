@@ -26,7 +26,9 @@ export function followAudio(audio:HTMLAudioElement,track:readonly number[],onJaw
  let frame=0,previous=-1,last=0;
  const tick=(now:number)=>{
   frame=0;if(audio.paused||audio.ended||document.hidden){onJaw(0);return}
-  if(now-last>=33){last=now;const jaw=sampleJaw(track,audio.currentTime);if(Math.abs(jaw-previous)>.025){previous=jaw;onJaw(jaw)}}
+  if(now-last>=33){last=now;
+    const target=sampleJaw(track,audio.currentTime+.025);
+    const jaw=previous<0?target:previous+(target-previous)*(target>previous?.8:.58);if(Math.abs(jaw-previous)>.025){previous=jaw;onJaw(jaw)}}
   frame=requestAnimationFrame(tick);
  };
  const halt=()=>{cancelAnimationFrame(frame);frame=0;previous=-1;onJaw(0)};
@@ -39,7 +41,8 @@ export function followAudio(audio:HTMLAudioElement,track:readonly number[],onJaw
 export async function decodeJaw(bytes:ArrayBuffer):Promise<number[]>{
  const C=globalThis.AudioContext;
  if(!C)return [];
- const ctx=new C();
+ let ctx:AudioContext;
+ try { ctx=new C() }catch{return []}
  try{const buffer=await ctx.decodeAudioData(bytes.slice(0));return envelopeFromPCM(buffer.getChannelData(0),buffer.sampleRate)}
  catch{return []}
  finally{void ctx.close().catch(()=>{})}

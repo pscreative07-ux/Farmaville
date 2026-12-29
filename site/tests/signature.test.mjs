@@ -49,11 +49,11 @@ test("newsletter does not claim unimplemented registration", () => {
   assert.ok(home.includes("programa de novidades está em preparação"));
 });
 
-test("the storefront retains all 1,216 unique SKUs", async () => {
+test("RC28 shows only the curated non-medicine selection with unique SKUs", async () => {
   const { catalog } = await import("../client/src/data/catalog.ts");
-  assert.equal(catalog.length, 1216);
-  assert.equal(new Set(catalog.map(item => item.code)).size, 1216);
-  assert.ok(catalog.filter(item => matchesDepartment(item.group,"MEDICAMENTOS")).length > 0);
+  assert.equal(catalog.length, 60);
+  assert.equal(new Set(catalog.map(item => item.code)).size, 60);
+  assert.ok(catalog.filter(item => matchesDepartment(item.group,"MEDICAMENTOS")).length === 0);
   assert.ok(catalog.filter(item => matchesDepartment(item.group,"BEBE")).length > 0);
 });
 
