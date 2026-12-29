@@ -1,3 +1,4 @@
+import { street } from "@shared/store-location";
 import {useState} from "react";
 import {Link} from "wouter";
 import {ArrowLeft,ArrowUpRight,Check,Copy,MessageCircle,Store,Truck} from "lucide-react";
@@ -24,7 +25,7 @@ export default function Checkout(){
    {request?<><p>Confira a lista antes de abrir o WhatsApp. Você decide quando enviar a mensagem. A equipe confirma valores, disponibilidade e pagamento.</p>
     <fieldset><legend>Como prefere receber?</legend>
      {(["pickup","delivery"] as const).map(key=><button key={key} type="button" aria-pressed={fulfillment===key} onClick={()=>setFulfillment(key)}>
-      {key==="pickup"?<Store/>:<Truck/>}<span>{key==="pickup"?"Retirar na loja":"Consultar entrega"}<small>{key==="pickup"?"Av. Goiás, 2641 · Vila Brasil":"Cobertura, prazo e taxa a confirmar"}</small></span>{fulfillment===key&&<Check size={17}/>}</button>)}
+      {key==="pickup"?<Store/>:<Truck/>}<span>{key==="pickup"?"Retirar na loja":"Consultar entrega"}<small>{key==="pickup"?street:"Cobertura, prazo e taxa a confirmar"}</small></span>{fulfillment===key&&<Check size={17}/>}</button>)}
     </fieldset></>:<Link className="fv-action" href="/#catalogo">Explorar seleção <ArrowUpRight/></Link>}</section>
    {request&&<section className="fv-ticket"><span className="fv-kicker">Sua consulta</span>
     <ul>{cartLines.map(({product,quantity})=><li key={product.code}><b>{quantity}×</b><span>{displayProductName(product.name)}<small>Cód. {product.code}</small></span><strong>{formatReal(product.price*quantity)}</strong></li>)}</ul>

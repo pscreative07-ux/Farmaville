@@ -1,3 +1,10 @@
+// shared/store-location.ts
+var street = "Av. Goi\xE1s, 2641, Loja 01";
+var district = "Vila Calixto Abr\xE3o";
+var city = "An\xE1polis \u2014 GO";
+var locationReply = `Estamos na ${street}, ${district}, ${city}.`;
+var mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${street}, ${city}`);
+
 // shared/voice-replies.ts
 var fixed = /* @__PURE__ */ new Set([
   "Abra sua sacola para conferir os itens, as quantidades e os valores de refer\xEAncia.",
@@ -5,7 +12,7 @@ var fixed = /* @__PURE__ */ new Set([
   "Digite o nome do produto ou pergunte sobre a loja.",
   "Encontrei este item no cat\xE1logo. O pre\xE7o \xE9 de refer\xEAncia e a disponibilidade deve ser confirmada.",
   "Encontrei mais op\xE7\xF5es no cat\xE1logo. Confira os detalhes.",
-  "Estamos na Av. Goi\xE1s, 2641, Vila Brasil, An\xE1polis \u2014 GO, CEP 75144-355.",
+  locationReply,
   "Este \xE9 o pre\xE7o de refer\xEAncia cadastrado. Confirme o valor e a disponibilidade com a loja.",
   "Estes s\xE3o os pre\xE7os de refer\xEAncia dos produtos encontrados. Selecione o item que procura.",
   "Explore os cinco departamentos da Farmaville pelo showroom.",

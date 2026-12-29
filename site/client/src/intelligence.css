@@ -107,3 +107,10 @@ body:has(.fv-film[open]){overflow:hidden}
 .fv-dialog .companion-input input:focus-visible{outline-color:#086973}
 body:has(.fv-dialog.fv-safety) .cinema-host-opening{visibility:hidden}
 @media(max-width:760px){.fv-order header .fv-help{font-size:13px}.fv-dialog .companion-panel-header .companion-header-avatar{display:none}}
+.fv-identity{scroll-margin-top:96px}
+.fv-identity dt{flex-shrink:0}
+.fv-identity dd{max-width:32ch;margin:0;text-wrap:balance}
+@media(max-width:1050px){
+ .fv-identity dl div{display:grid;gap:3px}
+ .fv-identity dd{text-align:left;max-width:none}
+}

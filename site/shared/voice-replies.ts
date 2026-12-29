@@ -1,3 +1,4 @@
+import { locationReply } from "./store-location.ts";
 /** Exact storefront reply allowlist: visitors never submit arbitrary scripts to the voice provider. */
 const fixed = new Set<string>([
  "Abra sua sacola para conferir os itens, as quantidades e os valores de referência.",
@@ -5,7 +6,7 @@ const fixed = new Set<string>([
  "Digite o nome do produto ou pergunte sobre a loja.",
  "Encontrei este item no catálogo. O preço é de referência e a disponibilidade deve ser confirmada.",
  "Encontrei mais opções no catálogo. Confira os detalhes.",
- "Estamos na Av. Goiás, 2641, Vila Brasil, Anápolis — GO, CEP 75144-355.",
+ locationReply,
  "Este é o preço de referência cadastrado. Confirme o valor e a disponibilidade com a loja.",
  "Estes são os preços de referência dos produtos encontrados. Selecione o item que procura.",
  "Explore os cinco departamentos da Farmaville pelo showroom.",

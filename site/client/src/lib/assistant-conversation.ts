@@ -1,3 +1,4 @@
+import { pharmacy } from "./pharmacy.ts";
 import {careRoute} from "../../../shared/care-routing.ts";
 import { channelUrl, type ExternalChannel } from "./omnichannel.ts";
 import { companionReply, type CompanionProduct, type CompanionReply } from "./companion-reply.ts";
@@ -21,6 +22,16 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
   const safe=careResponse(raw);
   if(safe)return safe;
   if(medical.test(q))return {text:"Não consigo avaliar sintomas, receitas, doses ou segurança de medicamentos. Fale com Lucas Antônio e a equipe farmacêutica.",mood:"preocupado",contact:true};
+  if (/\b(cnpj|razao social|dados cadastrais)\b/.test(q))
+    return {mood:"sorriso", text:`${pharmacy.name}. CNPJ ${pharmacy.cnpj}.`};
+  if (/\bcrf\b/.test(q))
+    return {mood:"sorriso", text:`Farmacêutico Lucas Antônio · CRF-GO ${pharmacy.crf}.`, contact:true};
+  if (/\b(alvara|licenca sanitaria)\b/.test(q))
+    return {mood:"sorriso", text:`Alvará sanitário municipal ${pharmacy.license}. A vitrine é exclusiva para consulta de itens de cuidado pessoal.`, contact:true};
+  if (/\bafe\b/.test(q))
+    return {mood:"sorriso", text:pharmacy.afe ? `AFE da Anvisa · ${pharmacy.afe}` : "A equipe pode confirmar os dados da AFE da Anvisa pelo WhatsApp.", contact:true};
+  if (/\b(endereco|localizacao|onde fica|como chegar|mapa|localidade|qual o bairro|em que bairro)\b/.test(q))
+    return companionReply("endereço",products);
   if (/^(oi+|ola|opa|bom dia|boa (tarde|noite)|oie+)( (tudo bem|tudo bom|como vai|como voce esta|tudo certo|td bem|td bom))?$/.test(q))
     return {mood:"alegria",text:"Olá! Tudo bem por aqui. Posso ajudar a encontrar um produto, consultar horários ou falar com a equipe. O que você precisa hoje?",catalog:true};
   if (/\b(pix|cartao|cartoes|credito|debito|dinheiro|pagamento|parcelam|parcelar|parcelamento)\b/.test(q))

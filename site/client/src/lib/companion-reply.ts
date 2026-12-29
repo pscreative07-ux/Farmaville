@@ -1,3 +1,4 @@
+import { locationReply } from "../../../shared/store-location.ts";
 import { normalizeText, matchesProductQuery, suggestProductQuery } from "./signature-catalog.ts";
 export type CompanionProduct = {code:string;name:string;laboratory:string;group:string};
 export type CompanionReply = {text:string; mood:"sorriso"|"alegria"|"curioso"|"preocupado"; products?: CompanionProduct[]; contact?:boolean; map?:boolean; catalog?:boolean; cart?:boolean; suggestion?:string};
@@ -8,7 +9,7 @@ export function companionReply(raw:string, products:CompanionProduct[]):Companio
  // Requests for medical guidance take precedence over product matching.
  if(medical.test(q))return {text:"Para sua segurança, não indico medicamentos, doses nem avalio receitas. O Lucas Antônio e a equipe podem orientar você pelo WhatsApp.",mood:"preocupado",contact:true};
  if(/\b(horario|horarios|abre|aberto|fecha|fechado|funcionamento|domingo|sabado|feriado)\b/.test(q))return {text:"Nosso horário informado é de segunda a sexta, das 8h às 19h; sábado, das 8h às 13h; domingo fechado. Confirme horários em feriados com a equipe.",mood:"sorriso",contact:true};
- if(/\b(endereco|localizacao|onde fica|como chegar|mapa|localidade)\b/.test(q))return {text:"Estamos na Av. Goiás, 2641, Vila Brasil, Anápolis — GO, CEP 75144-355.",mood:"alegria",map:true};
+ if(/\b(endereco|localizacao|onde fica|como chegar|mapa|localidade)\b/.test(q))return {text:locationReply,mood:"alegria",map:true};
  if(/\b(telefone|whatsapp|contato|farmaceutico|lucas|atendente|humano)\b/.test(q))return {text:"Fale com Lucas Antônio e a equipe pelo WhatsApp oficial: (62) 99108-9398.",mood:"sorriso",contact:true};
  if(/\b(entrega|frete|retirada|delivery|cep)\b/.test(q))return {text:"Você pode organizar sua compra para entrega ou retirada. A equipe confirma disponibilidade, prazo e valor antes de concluir.",mood:"sorriso",contact:true,cart:true};
  if(/\b(sacola|carrinho|pedido|pedidos|checkout)\b/.test(q))return {text:"Abra sua sacola para conferir os itens, as quantidades e os valores de referência.",mood:"sorriso",cart:true};

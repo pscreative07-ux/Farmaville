@@ -1,3 +1,4 @@
+import { mapsUrl as map } from "@shared/store-location";
 import {careRoute} from "../../../shared/care-routing";
 import {atlasGuideEvent,getAtlasContext,getAtlasSelection,type AtlasSelection} from "@/lib/cinematic-atlas";
 import { channelUrl, channelLabels, trackChannel } from "@/lib/omnichannel";
@@ -18,7 +19,6 @@ import { displayProductName } from "@/lib/signature-catalog";
 import { voiceBankAvailable,voiceBankEntry,requestBankAudio,type VoiceEntry } from "@/lib/voice-bank";
 import { decodeJaw,followAudio } from "@/lib/speech-articulation";
 const contact="https://wa.me/5562991089398?text="+encodeURIComponent("Olá, Farmaville! Gostaria de falar com a equipe.");
-const map="https://www.google.com/maps/search/?api=1&query=Av.+Goiás,+2641,+Vila+Brasil,+Anápolis,+GO,+75144-355";
 const KEY="farmaville-companion-v1";
 type Position={x:number;y:number};
 type Turn={id:number;question:string;reply:AssistantReply};

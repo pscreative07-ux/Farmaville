@@ -62,3 +62,24 @@ test("Shopping conversation covers payment, delivery, follow-ups and voice",()=>
  for(const q of ["Produtos","Obrigado","Adicionar"])assert.equal(voiceBankEntry(ask(q).text)?.profile,"acolhedora-03");
  assert.equal(voiceBankEntry(ask("Oi, tudo bem?").text),undefined);
 });
+
+import {locationReply, mapsUrl} from "../shared/store-location.ts";
+import {isApprovedVoiceReply} from "../shared/voice-replies.ts";
+import {readFileSync} from "node:fs";
+test("Registration questions use the public information, with care first",()=>{
+ assert.match(ask("qual o CNPJ da loja?").text,/64\.508\.370\/0001-17/);
+ assert.match(ask("razão social").text,/L A L ROCHA PRODUTOS FARMACEUTICOS LTDA/);
+ assert.match(ask("qual o CRF do Lucas?").text,/CRF-GO 11193/);
+ assert.match(ask("licença sanitária").text,/20261398.*26\/05\/2027/);
+ assert.equal(ask("estou passando mal, qual o CNPJ?").care,"urgent");
+});
+test("Pickup, map and future recording agree on the store location",()=>{
+ const reply=ask("qual o endereço para retirada?");
+ assert.equal(reply.text,locationReply);
+ assert.equal(reply.map,true);
+ assert.match(reply.text,/2641, Loja 01, Vila Calixto Abrão, Anápolis/);
+ assert.match(new URL(mapsUrl).searchParams.get("query"),/2641, Loja 01, Anápolis/);
+ assert.ok(isApprovedVoiceReply(locationReply));
+ const phrases=JSON.parse(readFileSync(new URL("../tools/voice-engine/phrases.json",import.meta.url)));
+ assert.ok(phrases.includes(locationReply));
+});
