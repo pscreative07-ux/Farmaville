@@ -339,3 +339,15 @@ test("RC22 uses one real-media tour and bounded reversible chapter navigation",a
  const home=readFileSync(new URL("../client/src/pages/Home.tsx",import.meta.url),"utf8");
  assert.match(home,/<ImmersiveCinema /);assert.doesNotMatch(home,/<RealExperience /);
 });
+
+test("RC23 preserves full-frame authentic footage, recording opt-in and verified link fallback",()=>{
+ const cinema=readFileSync(new URL("../client/src/components/ImmersiveCinema.tsx",import.meta.url),"utf8");
+ const voice=readFileSync(new URL("../client/src/components/RecordedMascotVoice.tsx",import.meta.url),"utf8");
+ const assistant=readFileSync(new URL("../client/src/components/FarmavilleCompanion.tsx",import.meta.url),"utf8");
+ const gallery=readFileSync(new URL("../client/src/components/MasterpieceEdit.tsx",import.meta.url),"utf8");
+ assert.match(cinema,/Quadro completo/);assert.match(cinema,/channelRequest\(contactUrl,label\)/);
+ assert.match(voice,/preload="none"/);assert.doesNotMatch(voice,/autoPlay/);assert.match(voice,/campanha de Dia dos Pais/);assert.match(voice,/farmaville:voice-exclusive/);
+ assert.match(assistant,/Respostas faladas usam a voz do navegador/);
+ assert.match(gallery,/Solicitar foto da embalagem/);
+ assert.match(voice,/recordingPubliclyApproved = false/);assert.match(cinema,/recordingPubliclyApproved&&/);assert.match(assistant,/recordingPubliclyApproved&&/);assert.ok(!existsSync(new URL("../client/public/farmaville/audio/voz-campanha.mp3",import.meta.url)));
+});

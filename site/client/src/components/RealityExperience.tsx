@@ -21,7 +21,7 @@ export function RealityVideo({scene,paused,reduced,hero=false}:{scene:RealitySce
  const toggle=()=>{const v=video.current;if(playing){v?.pause();setUserPaused(true);setManual(false);return}setUserPaused(false);setManual(true);setLoaded(true);if(v)v.play().catch(()=>setPlaying(false))};
  return <div className={"reality-video"+(hero?" reality-video-hero":"")} ref={frame}>
    <img className="reality-poster" src={media.poster} alt={scene.label+" — registro real da Farmaville"} loading={hero?"eager":"lazy"} decoding="async"/>
-   {loaded&&!failed&&<video ref={video} poster={media.poster} muted loop playsInline preload="metadata" aria-label={"Vídeo real: "+scene.label} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false)}}><source src={media.webm} type="video/webm"/><source src={media.mp4} type="video/mp4"/></video>}
+   {loaded&&!failed&&<video ref={video} poster={media.poster} muted loop playsInline preload="metadata" aria-label={"Vídeo real: "+scene.label} onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false)}}><source src={media.mp4} type="video/mp4"/><source src={media.webm} type="video/webm"/></video>}
    <span className="reality-footage"><Camera size={13}/> Imagens reais</span>
    {!failed&&!paused&&<button type="button" className="reality-video-toggle" aria-label={playing?"Pausar vídeo":"Reproduzir vídeo"} onClick={toggle}>{playing?<Pause size={17}/>:<Play size={17}/>}</button>}
    {failed&&<span className="reality-video-status">Vídeo indisponível · foto real</span>}
