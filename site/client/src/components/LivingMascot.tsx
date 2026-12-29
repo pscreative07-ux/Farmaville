@@ -1,7 +1,7 @@
 import {useEffect,useRef} from "react";
 import MascotRig from "./MascotRig";
 import {MASCOT_ROOT, type MascotFace, type MascotState} from "@/lib/mascot-expression";
-type Props={mode:"body"|"face";face?:MascotFace;state?:MascotState;motion:boolean;mouth?:boolean;blink?:boolean;className?:string;label?:string};
+type Props={mode:"body"|"face";face?:MascotFace;state?:MascotState;motion:boolean;mouth?:boolean|number;blink?:boolean;className?:string;label?:string};
 const clamp=(x:number)=>Math.max(-1,Math.min(1,x));
 
 /** 2D attention: only the whole approved illustration moves, never the pixels of the face or emblem. */

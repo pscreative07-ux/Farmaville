@@ -13,7 +13,7 @@ const channelRequest=(url:string,label:string)=>{const link=new URL(url);link.se
 const social=[{id:"ifood",label:"iFood",Icon:Bike},{id:"instagram",label:"Instagram",Icon:Instagram},{id:"tiktok",label:"TikTok",Icon:Music2}] as const;
 
 export default function ImmersiveCinema({onGuide,onExplore,contactUrl,whatsappUrl,showcase}:Props){
- const [hostRecording,setHostRecording]=useState(false);
+ const [hostRecording,setHostRecording]=useState(false),[hostJaw,setHostJaw]=useState(0);
  const [paused,setPaused]=useState(false),[reduced,setReduced]=useState(false),[compact,setCompact]=useState(false);
  const [active,setActive]=useState(0),[view,setView]=useState<"film"|"photo">("film"),[fullFrame,setFullFrame]=useState(false);
  const hero=useRef<HTMLElement>(null),tour=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null);
@@ -52,7 +52,7 @@ export default function ImmersiveCinema({onGuide,onExplore,contactUrl,whatsappUr
    </div>
   </section>
   {showcase}
-  <section id="assistente" className="cinema-host"><div className="cinema-host-art"><LivingMascot mode="body" motion={motion} state={hostRecording?"speaking":"idle"} label="Mascote oficial da Farmaville"/></div><div><span className="cinema-kicker">Seu guia virtual</span><h2>Com você,<br/><em>em cada passo.</em></h2><p>Encontre produtos, navegue pelo catálogo ou converse com a equipe. Para orientações sobre medicamentos, fale com o farmacêutico.</p><button onClick={onGuide}><MessageCircle size={18}/> Conversar com o mascote <ArrowUpRight size={18}/></button>{recordingPubliclyApproved&&<RecordedMascotVoice onSpeaking={setHostRecording}/>}</div></section>
+  <section id="assistente" className="cinema-host"><div className="cinema-host-art"><LivingMascot mode="body" motion={motion} state={hostRecording?"speaking":"idle"} mouth={hostJaw} label="Mascote oficial da Farmaville"/></div><div><span className="cinema-kicker">Seu guia virtual</span><h2>Com você,<br/><em>em cada passo.</em></h2><p>Encontre produtos, navegue pelo catálogo ou converse com a equipe. Para orientações sobre medicamentos, fale com o farmacêutico.</p><button onClick={onGuide}><MessageCircle size={18}/> Conversar com o mascote <ArrowUpRight size={18}/></button>{recordingPubliclyApproved&&<RecordedMascotVoice onSpeaking={setHostRecording} onJaw={setHostJaw}/>}</div></section>
   <section id="canais" className="cinema-channels"><div><span className="cinema-kicker">Farmaville · Anápolis</span><h2>Do nosso balcão<br/><em>até você.</em></h2></div><div className="cinema-channel-list"><a href="#catalogo" onClick={()=>trackChannel("catalog")}><ShoppingBag/> Monte sua sacola <ArrowUpRight size={18}/></a><a href={contactUrl} target="_blank" rel="noreferrer" onClick={()=>trackChannel("whatsapp")}><MessageCircle/> WhatsApp <ArrowUpRight size={18}/></a><a href="#contato" onClick={()=>trackChannel("store")}><MapPin/> Loja e retirada <ArrowUpRight size={18}/></a><a href={whatsappUrl} target="_blank" rel="noreferrer">Enviar receita <ArrowUpRight size={18}/></a></div><div id="campanhas" className="cinema-social">{social.map(({id,label,Icon})=>{const href=channelUrl(id as ExternalChannel);return href?<a key={id} href={href} target="_blank" rel="noreferrer" onClick={()=>trackChannel(id)}><Icon size={17}/>{label}<ArrowUpRight size={14}/></a>:<a key={id} className="cinema-channel-request" href={channelRequest(contactUrl,label)} target="_blank" rel="noreferrer"><Icon size={17}/>{label}<small>Solicitar link à equipe</small><ArrowUpRight size={14}/></a>})}</div></section>
  </div>
 }

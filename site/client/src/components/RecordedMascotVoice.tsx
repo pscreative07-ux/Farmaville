@@ -1,13 +1,17 @@
 import {useEffect,useRef,useState} from "react";
 import {Volume2,Pause,RotateCcw} from "lucide-react";
+import {followAudio} from "@/lib/speech-articulation";
+import {campaignJaw} from "@/lib/campaign-jaw";
 
 export const recordingPubliclyApproved = true;
 export const recordedVoiceEvent = "farmaville:voice-exclusive";
 const timeLabel=(seconds:number)=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,"0")}`;
 
 /** Owner-authorized campaign recording; never represents synthesized replies. */
-export default function RecordedMascotVoice({onSpeaking}:{onSpeaking?:(playing:boolean)=>void}){
+export default function RecordedMascotVoice({onSpeaking,onJaw}:{onSpeaking?:(playing:boolean)=>void;onJaw?:(jaw:number)=>void}){
  const audio=useRef<HTMLAudioElement>(null);
+ const jawCallback=useRef(onJaw);jawCallback.current=onJaw;
+ useEffect(()=>{const node=audio.current;if(!node)return;return followAudio(node,campaignJaw,v=>jawCallback.current?.(v))},[]);
  const [playing,setPlaying]=useState(false),[error,setError]=useState(false),[ended,setEnded]=useState(false);
  const [position,setPosition]=useState(0),[duration,setDuration]=useState(0);
  const display=(value:boolean)=>{setPlaying(value);onSpeaking?.(value)};

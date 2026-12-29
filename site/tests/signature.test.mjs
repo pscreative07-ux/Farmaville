@@ -351,3 +351,18 @@ test("RC24 preserves authentic footage, enables the authorized recording without
  assert.match(gallery,/Solicitar foto da embalagem/);
  assert.match(voice,/recordingPubliclyApproved = true/);assert.match(cinema,/recordingPubliclyApproved&&/);assert.match(assistant,/recordingPubliclyApproved&&/);const recording=readFileSync(new URL("../client/public/farmaville/audio/voz-campanha.mp3",import.meta.url));assert.ok(recording.length>10000&&recording.length<250000);assert.match(voice,/onEnded/);assert.match(voice,/visibilitychange/);assert.match(assistant,/recordedVoiceEvent/);
 });
+
+test("RC25 audio-driven continuous jaw uses a bounded timeline and preserves the official texture",async()=>{
+ const {sampleJaw,envelopeFromPCM,FRAME_SECONDS}=await import("../client/src/lib/speech-articulation.ts");
+ const {campaignJaw}=await import("../client/src/lib/campaign-jaw.ts");
+ const {rigTarget}=await import("../client/src/lib/mascot-rig.ts");
+ assert.equal(sampleJaw([0,1],FRAME_SECONDS/2),.5);
+ assert.equal(sampleJaw([0,1],-1),0);
+ assert.equal(sampleJaw([0,1],30),0);
+ assert.ok(campaignJaw.length>400&&campaignJaw.every(v=>v>=0&&v<=1));
+ assert.ok(campaignJaw.some(v=>v===0)&&campaignJaw.some(v=>v>.8));
+ const pcm=new Float32Array(4800);pcm.fill(.15,2000,3500);
+ const env=envelopeFromPCM(pcm,24000);assert.ok(env.some(v=>v===0)&&env.some(v=>v>.8));
+ assert.equal(rigTarget(0,0,0,"speaking",.43,false).jaw,.43);
+ assert.equal(rigTarget(0,0,0,"idle",.43,false).jaw,0);
+});

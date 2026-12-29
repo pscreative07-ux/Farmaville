@@ -1,9 +1,9 @@
 /** RC15 — calibrated coordinates in the original 883×1782 artwork. Never alters the source. */
 export type RigPose={head:number;gazeX:number;gazeY:number;jaw:number;blink:number;breath:number};
 export const bound=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
-export function rigTarget(x:number,y:number,seconds:number,state:string,mouth:boolean,blink:boolean):RigPose{
+export function rigTarget(x:number,y:number,seconds:number,state:string,mouth:boolean|number,blink:boolean):RigPose{
  const gx=bound(x,-1,1),gy=bound(y,-1,1);
- return {head:gx*.024+(state==="listening"?-.012:0),gazeX:gx*.0048,gazeY:gy*.0025,jaw:state==="speaking"&&mouth?1:0,blink:blink?1:0,breath:Math.sin(seconds*1.42)*.0017};
+ return {head:gx*.024+(state==="listening"?-.012:0),gazeX:gx*.0048,gazeY:gy*.0025,jaw:state==="speaking"?bound(typeof mouth==="number"?(Number.isFinite(mouth)?mouth:0):mouth?1:0,0,1):0,blink:blink?1:0,breath:Math.sin(seconds*1.42)*.0017};
 }
 export function smoothRig(a:RigPose,b:RigPose,t:number):RigPose{
  const f=1-Math.exp(-bound(t,0,.15)*13);
@@ -38,7 +38,7 @@ void main(){
  q.x-=motion.y*(w1+w2);
  q.y-=motion.z*(w1+w2);
  q.y+=(q.y-e1.y)*breathBlink.y*.65*w1+(q.y-e2.y)*breathBlink.y*.65*w2;
- // Small jaw/closed-mouth articulation only; not phoneme-level lip sync.
+ // Audio-driven continuous jaw/closed-mouth articulation, not phoneme-level lip sync.
  vec2 m=vec2(.544,.323);
  q.y-=(q.y-m.y)*motion.w*.55*weight(q,m,vec2(.085,.030));
  if(q.x<0.||q.x>1.||q.y<0.||q.y>1.){gl_FragColor=vec4(0.);return;}

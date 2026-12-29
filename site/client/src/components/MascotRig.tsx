@@ -1,7 +1,7 @@
 import {useEffect,useRef,type RefObject} from "react";
 import {fragmentSource,vertexSource,neutralRig,rigTarget,smoothRig} from "@/lib/mascot-rig";
 import {MASCOT_ROOT,type MascotState} from "@/lib/mascot-expression";
-type Props={tracker:RefObject<HTMLSpanElement|null>;mode:"body"|"face";state:MascotState;mouth:boolean;blink:boolean};
+type Props={tracker:RefObject<HTMLSpanElement|null>;mode:"body"|"face";state:MascotState;mouth:boolean|number;blink:boolean};
 export default function MascotRig({tracker,mode,state,mouth,blink}:Props){
  const canvas=useRef<HTMLCanvasElement>(null);
  const live=useRef({state,mouth,blink});live.current={state,mouth,blink};
