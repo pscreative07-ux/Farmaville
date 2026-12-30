@@ -1,0 +1,37 @@
+/* RC31 — finish the existing cinematic system, not a new identity. */
+.premiere-rc31 .fv-skip-link{position:fixed;top:8px;left:12px;z-index:20000;transform:translateY(-160%);padding:12px 18px;background:#fff;color:#084c54;border:2px solid #084c54;border-radius:5px;font-weight:700}
+.premiere-rc31 .fv-skip-link:focus{transform:none}
+.premiere-rc31 :is(a,button,input,select,textarea):focus-visible{outline:3px solid #0b7784;outline-offset:3px}
+.premiere-rc31 :is(.cinema-opening,.cinema-tour,.cinema-host) :is(a,button):focus-visible{outline-color:#b4f2e7}
+.premiere-rc31 #conteudo:focus{outline:none}
+.premiere-rc31 .category-nav-inner a{font-size:13px;line-height:1.3;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+.premiere-rc31 .cinema-opening-actions a:first-child{font-weight:750}
+.premiere-rc31 .cinema-opening-actions a:last-child{border-color:#c5e4d7a6}
+.premiere-rc31 .cinema-chapter-nav>button,.premiere-rc31 .cinema-frame-control,.premiere-rc31 .cinema-mode button,.premiere-rc31 .cinema-guide-context button,.premiere-rc31 .reality-video-toggle{min-height:44px;min-width:44px}
+.premiere-rc31 .cinema-tour-footer :is(a,button){min-height:44px}
+.premiere-rc31 .atlas-gallery-heading p,.premiere-rc31 .atlas-gallery-note{line-height:1.55}
+.premiere-rc31 .atlas-product-brand{letter-spacing:.025em;line-height:1.35}
+.premiere-rc31 .atlas-products button{font-size:13px;line-height:1.35}
+.premiere-rc31 .atlas-products button[aria-pressed=true]{outline:2px solid #0b7880;outline-offset:-2px}
+.premiere-rc31 .atlas-photo-request{min-height:44px;line-height:1.4;display:flex;align-items:center;gap:8px}
+@media(min-width:761px){
+ .premiere-rc31 .cinema-opening{min-height:clamp(605px,calc(100svh - 118px),920px)}
+ .premiere-rc31 .cinema-opening p{font-size:clamp(16px,1.5vw,20px);line-height:1.55}
+ .premiere-rc31 .cinema-chapter-copy p{max-width:35ch;line-height:1.6}
+}
+@media(max-width:760px){
+ .premiere-rc31 .cinema-opening-actions{display:grid;grid-template-columns:1.1fr 1fr;gap:8px}
+ .premiere-rc31 .cinema-opening-actions a{justify-content:space-between;line-height:1.25;padding:12px 10px;min-height:48px}
+ .premiere-rc31 .cinema-opening p{font-size:15px;line-height:1.5}
+ .premiere-rc31 .cinema-opening-bottom{line-height:1.3}
+ .premiere-rc31 .cinema-tour-top .cinema-kicker{max-width:none;font-size:11px}
+ .premiere-rc31 .cinema-chapter-media.cinema-full-frame:has(.reality-video){height:clamp(390px,62svh,560px);background:#05272d}
+ .premiere-rc31 .cinema-tour-footer{gap:10px}
+ .premiere-rc31 .cinema-tour-footer a{font-size:12px}
+ .premiere-rc31 .atlas-products button{padding:10px;font-size:12px}
+ .premiere-rc31 .atlas-gallery-note{font-size:12px}
+}
+@media(max-width:369px){
+ .premiere-rc31 .cinema-opening-actions a{padding-inline:9px;font-size:11px}
+ .premiere-rc31 .cinema-opening-actions svg{width:15px;flex-shrink:0}
+}

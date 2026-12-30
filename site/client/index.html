@@ -8,6 +8,20 @@
     <meta name="description" content="Farmaville — farmácia e cuidado para todos os dias." />
     <link rel="icon" type="image/webp" href="/farmaville/logo.webp" />
     <title>Farmaville — farmácia & cuidado</title>
+    <!-- Discover the home artwork early without loading it on checkout or product pages. -->
+    <script>
+      if (location.pathname === "/") {
+        const mobile = matchMedia("(max-width: 760px)").matches;
+        for (const href of [mobile ? "/farmaville/vision/arrival-mobile.webp" : "/farmaville/vision/atlas-entry.webp", "/farmaville/mascot-v31/official.webp"]) {
+          const link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.href = href;
+          link.setAttribute("fetchpriority", "high");
+          document.head.appendChild(link);
+        }
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />

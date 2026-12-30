@@ -1,11 +1,11 @@
 import {useEffect,useRef} from "react";
 import MascotRig from "./MascotRig";
 import {MASCOT_ROOT, type MascotFace, type MascotState} from "@/lib/mascot-expression";
-type Props={mode:"body"|"face";face?:MascotFace;state?:MascotState;motion:boolean;mouth?:boolean|number;blink?:boolean;className?:string;label?:string};
+type Props={mode:"body"|"face";face?:MascotFace;state?:MascotState;motion:boolean;mouth?:boolean|number;blink?:boolean;className?:string;label?:string;priority?:boolean};
 const clamp=(x:number)=>Math.max(-1,Math.min(1,x));
 
 /** 2D attention: only the whole approved illustration moves, never the pixels of the face or emblem. */
-export default function LivingMascot({mode,face="avatar",state="idle",motion,mouth=false,blink=false,className="",label=""}:Props){
+export default function LivingMascot({mode,face="avatar",state="idle",motion,mouth=false,blink=false,className="",label="",priority=false}:Props){
  const root=useRef<HTMLSpanElement>(null);
  useEffect(()=>{
   const node=root.current;if(!node)return;
@@ -26,7 +26,7 @@ export default function LivingMascot({mode,face="avatar",state="idle",motion,mou
   return()=>{cancelAnimationFrame(frame);window.removeEventListener("pointermove",move);document.documentElement.removeEventListener("pointerleave",reset);media.removeEventListener("change",reset);observer?.disconnect();reset()};
  },[motion]);
  return <span ref={root} className={`rc14-mascot rc14-mascot-${mode} ${motion?"rc14-motion":""} ${className}`} data-mascot-state={state} data-mascot-face={mode==="face"?face:undefined} role={label?"img":undefined} aria-label={label||undefined} aria-hidden={label?undefined:true}>
-  <span className="rc14-mascot-look"><img src={MASCOT_ROOT+(mode==="body"?"official":face)+".webp"} alt="" decoding="async" draggable={false} className="rc14-mascot-image"/></span>
+  <span className="rc14-mascot-look"><img src={MASCOT_ROOT+(mode==="body"?"official":face)+".webp"} alt="" decoding="async" loading={priority||mode==="face"?"eager":"lazy"} fetchPriority={priority?"high":undefined} draggable={false} className="rc14-mascot-image"/></span>
   {motion&&(mode==="body"||["avatar","sorriso","atencao","confiante"].includes(face)||state==="speaking"&&face!=="preocupado")&&<MascotRig tracker={root} mode={mode} state={state} mouth={mouth} blink={blink}/>}
  </span>;
 }
