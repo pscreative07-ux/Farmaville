@@ -1,5 +1,5 @@
-export const normalizeText = (value: string) =>
-  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+import { normalizeText } from "../../../shared/catalog-search.ts";
+export { normalizeText, matchesProductQuery } from "../../../shared/catalog-search.ts";
 
 export function groupKey(value: string): string {
   const group = normalizeText(value).toUpperCase();
@@ -14,12 +14,6 @@ export function matchesDepartment(group: string, selected: string): boolean {
   if (selected === "BEBE") return ["FRALDAS", "LEITES"].includes(key);
   if (selected === "VITAMINAS_SUPLEMENTOS") return ["VITAMINAS", "SUPLEMENTACAO"].includes(key);
   return key === selected;
-}
-
-export function matchesProductQuery(product: {code: string; name: string; laboratory: string; group: string}, query: string): boolean {
-  const tokens = normalizeText(query).split(/\s+/).filter(Boolean);
-  const searchable = normalizeText([product.code, product.name, product.laboratory, product.group].join(" "));
-  return tokens.every(token => searchable.includes(token));
 }
 
 export function groupName(group: string): string {

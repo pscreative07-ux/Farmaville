@@ -105,3 +105,5 @@ createRoot(document.getElementById("root")!).render(
   </trpc.Provider>
 );
 import "./living-intelligence.css";
+
+import "./cinematic-universe.css";

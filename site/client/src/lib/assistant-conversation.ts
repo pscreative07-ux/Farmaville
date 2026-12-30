@@ -1,4 +1,4 @@
-import { parseSearch, selectSearch, money, type SearchScope } from "./living-search.ts";
+import { parseSearch, selectSearch, money, hasSearchConstraints, describeSearchConstraints, type SearchScope } from "./living-search.ts";
 import { pharmacy } from "./pharmacy.ts";
 import {careRoute} from "../../../shared/care-routing.ts";
 import { channelUrl, type ExternalChannel } from "./omnichannel.ts";
@@ -101,15 +101,19 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
   if(/^(departamentos|categorias|explorar showroom|mostrar departamentos)$/.test(q))return {text:"Conheça as coleções de pele, higiene, cabelo e família no showroom.",mood:"sorriso",departments:true};
   const department=departments[q];
   if(department&&!products.some(p=>matchesProductQuery(p,q)))return {text:"Você pode explorar este departamento no catálogo. Se tiver um produto específico em mente, informe seu nome para eu localizar.",mood:"sorriso",departments:true,catalog:true};
-  const parsed=parseSearch(raw);
+  const parsedInput=parseSearch(raw);
+  const parsed:SearchScope=(!parsedInput.term&&hasSearchConstraints(parsedInput)&&scope)
+    ? {...scope,...Object.fromEntries(Object.entries(parsedInput).filter(([key,value])=>key!=="term"&&value!==undefined)),term:scope.term}
+    : parsedInput;
   const term=parsed.term;
   const exact=/^\d+$/.test(term)?products.find(p=>p.code===term):undefined;
-  if(exact)return {text:"Encontrei este item no catálogo. O preço é de referência e a disponibilidade deve ser confirmada.",mood:"alegria",products:[exact],catalog:true};
+  if(exact&&!hasSearchConstraints(parsed))return {text:"Encontrei este item no catálogo. O preço é de referência e a disponibilidade deve ser confirmada.",mood:"alegria",products:[exact],catalog:true};
   const found=selectSearch(products,parsed);
   if(found.length){
-    return {text:`Encontrei ${found.length} item(ns) no catálogo. Os valores são de referência e a disponibilidade deve ser confirmada.`,mood:"alegria",products:found.slice(0,4),scope:parsed,query:term,offset:0,catalog:true};
+    return {text:`Encontrei ${found.length} ${found.length===1?"item":"itens"} no catálogo${hasSearchConstraints(parsed)?" ("+describeSearchConstraints(parsed)+")":""}. Os valores são de referência e a disponibilidade deve ser confirmada.`,mood:"alegria",products:found.slice(0,4),scope:parsed,query:term,offset:0,catalog:true};
   }
-  if(parsed.maxCents!==undefined||parsed.size)return {text:"Não há itens nessa combinação de filtros. Posso buscar outras opções ou você pode consultar a equipe.",mood:"curioso",contact:true,catalog:true};
+  if(hasSearchConstraints(parsed)&&!term)return {text:"Qual produto você quer consultar com esses filtros?",mood:"curioso",catalog:true};
+  if(hasSearchConstraints(parsed))return {text:"Não há itens no catálogo com essa combinação ("+describeSearchConstraints(parsed)+"). Posso buscar outras opções se você quiser, ou consultar a equipe.",mood:"curioso",contact:true,catalog:true,scope:parsed,query:term};
   const base=companionReply(raw,products) as AssistantReply;
   if(base.products?.length){base.query=term;base.scope=parsed;base.products=base.products.map(item=>products.find(p=>p.code===item.code)??item);}
 
@@ -125,7 +129,7 @@ export function interpretIntent(raw:string,value:unknown,products:AssistantProdu
   const result=parseIntent(value);
   if(!result)return null;
   if(result.intent==="medical")return {text:"Para sua segurança, fale com Lucas Antônio e a equipe farmacêutica. Não forneço orientação médica.",contact:true,mood:"preocupado"};
-  if(result.intent==="search"&&groundedTerm(raw,result.term))return replyWithContext(result.term,products,previous);
+  if(result.intent==="search"&&groundedTerm(raw,result.term))return replyWithContext(hasSearchConstraints(parseSearch(raw))?raw:result.term,products,previous);
   if(result.intent==="services"||result.intent==="benefits")return guideReply(result.intent);
   const command=commands[result.intent];
   return command?replyWithContext(command,products,previous):null;

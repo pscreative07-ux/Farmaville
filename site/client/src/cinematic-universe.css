@@ -1,0 +1,167 @@
+/* RC30 • Signature Cinematic Universe. Original illustrations and footage stay intact. */
+.universe-rc30{--u-dark:#062d35;--u-teal:#086b76;--u-mint:#bde7df;--u-paper:#f7f5ef;--u-rule:#c8dad4}
+.universe-rc30.cinema-rc22 .pharmacy-header{min-height:74px;width:min(100% - 10vw,1560px);gap:clamp(16px,3vw,42px)}
+.universe-rc30.cinema-rc22 .pharmacy-header .brand-logo{width:132px;max-height:64px}
+.universe-rc30 .search-bar{border:1px solid #c6d7d1;background:#fffefa;box-shadow:none;border-radius:30px}
+.universe-rc30 .category-nav{border-top:1px solid #e1e7e0;border-bottom:0}
+.universe-rc30 .category-nav-inner{min-height:37px;gap:clamp(16px,2.1vw,34px)}
+.universe-rc30 .category-nav-inner a{font-size:12px;font-weight:550;color:#34585d}
+.universe-rc30 .cinema-opening{min-height:clamp(605px,calc(100svh - 111px),920px);padding:64px 6vw 96px}
+.universe-rc30 .cinema-opening-picture img{object-position:68% 55%;filter:saturate(.9) contrast(1.025)}
+.universe-rc30 .cinema-opening-shade{background:linear-gradient(90deg,#062a32fa 1%,#062a32e6 24%,#062a329a 42%,#062a3210 70%),linear-gradient(0deg,#062a32c7,transparent 29%)}
+.universe-rc30 .cinema-opening-content{max-width:54%}
+.universe-rc30 .cinema-opening h1{font-size:clamp(67px,7.6vw,122px);line-height:.91;letter-spacing:-.075em}
+.universe-rc30 .cinema-opening p{max-width:34ch}
+.universe-rc30 .cinema-opening-actions a{border-radius:6px 30px 30px 6px;min-height:52px}
+.universe-rc30 .cinema-host-opening{right:15%;bottom:68px;width:clamp(180px,23vw,310px);gap:0}
+.universe-rc30 .cinema-host-opening .cinema-opening-body{height:clamp(320px,54svh,505px);width:100%;filter:drop-shadow(8px 10px 9px #18272d55) brightness(.94) saturate(.94);overflow:visible}
+.universe-rc30 .cinema-host-opening .cinema-opening-body .rc14-mascot-look{transform-origin:50% 96%}
+.universe-rc30 .cinema-host-opening .cinema-opening-body .rc14-mascot-image{object-position:center bottom}
+.universe-rc30 .cinema-host-opening>span.cinema-host-ground{display:block;left:20%;right:20%;width:60%;bottom:48px;height:22px;filter:blur(3px);background:radial-gradient(ellipse,#172320d9 0,#18352d8c 38%,transparent 73%);box-shadow:none}
+.universe-rc30 .cinema-host-opening>span.cinema-host-greeting{max-width:230px;min-height:51px;border-radius:4px 28px 28px 4px;background:#082f37e8;padding:9px 14px;border-color:#cfebe29a}
+.universe-rc30 .cinema-opening-bottom{font-size:11px;background:#062a3222}
+.universe-rc30 .cinema-stage{padding:clamp(25px,4vw,54px) 6vw;gap:clamp(15px,2vw,24px)}
+.universe-rc30 .cinema-chapter-layout{grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr);gap:clamp(24px,4vw,70px)}
+.universe-rc30 .cinema-chapter-media{border-radius:6px 42px 6px 6px;background:#05272d;padding:0;height:clamp(340px,51svh,510px);gap:3px}
+.universe-rc30 .cinema-chapter-media.cinema-full-frame:has(.reality-video){display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:stretch}
+.universe-rc30 .cinema-chapter-media .cinema-film-back,.universe-rc30 .cinema-chapter-media .cinema-film-shade{display:none}
+.universe-rc30 .cinema-tour-still{position:relative;height:100%;min-width:0;overflow:hidden}
+.universe-rc30 .cinema-tour-still img{width:100%;height:100%;object-fit:cover;object-position:55% 50%;filter:saturate(.88) contrast(1.025)}
+.universe-rc30 .cinema-tour-still span{position:absolute;left:12px;bottom:13px;display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:4px;background:#082f37e3;color:#fff;font-size:10px}
+.universe-rc30 .cinema-chapter-media .reality-video{height:100%;max-width:100%;align-self:center}
+.universe-rc30 .cinema-chapter-media:not(.cinema-full-frame) .cinema-tour-still{display:none}
+.universe-rc30 .cinema-chapter-media:not(.cinema-full-frame):has(.reality-video){justify-content:center}
+.universe-rc30 .cinema-chapter-media:not(.cinema-full-frame) .reality-video{width:100%;height:100%;aspect-ratio:auto}
+.universe-rc30 .cinema-chapter-media:not(.cinema-full-frame) .reality-video video,.universe-rc30 .cinema-chapter-media:not(.cinema-full-frame) .reality-poster{object-fit:cover}
+.universe-rc30 .cinema-chapter-media .cinema-photo{object-fit:cover;filter:saturate(.9)}
+.universe-rc30 .cinema-frame-control{border-radius:24px;padding:9px 13px;min-height:40px}
+.universe-rc30 .cinema-chapter-copy h3{font-weight:580;line-height:1;letter-spacing:-.052em}
+.universe-rc30 .cinema-guide-context{padding:11px 0}
+.universe-rc30 .cinema-chapter-nav nav button{min-height:46px}
+.universe-rc30 .atlas-gallery{background:var(--u-paper);padding:clamp(40px,6vw,90px) 6vw}
+.universe-rc30 .atlas-gallery-heading{margin-bottom:25px}
+.universe-rc30 .atlas-stage{border-radius:6px 42px 6px 6px;overflow:hidden;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);border:1px solid var(--u-rule)}
+.universe-rc30 .atlas-scenery{min-height:540px}
+.universe-rc30 .atlas-counter{background:#fffdfa;padding:clamp(18px,2.4vw,34px);gap:14px}
+.universe-rc30 .atlas-featured{padding:18px 0}
+.universe-rc30 .atlas-featured h4{font-size:clamp(22px,2.2vw,34px);line-height:1.1;letter-spacing:-.04em}
+.universe-rc30 .atlas-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;border-top:0}
+.universe-rc30 .atlas-products button{border:1px solid #d9e4de;border-radius:5px;min-height:52px;font-size:12px;line-height:1.3}
+.universe-rc30 .atlas-item-actions button,.universe-rc30 .atlas-guide-link{min-height:44px}
+.universe-rc30 .care-section.immersive-care{width:100%;max-width:none;grid-template-columns:minmax(0,.78fr) minmax(0,1fr);border-radius:0;background:#092f36;margin:0}
+.universe-rc30 .immersive-care-portrait{min-height:490px;max-height:620px}
+.universe-rc30 .immersive-care-portrait>img{transform:scaleX(-1);object-position:50% 49%;filter:saturate(.9) contrast(1.03)}
+.universe-rc30 .immersive-care-portrait:after{inset:40% 0 0;background:linear-gradient(transparent,#062b34d9)}
+.universe-rc30 .immersive-care-caption{bottom:34px;left:6vw}
+.universe-rc30 .immersive-care .care-copy{padding:clamp(35px,6vw,100px)}
+.universe-rc30 .immersive-care h2{font-size:clamp(36px,5vw,70px);font-weight:580;line-height:.98;letter-spacing:-.06em}
+.universe-rc30 .cinema-host{background:#0d4249;padding:clamp(24px,4vw,60px) 10vw;gap:6vw;min-height:0;border-top:1px solid #b4e4db22}
+.universe-rc30 .cinema-host-art{height:clamp(260px,30vw,375px)}
+.universe-rc30 .cinema-host h2{font-size:clamp(39px,4.8vw,66px)}
+.universe-rc30 .cinema-channels{background:#e5efea;padding:clamp(32px,6vw,78px) 6vw}
+.universe-rc30 .cinema-channel-list a{border-radius:7px;min-height:66px}
+.universe-rc30 .catalog-section{padding:clamp(34px,6vw,72px) 0}
+.universe-rc30 .fv-catalog-edits{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.universe-rc30 .fv-catalog-edits button{height:auto;min-height:46px;flex:1 1 140px;border:1px solid #c0d4cd;background:#fcfbf7;border-radius:5px;display:flex;align-items:center}
+.universe-rc30 .fv-catalog-edits button:after{display:none}
+.universe-rc30 .fv-catalog-edits button span{position:static;color:#145b63;width:100%;padding:11px 13px;font-size:13px}
+.universe-rc30 .fv-catalog-edits button[aria-pressed=true]{background:#daede5;outline:2px solid #087885;outline-offset:1px}
+.universe-rc30 .fv-catalog-note{margin:4px 0 15px}
+.universe-rc30 .catalog-grid{gap:14px}
+.universe-rc30 .catalog-item{border-radius:6px;background:#fffefa;padding:19px;box-shadow:none;border-color:#d4dfd8}
+.universe-rc30 .catalog-item h3{font-size:16px;letter-spacing:-.014em;line-height:1.38}
+.universe-rc30 .catalog-item .catalog-group{color:#0a6973;font-weight:650}
+.universe-rc30 .catalog-item-bottom strong{font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.universe-rc30 .catalog-item-actions button{min-height:44px}
+.universe-rc30 .services-section{padding-block:clamp(35px,5vw,68px)}
+.universe-rc30 .contact-section{padding-block:clamp(30px,4vw,60px)}
+.fv-dialog .fv-primary-choices{display:grid;grid-template-columns:1fr;gap:7px;margin:5px 12px 9px}
+.fv-dialog .fv-primary-choices button{display:grid;grid-template-columns:22px 1fr 16px;text-align:left;align-items:center;justify-content:start;gap:10px;min-height:46px;border:1px solid #c9ded6;background:#f3f8f4;color:#075a64;font-size:14px;padding:10px 12px;border-radius:7px}
+.fv-dialog .fv-primary-choices button:first-child{background:#096e78;color:#fff;border-color:#096e78}
+.fv-dialog .fv-more-choices{margin:0 12px 12px;color:#3b6268;font-size:12px}
+.fv-dialog .fv-more-choices summary{min-height:42px;cursor:pointer;padding:14px 5px;border-top:1px solid #d3e3dd}
+.fv-dialog .fv-more-choices .companion-quick{margin:0}
+.fv-dialog .companion-welcome{padding:13px 13px 9px}
+.fv-dialog .companion-welcome p{line-height:1.5}
+.fv-dialog .living-stage{border-bottom:1px solid #dae8e1;background:linear-gradient(110deg,#dbede7,#f9fbf6);min-height:100px}
+.fv-dialog .companion-input{gap:8px}
+.fv-dialog .companion-input input{min-width:0}
+.fv-dialog .companion-product .companion-add{min-height:42px}
+@media(max-width:1049px) and (min-width:761px){
+ .universe-rc30 .cinema-host-opening{right:9%}
+ .universe-rc30 .cinema-opening h1{font-size:clamp(58px,8.2vw,86px)}
+ .universe-rc30 .cinema-chapter-media.cinema-full-frame:has(.reality-video){grid-template-columns:minmax(0,1fr) auto}
+ .universe-rc30 .cinema-chapter-layout{grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:25px}
+}
+@media(max-width:760px){
+ .universe-rc30.cinema-rc22 .pharmacy-header{width:calc(100% - 26px);min-height:0;gap:3px 10px;padding-block:3px}
+ .universe-rc30.cinema-rc22 .pharmacy-header .brand-logo{width:99px;max-height:47px}
+ .universe-rc30 .cinema-opening{--mobile-stage:clamp(244px,36svh,335px);display:flex;align-items:flex-end;min-height:0;padding:calc(var(--mobile-stage) + 7px) 20px 56px;background:#062d35}
+ .universe-rc30 .cinema-opening-picture{height:calc(var(--mobile-stage) + 55px);bottom:auto}
+ .universe-rc30 .cinema-opening-picture img{object-position:50% 66%;transform:none}
+ .universe-rc30 .cinema-opening-shade{height:calc(var(--mobile-stage) + 58px);bottom:auto;background:linear-gradient(0deg,#062d35 3%,#062d35c2 13%,#062d3510 42%,transparent 75%),linear-gradient(90deg,#062d352b,transparent 55%)}
+ .universe-rc30 .cinema-host-opening{height:var(--mobile-stage);top:0;left:16px;right:16px;width:auto;max-width:none;display:block;position:absolute;padding:0;z-index:1;pointer-events:auto}
+ .universe-rc30 .cinema-host-opening .cinema-opening-body{left:52%;top:8px;bottom:auto;width:45%;height:calc(var(--mobile-stage) - 30px);mask-image:none;overflow:visible;filter:drop-shadow(5px 7px 6px #172f3665) brightness(.95) saturate(.94)}
+ .universe-rc30 .cinema-host-opening .cinema-opening-body .rc14-mascot-look{height:100%;min-height:0}
+ .universe-rc30 .cinema-host-opening .cinema-opening-body .rc14-mascot-image{height:100%;width:100%;object-fit:contain;object-position:center bottom}
+ .universe-rc30 .cinema-host-opening>span.cinema-host-ground{display:block;bottom:17px;left:55%;height:16px;width:39%;filter:blur(3px)}
+ .universe-rc30 .cinema-host-opening>span.cinema-host-greeting{top:32%;left:0;max-width:47%;width:auto;min-height:48px;padding:9px 11px;border-radius:9px 18px 2px 9px}
+ .universe-rc30 .cinema-host-greeting strong{font-size:12px;white-space:normal}
+ .universe-rc30 .cinema-opening-content{max-width:100%;width:100%}
+ .universe-rc30 .cinema-opening h1{font-size:clamp(45px,12.7vw,67px);line-height:.91;margin:13px 0}
+ .universe-rc30 .cinema-opening p{font-size:14px;line-height:1.48;margin-bottom:18px;max-width:36ch}
+ .universe-rc30 .cinema-opening-actions{gap:8px;flex-wrap:wrap}
+ .universe-rc30 .cinema-opening-actions a{min-height:46px;padding:10px 12px;gap:7px;font-size:12px}
+ .universe-rc30 .cinema-opening-bottom{font-size:10px;padding:9px 19px}
+ .universe-rc30 .cinema-stage{padding:30px 17px 23px;gap:17px}
+ .universe-rc30 .cinema-tour-top{display:grid;grid-template-columns:1fr;gap:10px}
+ .universe-rc30 .cinema-tour-top h2{font-size:clamp(30px,8vw,40px)}
+ .universe-rc30 .cinema-tour-top .cinema-mode{justify-self:end}
+ .universe-rc30 .cinema-tour-top .cinema-mode button{min-height:41px}
+ .universe-rc30 .cinema-chapter-layout{grid-template-columns:1fr;gap:20px}
+ .universe-rc30 .cinema-chapter-media.cinema-full-frame:has(.reality-video){display:flex;justify-content:center;height:clamp(340px,57svh,470px)}
+ .universe-rc30 .cinema-tour-still{display:none}
+ .universe-rc30 .cinema-chapter-media .reality-video{width:auto;max-width:100%}
+ .universe-rc30 .cinema-chapter-media:not(.cinema-full-frame):has(.reality-video){height:clamp(320px,52svh,425px)}
+ .universe-rc30 .cinema-chapter-media:not(.cinema-full-frame) .reality-video{width:100%}
+ .universe-rc30 .cinema-chapter-media{border-radius:6px 32px 6px 6px}
+ .universe-rc30 .cinema-chapter-copy h3{font-size:clamp(36px,9vw,50px)}
+ .universe-rc30 .atlas-gallery{padding:38px 17px}
+ .universe-rc30 .atlas-stage{grid-template-columns:1fr;border-radius:6px 32px 6px 6px}
+ .universe-rc30 .atlas-scenery{min-height:0;height:clamp(250px,61vw,340px)}
+ .universe-rc30 .atlas-counter{padding:18px 13px}
+ .universe-rc30 .atlas-products button{min-height:54px}
+ .universe-rc30 .care-section.immersive-care{grid-template-columns:1fr;width:100%;max-width:none;margin:0;border-radius:0}
+ .universe-rc30 .immersive-care-portrait{min-height:340px;height:clamp(320px,94vw,430px)}
+ .universe-rc30 .immersive-care-portrait>img{object-position:50% 42%}
+ .universe-rc30 .immersive-care-caption{bottom:22px;left:20px}
+ .universe-rc30 .immersive-care .care-copy{padding:30px 20px}
+ .universe-rc30 .immersive-care h2{font-size:39px;line-height:1.01}
+ .universe-rc30 .cinema-host{grid-template-columns:95px 1fr;padding:24px 18px;gap:15px}
+ .universe-rc30 .cinema-host-art{height:220px}
+ .universe-rc30 .cinema-host h2{font-size:33px}
+ .universe-rc30 .cinema-channels{padding:34px 17px}
+ .universe-rc30 .catalog-section{width:calc(100% - 34px);padding:34px 0}
+ .universe-rc30 .fv-catalog-edits button{flex-basis:calc(50% - 7px);min-width:0}
+ .universe-rc30 .catalog-item{padding:16px}
+ .fv-dialog .fv-primary-choices{margin:5px 5px 8px}
+ .fv-dialog .fv-more-choices{margin:0 5px 10px}
+}
+@media(max-width:369px){
+ .universe-rc30 .cinema-opening{padding-inline:15px;--mobile-stage:clamp(231px,34svh,270px)}
+ .universe-rc30 .cinema-opening h1{font-size:44px}
+ .universe-rc30 .cinema-opening-actions a{font-size:11px;padding-inline:10px;gap:5px}
+ .universe-rc30 .cinema-host-opening>span.cinema-host-greeting{font-size:11px;padding:8px;max-width:50%}
+}
+@keyframes universe-lens{from{transform:scale(1.075)}to{transform:scale(1.025)}}
+@keyframes universe-drift{from{opacity:.85;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .universe-rc30 .cinema-experience:not(.motion-off) .cinema-opening-content{animation:universe-drift .9s ease-out both}
+ .universe-rc30 .cinema-experience:not(.motion-off) .cinema-opening-picture img{transition:transform .1s linear;animation:universe-lens 1.5s cubic-bezier(.16,.75,.25,1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .universe-rc30 *{scroll-behavior:auto!important}
+ .universe-rc30 .cinema-opening-picture img,.universe-rc30 .cinema-opening-content,.universe-rc30 .cinema-host-opening{animation:none!important;transform:none!important}
+}
+
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){.universe-rc30 .cinema-experience:not(.motion-off) .cinema-opening-picture img{animation:none}}
