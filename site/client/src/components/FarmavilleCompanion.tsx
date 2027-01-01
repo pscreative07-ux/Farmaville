@@ -1,4 +1,5 @@
 import { mapsUrl as map } from "@shared/store-location";
+import {maySendCommercialQuery} from "../../../shared/assistant-privacy";
 import {careRoute} from "../../../shared/care-routing";
 import {atlasGuideEvent,getAtlasContext,getAtlasSelection,type AtlasSelection} from "@/lib/cinematic-atlas";
 import { channelUrl, channelLabels, trackChannel } from "@/lib/omnichannel";
@@ -66,6 +67,10 @@ export default function FarmavilleCompanion(){
  const [open,setOpen]=useState(false);
  const [input,setInput]=useState("");
  const [turns,setTurns]=useState<Turn[]>([]);
+ const activeOffer=useRef<number|null>(null);
+ const [confirmedTurn,setConfirmedTurn]=useState<number|null>(null);
+ const [mobile,setMobile]=useState(()=>window.matchMedia("(max-width: 760px)").matches);
+ const panel=useRef<HTMLElement>(null);
  const [celebrate,setCelebrate]=useState(false);
  const [hint,setHint]=useState(false);
  const [walking,setWalking]=useState<"perfil-direita"|"perfil-esquerda"|null>(null);
@@ -113,21 +118,41 @@ export default function FarmavilleCompanion(){
  useEffect(()=>{const hide=()=>{if(document.hidden){stopRemote();window.speechSynthesis?.cancel();setSpeaking(false)}};document.addEventListener("visibilitychange",hide);return()=>document.removeEventListener("visibilitychange",hide)},[]);
  useEffect(()=>{if(open){scroller.current?.scrollTo({top:turns.length||chapter?scroller.current.scrollHeight:0,behavior:"auto"});setHint(false)}},[open,turns,thinking,chapter]);
  useEffect(()=>{if(location!=="/"||!pendingSection.current)return;const id=pendingSection.current;pendingSection.current=null;const t=window.setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:reduced?"instant":"smooth"}),80);return()=>clearTimeout(t)},[location]);
- useEffect(()=>{if(!open)return;const listener=(e:KeyboardEvent)=>{if(e.key==="Escape"){setOpen(false);launch.current?.focus()}};window.addEventListener("keydown",listener);return()=>window.removeEventListener("keydown",listener)},[open]);
+ useEffect(()=>{const media=window.matchMedia("(max-width: 760px)");const update=()=>setMobile(media.matches);media.addEventListener("change",update);return()=>media.removeEventListener("change",update)},[]);
+ useEffect(()=>{
+  if(!open)return;
+  const trigger=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  if(trigger===document.body)launch.current?.focus();
+  const restore=trigger===document.body?launch.current:trigger;
+  panel.current?.querySelector<HTMLElement>("[data-companion-close]")?.focus({preventScroll:true});
+  const listener=(e:KeyboardEvent)=>{
+   if(e.key==="Escape"){e.preventDefault();setOpen(false);return}
+   if(e.key!=="Tab"||!window.matchMedia("(max-width: 760px)").matches||!panel.current)return;
+   const items=Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), summary")).filter(el=>el.getClientRects().length>0);
+   if(!items.length)return;
+   const first=items[0],last=items[items.length-1];
+   if(e.shiftKey&&(!panel.current.contains(document.activeElement)||document.activeElement===first)){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&(!panel.current.contains(document.activeElement)||document.activeElement===last)){e.preventDefault();first.focus()}
+  };
+  document.addEventListener("keydown",listener);
+  return()=>{document.removeEventListener("keydown",listener);if(restore?.isConnected&&restore.getClientRects().length)restore.focus({preventScroll:true})}
+ },[open]);
+ useEffect(()=>{if(!open||!mobile)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous}},[open,mobile]);
  const areaNames:Record<string,string>={experiencia:"Showroom cinematográfico",ofertas:"Vitrine de coleções",categorias:"Explorar ambientes",catalogo:"Catálogo de produtos",assistente:"Guia virtual",canais:"Como comprar",cuidado:"Guia de cuidado",servicos:"Serviços de saúde",contato:"Informações da loja",programa:"Novidades"};
  function appendTurn(question:string,reply:AssistantReply){if(reply.products?.length||(!reply.care&&reply.scope))lastProductReply.current=reply;
   else if(reply.care||reply.mood==="preocupado"||reply.text.startsWith("Não encontrei")||reply.text.startsWith("Não há itens")||reply.text.startsWith("Não há outras"))lastProductReply.current=undefined;
   if(reply.care){setChapter("");setAtlasContext(null);setSettings(false);setCelebrate(false)}
-  const id=++nextTurn.current;setTurns(t=>[...(reply.care||t.at(-1)?.reply.care?[]:t.slice(-9)),{id,question,reply}]);}
+  const id=++nextTurn.current;activeOffer.current=reply.products?.length&&!reply.care&&(reply.quantity===undefined||reply.action==="add")?id:null;setTurns(t=>[...(reply.care||t.at(-1)?.reply.care?[]:t.slice(-9)),{id,question,reply}]);}
  async function ask(value:string){const question=value.trim();if(!question)return;
   if(activeRequest.current){
    if(!careRoute(question))return;
    activeRequest.current.abort();activeRequest.current=null;setThinking(false);
   }
+  activeOffer.current=null;
   setChapter("");
   stopRemote();window.speechSynthesis?.cancel();setSpeaking(false);stopRecording();setInput("");setVoiceNotice("");
   const local=replyWithContext(question,catalog,lastProductReply.current);
-  if(aiAvailable&&aiOptIn&&local.text.startsWith("Não encontrei")&&!/@|\b\d{8,}\b/.test(question)){
+  if(aiAvailable&&aiOptIn&&local.text.startsWith("Não encontrei")&&!local.care&&maySendCommercialQuery(question)){
    const c=new AbortController();activeRequest.current=c;setThinking(true);
    const timeout=window.setTimeout(()=>c.abort(),8500);
    const result=await classifyOnServer(question,c.signal);clearTimeout(timeout);
@@ -158,8 +183,8 @@ export default function FarmavilleCompanion(){
  function stopRecording(){window.dispatchEvent(new CustomEvent(recordedVoiceEvent));setRecording(false);setRecordingKey(k=>k+1)}
  function listen(){stopRemote();stopRecording();if(listening){recognitionRef.current?.abort();setListening(false);return}const Recognition=speechRecognitionConstructor();if(!Recognition){setVoiceNotice("O reconhecimento de voz não está disponível neste navegador. Digite sua mensagem.");return}try{window.speechSynthesis?.cancel();setSpeaking(false);const r=new Recognition();r.lang="pt-BR";r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>{const transcript=e.results[0]?.[0]?.transcript?.trim();if(transcript)setInput(transcript.slice(0,160));setListening(false);setVoiceNotice("Confira o texto reconhecido antes de enviar.")};r.onerror=()=>{setListening(false);setVoiceNotice("Não foi possível usar o microfone. Verifique a permissão ou digite sua mensagem.")};r.onend=()=>setListening(false);recognitionRef.current=r;r.start();setListening(true);setVoiceNotice("Ouvindo… o navegador pode processar o áudio em seu próprio serviço.")}catch{setListening(false);setVoiceNotice("Microfone indisponível. Use o campo de texto.")}}
  function hear(message:string,concern=false){stopRecording();setSpokenConcern(concern);if(speaking||remoteLoading){stopRemote();window.speechSynthesis?.cancel();setSpeaking(false);return}recognitionRef.current?.abort();setListening(false);speechBoundary.current=0;const entry=preferOriginal?voiceBankEntry(message):undefined;if(entry){void playOfficial(entry);return}if(preferOriginal)return;if(speakPortuguese(message,()=>setSpeaking(false),()=>{speechBoundary.current=performance.now();if(!motionEnabled||concern)return;setMouth(true);clearTimeout(jawTimeout.current);jawTimeout.current=window.setTimeout(()=>setMouth(false),150)},voiceURI)){setSpeaking(true);setVoiceNotice("")}else setVoiceNotice("A leitura em voz não está disponível neste navegador.")}
- function clearChat(){setChapter("");stopRemote();stopRecording();activeRequest.current?.abort();activeRequest.current=null;setThinking(false);window.speechSynthesis?.cancel();recognitionRef.current?.abort();setSpeaking(false);setListening(false);setInput("");setTurns([]);lastProductReply.current=undefined;setVoiceNotice("")}
- function add(code:string,quantity:number){addToCart(code,quantity);setVoiceNotice("Produto adicionado. Confira sua sacola antes de concluir.");setCelebrate(true);if(sound)playCareCue()}
+ function clearChat(){activeOffer.current=null;setConfirmedTurn(null);setChapter("");stopRemote();stopRecording();activeRequest.current?.abort();activeRequest.current=null;setThinking(false);window.speechSynthesis?.cancel();recognitionRef.current?.abort();setSpeaking(false);setListening(false);setInput("");setTurns([]);lastProductReply.current=undefined;setVoiceNotice("")}
+ function add(turnId:number,code:string,quantity:number){if(activeOffer.current!==turnId)return;activeOffer.current=null;setConfirmedTurn(turnId);addToCart(code,quantity);setVoiceNotice("Produto adicionado. Confira sua sacola antes de concluir.");setCelebrate(true);if(sound)playCareCue()}
  function submit(e:FormEvent){e.preventDefault();ask(input)}
  function section(id:string){setOpen(false);if(location==="/"){document.getElementById(id)?.scrollIntoView({behavior:reduced?"instant":"smooth"})}else{pendingSection.current=id;navigate("/")}}
  function onDown(e:PointerEvent<HTMLButtonElement>){if(e.button!==0)return;const rect=e.currentTarget.getBoundingClientRect();drag.current={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left,top:rect.top,moved:false};dragged.current=false;e.currentTarget.setPointerCapture(e.pointerId)}
@@ -181,8 +206,8 @@ export default function FarmavilleCompanion(){
      <Character mood="avatar" className="cinema-compact-face"/><span className="companion-label"><span className="companion-availability"/> {minimized?"Assistente":speaking?"Falando":listening?"Ouvindo":thinking?"Pensando":"Posso ajudar?"}</span>
    </button>
   </div>
-  {open&&<section id="companion-panel" className={"companion-panel fv-dialog"+(safety?" fv-safety":"")} role="region" aria-label="Conversa com assistente virtual Farmaville">
-   <header className="companion-panel-header"><Character mood={currentMood} className="companion-header-avatar"/><div><strong>Assistente Farmaville</strong><small>{listening?"Ouvindo você":recording?"Reproduzindo gravação":remoteLoading?"Preparando voz":remotePlaying?"Voz personalizada · IA":speaking?"Voz do navegador":thinking?"Buscando resposta":aiAvailable&&aiOptIn?"Guia com IA habilitada":"Guia virtual da Farmaville"}</small></div><button type="button" onClick={()=>{setMinimized(v=>!v);setOpen(false)}} aria-label={minimized?"Expandir personagem":"Minimizar personagem"}><ChevronDown size={19}/></button><button type="button" onClick={()=>{setOpen(false);launch.current?.focus()}} aria-label="Fechar conversa"><X size={19}/></button></header>
+  {open&&<section ref={panel} id="companion-panel" className={"companion-panel fv-dialog"+(safety?" fv-safety":"")} role={mobile?"dialog":"region"} aria-modal={mobile?true:undefined} aria-label="Conversa com assistente virtual Farmaville">
+   <header className="companion-panel-header"><Character mood={currentMood} className="companion-header-avatar"/><div><strong>Assistente Farmaville</strong><small>{listening?"Ouvindo você":recording?"Reproduzindo gravação":remoteLoading?"Preparando voz":remotePlaying?"Voz personalizada · IA":speaking?"Voz do navegador":thinking?"Buscando resposta":aiAvailable&&aiOptIn?"Guia com IA habilitada":"Guia virtual da Farmaville"}</small></div><button type="button" onClick={()=>{setMinimized(v=>!v);setOpen(false)}} aria-label={minimized?"Expandir personagem":"Minimizar personagem"}><ChevronDown size={19}/></button><button type="button" data-companion-close onClick={()=>setOpen(false)} aria-label="Fechar conversa"><X size={19}/></button></header>
    {!safety&&<CompanionStage mood={currentMood} state={mascotState} status={thinking?"Interpretando":listening?"Ouvindo":recording?"Gravação original":vocalizing?"Falando":mascotState==="celebrating"?"Tudo certo":"À sua disposição"} section={location.startsWith("/produto")?"Ver catálogo":location.startsWith("/carrinho")?"Ir à sacola":areaNames[area]??"Explorar ambientes"} onExplore={()=>{if(location.startsWith("/carrinho")){setOpen(false)}else section(location.startsWith("/produto")?"catalogo":area)}} speaking={vocalizing} recording={recording} motion={motionEnabled} mouth={mouth} blink={blink}/>}
    <div ref={scroller} className="companion-conversation" aria-live="polite">
     {atlasContext&&getAtlasContext(atlasContext.id)&&<div className="atlas-companion-context"><strong>{getAtlasContext(atlasContext.id)!.collection.name}</strong><p>Você selecionou {displayProductName(catalog.find(p=>p.code===atlasContext.code)?.name||atlasContext.code)}.</p><button type="button" onClick={()=>{void ask(atlasContext.code);setAtlasContext(null)}}>Consultar este produto <ArrowUpRight size={14}/></button><button type="button" onClick={()=>{section("ofertas");setAtlasContext(null)}}>Voltar à vitrine <ArrowRight size={14}/></button></div>}
@@ -203,11 +228,11 @@ export default function FarmavilleCompanion(){
       <a href="tel:192">Ligar 192 · SAMU</a>
       <p>{t.reply.text}</p>
       {t.reply.care==="crisis"&&<a href="tel:188">Ligar 188 · CVV</a>}
-     </div>:<p>{t.reply.text}</p>}{t.reply.suggestion&&<button onClick={()=>ask(t.reply.suggestion!)} type="button">Você quis dizer {t.reply.suggestion}?</button>}{t.reply.products?.map(p=><article className="companion-product" key={p.code}><Link href={`/produto/${p.code}`} onClick={()=>setOpen(false)}><span>{displayProductName(p.name)}</span><ArrowUpRight size={14}/></Link>{typeof p.price==="number"&&p.price>0&&<small>Preço ref. <strong>{p.price.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></small>}<button type="button" className="companion-add" onClick={()=>add(p.code,t.reply.quantity??1)} aria-label={`Adicionar ${displayProductName(p.name)} à sacola`}><Plus size={14}/> {t.reply.quantity&&t.reply.quantity>1?"Adicionar "+t.reply.quantity:"Adicionar à sacola"}</button></article>)}{t.reply.departments&&<button type="button" onClick={()=>section("categorias")}>Conhecer departamentos <LayoutGrid size={14}/></button>}{t.reply.section&&<button type="button" onClick={()=>section(t.reply.section!)}>Ir para esta área <ArrowUpRight size={14}/></button>}{t.reply.catalog&&<button type="button" onClick={()=>section("catalogo")}>Ver catálogo <ArrowUpRight size={14}/></button>}{t.reply.cart&&<Link href="/carrinho" onClick={()=>setOpen(false)}>Abrir sacola <ShoppingBag size={14}/></Link>}{t.reply.channel&&channelUrl(t.reply.channel)&&<a href={channelUrl(t.reply.channel)!} target="_blank" rel="noreferrer" onClick={()=>trackChannel(t.reply.channel!)}>Abrir {channelLabels[t.reply.channel]} <ArrowUpRight size={14}/></a>}{t.reply.contact&&<a onClick={()=>trackChannel("whatsapp")} href={contact} target="_blank" rel="noreferrer">WhatsApp da Farmaville <ArrowUpRight size={14}/></a>}{t.reply.map&&<a href={map} target="_blank" rel="noreferrer">Como chegar <ArrowUpRight size={14}/></a>}{(preferOriginal?!!voiceBankEntry(t.reply.text):hasVoice)&&<button type="button" className="companion-listen-answer" onClick={()=>hear(t.reply.text,t.reply.mood==="preocupado")}>{speaking||remoteLoading?<VolumeX size={14}/>:<Volume2 size={14}/>} {remoteLoading?"Cancelar preparação":speaking?"Parar leitura":preferOriginal&&voiceBankEntry(t.reply.text)?"Ouvir resposta · Acolhedora (IA)":"Ouvir resposta · navegador"}</button>}</div></div></div>)}
+     </div>:<p>{t.reply.text}</p>}{t.reply.suggestion&&<button onClick={()=>ask(t.reply.suggestion!)} type="button">Você quis dizer {t.reply.suggestion}?</button>}{t.reply.products?.map(p=><article className="companion-product" key={p.code}><Link href={`/produto/${p.code}`} onClick={()=>setOpen(false)}><span>{displayProductName(p.name)}</span><ArrowUpRight size={14}/></Link>{typeof p.price==="number"&&p.price>0&&<small>Preço ref. <strong>{p.price.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></small>}{t.id===turns.at(-1)?.id&&!thinking&&confirmedTurn!==t.id&&!t.reply.care&&(t.reply.quantity===undefined||t.reply.action==="add")&&<button type="button" className="companion-add" onClick={()=>add(t.id,p.code,t.reply.quantity??1)} aria-label={`Adicionar ${displayProductName(p.name)} à sacola`}><Plus size={14}/> {t.reply.quantity&&t.reply.quantity>1?"Adicionar "+t.reply.quantity:"Adicionar à sacola"}</button>}</article>)}{t.reply.departments&&<button type="button" onClick={()=>section("categorias")}>Conhecer departamentos <LayoutGrid size={14}/></button>}{t.reply.section&&<button type="button" onClick={()=>section(t.reply.section!)}>Ir para esta área <ArrowUpRight size={14}/></button>}{t.reply.catalog&&<button type="button" onClick={()=>section("catalogo")}>Ver catálogo <ArrowUpRight size={14}/></button>}{t.reply.cart&&<Link href="/carrinho" onClick={()=>setOpen(false)}>Abrir sacola <ShoppingBag size={14}/></Link>}{t.reply.channel&&channelUrl(t.reply.channel)&&<a href={channelUrl(t.reply.channel)!} target="_blank" rel="noreferrer" onClick={()=>trackChannel(t.reply.channel!)}>Abrir {channelLabels[t.reply.channel]} <ArrowUpRight size={14}/></a>}{t.reply.contact&&<a onClick={()=>trackChannel("whatsapp")} href={contact} target="_blank" rel="noreferrer">WhatsApp da Farmaville <ArrowUpRight size={14}/></a>}{t.reply.map&&<a href={map} target="_blank" rel="noreferrer">Como chegar <ArrowUpRight size={14}/></a>}{(preferOriginal?!!voiceBankEntry(t.reply.text):hasVoice)&&<button type="button" className="companion-listen-answer" onClick={()=>hear(t.reply.text,t.reply.mood==="preocupado")}>{speaking||remoteLoading?<VolumeX size={14}/>:<Volume2 size={14}/>} {remoteLoading?"Cancelar preparação":speaking?"Parar leitura":preferOriginal&&voiceBankEntry(t.reply.text)?"Ouvir resposta · Acolhedora (IA)":"Ouvir resposta · navegador"}</button>}</div></div></div>)}
     {!safety&&scene&&<div className="fv-context"><strong>{scene.label}</strong><p>O que gostaria de conhecer aqui?</p><div className="companion-quick">{scene.options.map(option=><button type="button" onClick={()=>ask(option)} key={option}>{option}</button>)}</div></div>}
     {!scene&&latest?.products?.length&&!latest.action?<div className="fv-follow">
       {(latest.products.length>1||!!latest.scope)&&<button onClick={()=>ask("O mais barato")}>Menor preço</button>}
-      {!!latest.query&&latest.products.length>=3&&<button onClick={()=>ask("Ver mais")}>Mais opções</button>}
+      {latest.hasMore===true&&<button onClick={()=>ask("Ver mais")}>Mais opções</button>}
       {latest.products.length===1&&<><button onClick={()=>ask("Quero dois")}>Quero 2</button><button onClick={()=>ask("Tem estoque?")}>Disponibilidade</button></>}
     </div>:null}
     {thinking&&<div className="companion-thinking" role="status"><Character mood="pensativo"/><span>Consultando a intenção<span className="thinking-dots">…</span></span></div>}

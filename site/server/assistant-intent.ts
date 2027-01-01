@@ -1,4 +1,5 @@
 import {careRoute} from "../shared/care-routing.ts";
+import {maySendCommercialQuery} from "../shared/assistant-privacy.ts";
 import type {IncomingMessage,ServerResponse} from "node:http";
 import {intents,parseIntent,groundedTerm} from "../shared/assistant-intent.ts";
 const MAX=100; // per warm instance, not a distributed quota
@@ -13,7 +14,7 @@ function quota(ip:string, now=Date.now()){
   v.count++;global.count++;hits.set(ip,v);return true;
 }
 export async function classifyQuestion(question:string,fetcher:typeof fetch=fetch){
-  if(careRoute(question))return null;
+  if(!maySendCommercialQuery(question))return null;
   const response=await fetcher("https://api.openai.com/v1/chat/completions",{
     method:"POST",signal:AbortSignal.timeout(7000),
     headers:{"Content-Type":"application/json",Authorization:"Bearer "+process.env.OPENAI_API_KEY},
@@ -46,7 +47,7 @@ export default async function handler(req:IncomingMessage & {body?:unknown},res:
     if(typeof body==="string")body=JSON.parse(body);
     const question=(body as {question?:unknown})?.question;
     if(typeof question!=="string"||question.trim().length<3||question.length>160||/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|@|\b\d{8,}\b/.test(question))return send(400,{error:"invalid"});
-    if(careRoute(question))return send(400,{error:"local_only"});
+    if(careRoute(question)||!maySendCommercialQuery(question))return send(400,{error:"local_only"});
     const result=await classifyQuestion(question);
     return send(result?200:502,result??{error:"unavailable"});
   }catch{return send(502,{error:"unavailable"})}

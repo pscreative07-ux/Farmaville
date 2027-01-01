@@ -6,13 +6,27 @@ function careRoute(input) {
     /\b(nao (esta |esta mais |estava |consegue |esta conseguindo |ta conseguindo |to conseguindo |conseguimos |conseguindo |estou conseguindo )?(respir\w*|acord\w*|respond\w*)|parou de respirar|sem respiracao|respiracao parou|sufocando)\b/,
     /\b(?:(?:bebe|filh[oa]|crianca|ele|ela)\b.{0,22}\b(?:esta|ficando|ficou|ficaram|ficando com)|(?:labios?|boca|pele|corpo)(?:\s+(?:esta|ficou|ficando|estao))?)\s+(?:ficando\s+)?(?:rox[oa]s?|roxinh[oa]s?|azulad[oa]s?|arrox\w*|azul)\b/,
     /\b(beb[iue]\w*|ingeri\w*|engoli\w*|engolu\w*|tomou|tomei|inal\w*|comeu|mistur\w*|intoxic\w*|envenen\w*)\b.{0,48}\b(agua sanitaria|cloro|alvejante|detergente|desinfetante|produto[s]? de limpeza|veneno|inseticida|soda caustica|querosene|limpa piso|alcool de limpeza)\b/,
+    /\b(engol\w*|inger\w*|comeu|colocou na boca)\b.{0,48}\b(pilh[as]+|baterias?|imas?|moedas?|vidro|objetos? (?:pontiagud\w*|cortant\w*))\b/,
+    /\b(garganta|via aerea|gargantinha)\b.{0,32}\b(fech\w*|inch\w*|trav\w*)\b/,
+    /\b(nao (?:consigo|consegue|esta conseguindo) engolir (?:a )?saliva|lingua (?:esta |ficou |ficando )?inchad\w*|rosto (?:esta |ficou |ficando )?inchad\w*)\b/,
     /\b(rosto torto|face torta|boca torta|sorriso torto|fala (enrolada|arrastada)|dificuldade (para|pra|de) falar|fraqueza (em |de )?um lado|perdeu (a )?fala)\b/,
     /\b(nao (para|parou|consigo parar|esta parando|estanca) (de )?(o )?(sangr\w*|sangue)|sangrando (muito|sem parar)|hemorragia|sangue nao (para|estanca)|sangramento (que )?nao para)\b/
   ];
   if (risks.some((re) => re.test(text))) return "urgent";
-  if (/\b(passando mal|passei mal|to mal|estou muito mal|sinto muito mal|falta de ar|sem ar|nao (estou |to )?cons[ie]g\w* respirar|dificuldade (para |de |pra )?respirar|nao respira|nao (acorda|responde)|dor (no |forte no |de )?peito|desmai\w*|convuls\w*|intoxic\w*|overdose|emergencia|socorro|engasg\w*|envenen\w*|avc|infarto|sangramento intenso|inconsciente|tomei (muitos|varios|demais|uma cartela|todos|um monte|uma caixa|[0-9]{2,3} comprimidos))\b/.test(text)) return "urgent";
-  if (/\b(doses?|comprimidos?|tomei|ingeri|dipirona|paracetamol|ibuprofeno|amoxicilina|losartana|fluoxetina|sertralina|dosagem|tomar|posologia|tratamento|tratar|curar|remedios?|medicamentos?|indicacao|indica|recomenda|dor(es)?|febre|tosse|gripe|gravida|gestante|alergi\w*|interacao|sintomas?|efeitos? colaterais|contraindicacao|combinar|misturar|receitas?|prescricao|diagnostico|pressao|diabetes|ansiedade|depressao|serve para|crianca pode|bebe pode|controlados?|tarja|antibiotico\w*|rivotril|clonazepam|alprazolam|diazepam|zolpidem|vitaminas?|suplementos?)\b/.test(text)) return "pharmacy";
+  const urgencyText = text.replace(/\bnao (?:estou com|esta com|tenho|tem|sinto|sente) (?:dor (?:no|de) peito|falta de ar)\b/g, " ");
+  if (/\b(passando mal|passei mal|to mal|estou muito mal|sinto muito mal|falta de ar|sem ar|nao (estou |to )?cons[ie]g\w* respirar|dificuldade (para |de |pra )?respirar|nao respira|nao (acorda|responde)|dor (no |forte no |de )?peito|desmai\w*|convuls\w*|intoxic\w*|overdose|emergencia|socorro|engasg\w*|envenen\w*|avc|infarto|sangramento intenso|inconsciente|tomei (muitos|varios|demais|uma cartela|todos|um monte|uma caixa|[0-9]{2,3} comprimidos))\b/.test(urgencyText)) return "urgent";
+  if (urgencyText !== text) return "pharmacy";
+  if (/\b(doses?|comprimidos?|tomei|tomou|inger\w*|engol\w*|machuc\w*|sangr\w*|garganta|respir\w*|reacao aler\w*|dipirona|paracetamol|ibuprofeno|amoxicilina|losartana|fluoxetina|sertralina|dosagem|tomar|posologia|tratamento|tratar|curar|remedios?|medicamentos?|indicacao|indica|recomenda|dor(es)?|febre|tosse|gripe|gravida|gestante|alergi\w*|interacao|sintomas?|efeitos? colaterais|contraindicacao|combinar|misturar|receitas?|prescricao|diagnostico|pressao|diabetes|ansiedade|depressao|serve para|crianca pode|bebe pode|controlados?|tarja|antibiotico\w*|rivotril|clonazepam|alprazolam|diazepam|zolpidem|vitaminas?|suplementos?)\b/.test(text)) return "pharmacy";
   return null;
+}
+
+// shared/assistant-privacy.ts
+function maySendCommercialQuery(input) {
+  const text = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (input.length > 160 || input.trim().length < 3 || careRoute(input)) return false;
+  if (/@|https?:\/\/|\b(?:cpf|rg|passaporte|cartao de credito|senha|telefone|celular|meu nome|me chamo|nome completo|meu endereco|minha rua|moro em|minha identidade|meu cep|endereco de entrega)\b/.test(text)) return false;
+  if (/(?:\d[\s().+\/-]*){8,}/.test(text)) return false;
+  return true;
 }
 
 // shared/assistant-intent.ts
@@ -45,7 +59,7 @@ function quota(ip, now = Date.now()) {
   return true;
 }
 async function classifyQuestion(question, fetcher = fetch) {
-  if (careRoute(question)) return null;
+  if (!maySendCommercialQuery(question)) return null;
   const response = await fetcher("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     signal: AbortSignal.timeout(7e3),
@@ -100,7 +114,7 @@ async function handler(req, res) {
     if (typeof body === "string") body = JSON.parse(body);
     const question = body?.question;
     if (typeof question !== "string" || question.trim().length < 3 || question.length > 160 || /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|@|\b\d{8,}\b/.test(question)) return send(400, { error: "invalid" });
-    if (careRoute(question)) return send(400, { error: "local_only" });
+    if (careRoute(question) || !maySendCommercialQuery(question)) return send(400, { error: "local_only" });
     const result = await classifyQuestion(question);
     return send(result ? 200 : 502, result ?? { error: "unavailable" });
   } catch {

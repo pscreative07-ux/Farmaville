@@ -5,7 +5,7 @@ import { channelUrl, type ExternalChannel } from "./omnichannel.ts";
 import { companionReply, type CompanionProduct, type CompanionReply } from "./companion-reply.ts";
 import { normalizeText, matchesProductQuery } from "./signature-catalog.ts";
 export type AssistantProduct = CompanionProduct & { price?: number };
-export type AssistantReply = Omit<CompanionReply,"products"> & { care?: "urgent"|"crisis"|"pharmacy"; offset?:number; query?:string; scope?:SearchScope; section?:string; channel?:ExternalChannel; departments?:boolean; action?: "add"; quantity?:number; products?:AssistantProduct[] };
+export type AssistantReply = Omit<CompanionReply,"products"> & { care?: "urgent"|"crisis"|"pharmacy"; offset?:number; nextOffset?:number; hasMore?:boolean; query?:string; scope?:SearchScope; section?:string; channel?:ExternalChannel; departments?:boolean; action?: "add"; quantity?:number; products?:AssistantProduct[] };
 const medical = /\b(dose|dosagem|tomar|usar|posologia|tratamento|tratar|curar|remedio para|medicamento para|qual remedio|qual medicamento|o que tomar|indicacao|indica|recomenda|dor|febre|tosse|gripe|gravida|gestante|alergia|interacao|sintoma|efeito colateral|contraindicacao|combinar|misturar|receita|prescricao|diagnostico|pressao|diabetes|ansiedade|emergencia|serve para|efeitos|crianca pode|bebe pode)\b/;
 function careResponse(raw:string):AssistantReply|null {
   const care=careRoute(raw);
@@ -22,7 +22,7 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
   const q=clean(raw).replace(/\bvc\b/g,"voce").replace(/\bvcs\b/g,"voces");
   const safe=careResponse(raw);
   if(safe)return safe;
-  if(medical.test(q))return {text:"Não consigo avaliar sintomas, receitas, doses ou segurança de medicamentos. Fale com Lucas Antônio e a equipe farmacêutica.",mood:"preocupado",contact:true};
+  if(medical.test(q))return {care:"pharmacy",text:"Não consigo avaliar sintomas, receitas, doses ou segurança de medicamentos. Fale com Lucas Antônio e a equipe farmacêutica.",mood:"preocupado",contact:true};
   if (/\b(cnpj|razao social|dados cadastrais)\b/.test(q))
     return {mood:"sorriso", text:`${pharmacy.name}. CNPJ ${pharmacy.cnpj}.`};
   if (/\bcrf\b/.test(q))
@@ -54,17 +54,18 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
   if(/^(como comprar|como pedir|canais|pedidos|retirada|retirar na loja|central de pedidos|canais de atendimento)$/.test(q))return {text:"Na central de canais, você encontra o catálogo, o WhatsApp e as informações de retirada. Os pedidos e a disponibilidade são confirmados pela equipe.",mood:"alegria",section:"canais"};
   const prior=(previous?.products??[]).flatMap(item=>products.filter(p=>p.code===item.code));
   const scope=previous?.scope || (previous?.query?{term:previous.query}:undefined);
+  const pageContext={scope,query:scope?.term,offset:previous?.offset,nextOffset:previous?.nextOffset,hasMore:previous?.hasMore};
   const choice=q.match(/^(?:quero |e |quanto custa |ver |mostre |me mostra )?(?:o |a )?(primeir[oa]|segund[oa]|terceir[oa]|quart[oa])(?: da lista)?$/)?.[1];
   if(choice && prior.length){
     const index=/^\d$/.test(choice)?Number(choice)-1:["primeir","segund","terceir","quart"].indexOf(choice.slice(0,-1));
     const item=prior[index];
-    return item?{mood:"alegria",text:"Separei este item para você conferir. A equipe confirma o preço e a disponibilidade.",products:[item],scope,query:scope?.term,catalog:true}
-      :{mood:"curioso",text:"Essa opção não aparece na seleção. Escolha um dos itens abaixo.",products:prior};
+    return item?{mood:"alegria",text:"Separei este item para você conferir. A equipe confirma o preço e a disponibilidade.",products:[item],...pageContext,action:previous?.action,quantity:previous?.quantity,catalog:true}
+      :{mood:"curioso",text:"Essa opção não aparece na seleção. Escolha um dos itens abaixo.",products:prior,...pageContext,action:previous?.action,quantity:previous?.quantity};
   }
   if (/^(mais barat[oa]|qual (e )?o mais barato|o mais barato|menor preco|tem (um |uma )?mais barat[oa]|algum mais barato)( deles| da lista)?$/.test(q)){
     const pool=scope?selectSearch(products,{...scope,order:"price"}):prior;
     const item=pool.filter(p=>typeof p.price==="number"&&p.price>0).sort((a,b)=>a.price!-b.price!)[0];
-    return item?{mood:"sorriso",text:`Entre os ${pool.length} itens da busca, este tem o menor preço de referência. Confirme a disponibilidade com a loja.`,products:[item],scope,query:scope?.term}:{mood:"curioso",text:"Quais produtos vamos comparar? Digite um nome para começar.",catalog:true};
+    return item?{mood:"sorriso",text:`Entre os ${pool.length} itens da busca, este tem o menor preço de referência. Confirme a disponibilidade com a loja.`,products:[item],...pageContext}:{mood:"curioso",text:"Quais produtos vamos comparar? Digite um nome para começar.",catalog:true};
   }
   if (/^(remov[ea]|retir[ea]|exclu[ia]|tir[ea]) (esse|essa|este|esta|o produto|da sacola|do carrinho)\b/.test(q))
     return {mood:"sorriso",text:"Abra a sacola para revisar o item e sua quantidade. Você pode remover ou alterar cada produto lá.",cart:true};
@@ -77,41 +78,45 @@ export function replyWithContext(raw:string, products:AssistantProduct[], previo
     const item=prior.length===1?prior[0]:undefined;
     const amount=item?.price&&item.price>0?money(Math.round(item.price*100)*qty):undefined;
     const quote=q.startsWith("quanto");
-    if(quote&&!item)return {mood:"curioso",text:"Qual dos produtos você quer calcular? Escolha uma opção.",products:prior,scope};
-    return {mood:"alegria",text:item&&amount?`${qty} unidade(s) por ${amount} no total estimado. ${quote?"Confirme os valores com a loja.":"Confirme no botão abaixo para adicionar à sacola."}`:`Escolha o produto e confirme ${qty} unidade(s) antes de adicionar à sacola.`,products:prior,scope,query:scope?.term,action:quote?undefined:"add",quantity:qty};
+    if(quote&&!item)return {mood:"curioso",text:"Qual dos produtos você quer calcular? Escolha uma opção.",products:prior,...pageContext,quantity:qty};
+    return {mood:"alegria",text:item&&amount?`${qty} unidade(s) por ${amount} no total estimado. ${quote?"Confirme os valores com a loja.":"Confirme no botão abaixo para adicionar à sacola."}`:`Escolha o produto e confirme ${qty} unidade(s) antes de adicionar à sacola.`,products:prior,...pageContext,action:quote?undefined:"add",quantity:qty};
   }
   if(/^(obrigad[oa]|valeu|muito obrigado|muito obrigada|agradecido)$/.test(q))return {text:"Por nada! Estou aqui quando precisar. 😊",mood:"alegria"};
   if(/^(servicos|servicos de saude|atendimento farmaceutico)$/.test(q))return guideReply("services");
   if(/^(beneficios|programa|programa farmaville|novidades)$/.test(q))return guideReply("benefits");
   if(/^(guia de cuidado|cuidado|guia)$/.test(q))return guideReply("care");
   if(/^(quanto custa|qual o preco|qual o valor|e o preco|e o valor|quanto e|preco|valor)( (dele|dela|desse|deste|dessa|desta|desses|destes|dos dois|deles|delas))?$/.test(q)){
-    return prior.length?{text:prior.length===1?"Este é o preço de referência cadastrado. Confirme o valor e a disponibilidade com a loja.":"Estes são os preços de referência dos produtos encontrados. Selecione o item que procura.",mood:"sorriso",products:prior,offset:previous?.offset,query:previous?.query,scope}:{text:"Qual produto você gostaria de consultar? Digite o nome comercial ou código.",mood:"curioso"};
+    return prior.length?{text:prior.length===1?"Este é o preço de referência cadastrado. Confirme o valor e a disponibilidade com a loja.":"Estes são os preços de referência dos produtos encontrados. Selecione o item que procura.",mood:"sorriso",products:prior,...pageContext}:{text:"Qual produto você gostaria de consultar? Digite o nome comercial ou código.",mood:"curioso"};
   }
-  if(/^(tem estoque|tem disponivel|esta disponivel|tem disponibilidade|tem na loja|e o estoque|estoque|disponibilidade)$/.test(q))return {text:"O catálogo não garante estoque em tempo real. Confirme a disponibilidade com a equipe.",mood:"sorriso",contact:true,products:prior,offset:previous?.offset,query:previous?.query,scope};
+  if(/^(tem estoque|tem disponivel|esta disponivel|tem disponibilidade|tem na loja|e o estoque|estoque|disponibilidade)$/.test(q))return {text:"O catálogo não garante estoque em tempo real. Confirme a disponibilidade com a equipe.",mood:"sorriso",contact:true,products:prior,...pageContext};
   if( /^(adicionar na sacola|adicionar a sacola|colocar na sacola|colocar no carrinho|quero esse|quero este|quero essa|quero esta|adicionar)$/.test(q)){
     const qty=1;
-    return prior.length?{text:`Escolha o produto abaixo para adicionar ${qty} unidade(s) à sacola. Você poderá conferir antes de concluir.`,mood:"alegria",products:prior,offset:previous?.offset,query:previous?.query,scope,action:"add",quantity:qty}:{text:"Primeiro me diga qual produto você quer adicionar.",mood:"curioso"};
+    return prior.length?{text:`Escolha o produto abaixo para adicionar ${qty} unidade(s) à sacola. Você poderá conferir antes de concluir.`,mood:"alegria",products:prior,...pageContext,action:"add",quantity:qty}:{text:"Primeiro me diga qual produto você quer adicionar.",mood:"curioso"};
   }
-  if(/^(mais resultados|ver mais|outros produtos|outras opcoes|mostrar mais)$/.test(q)&&scope){
+  if(/^(mais resultados|mais opcoes|ver mais|outros produtos|outras opcoes|mostrar mais)$/.test(q)&&scope){
     const found=selectSearch(products,scope);
-    const offset=(previous?.offset??0)+prior.length;
+    const offset=previous?.nextOffset??((previous?.offset??0)+prior.length);
     const next=found.slice(offset,offset+4);
-    return {text:next.length?"Encontrei mais opções no catálogo. Confira os detalhes.":"Não há outras opções nessa busca. Tente um nome mais específico.",mood:next.length?"alegria":"curioso",products:next,offset,scope,query:scope.term,catalog:true};
+    return {text:next.length?"Encontrei mais opções no catálogo. Confira os detalhes.":"Não há outras opções nessa busca. Tente um nome mais específico.",mood:next.length?"alegria":"curioso",products:next,offset,nextOffset:offset+next.length,hasMore:offset+next.length<found.length,scope,query:scope.term,catalog:true};
   }
   if(/^(departamentos|categorias|explorar showroom|mostrar departamentos)$/.test(q))return {text:"Conheça as coleções de pele, higiene, cabelo e família no showroom.",mood:"sorriso",departments:true};
   const department=departments[q];
   if(department&&!products.some(p=>matchesProductQuery(p,q)))return {text:"Você pode explorar este departamento no catálogo. Se tiver um produto específico em mente, informe seu nome para eu localizar.",mood:"sorriso",departments:true,catalog:true};
-  const parsedInput=parseSearch(raw);
+  const named=normalizeText(raw).match(/^(?:quero|adicionar|adicione|coloque|coloca)\s+(\d{1,3}|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez)\s+(.+)$/);
+  const requestedQty=named?(words[named[1]]??Number(named[1])):undefined;
+  if(requestedQty!==undefined&&(requestedQty<1||requestedQty>10))return {mood:"curioso",text:"Informe uma quantidade de 1 a 10 unidades por vez."};
+  const parsedInput=parseSearch(named?named[2]:raw);
   const parsed:SearchScope=(!parsedInput.term&&hasSearchConstraints(parsedInput)&&scope)
     ? {...scope,...Object.fromEntries(Object.entries(parsedInput).filter(([key,value])=>key!=="term"&&value!==undefined)),term:scope.term}
     : parsedInput;
   const term=parsed.term;
   const exact=/^\d+$/.test(term)?products.find(p=>p.code===term):undefined;
-  if(exact&&!hasSearchConstraints(parsed))return {text:"Encontrei este item no catálogo. O preço é de referência e a disponibilidade deve ser confirmada.",mood:"alegria",products:[exact],catalog:true};
+  if(exact&&!hasSearchConstraints(parsed))return {text:"Encontrei este item no catálogo. O preço é de referência e a disponibilidade deve ser confirmada.",mood:"alegria",products:[exact],scope:parsed,query:term,offset:0,nextOffset:1,hasMore:false,catalog:true,action:requestedQty!==undefined?"add":undefined,quantity:requestedQty};
   const found=selectSearch(products,parsed);
   if(found.length){
-    return {text:`Encontrei ${found.length} ${found.length===1?"item":"itens"} no catálogo${hasSearchConstraints(parsed)?" ("+describeSearchConstraints(parsed)+")":""}. Os valores são de referência e a disponibilidade deve ser confirmada.`,mood:"alegria",products:found.slice(0,4),scope:parsed,query:term,offset:0,catalog:true};
+    return {text:`Encontrei ${found.length} ${found.length===1?"item":"itens"} no catálogo${hasSearchConstraints(parsed)?" ("+describeSearchConstraints(parsed)+")":""}. Os valores são de referência e a disponibilidade deve ser confirmada.${requestedQty!==undefined?" Escolha o item e confirme "+requestedQty+" unidade(s).":""}`,mood:"alegria",products:found.slice(0,4),scope:parsed,query:term,offset:0,nextOffset:Math.min(4,found.length),hasMore:found.length>4,catalog:true,action:requestedQty!==undefined?"add":undefined,quantity:requestedQty};
   }
+  if(requestedQty!==undefined)return {mood:"curioso",text:"Não encontrei o produto solicitado. Digite um nome ou código do catálogo.",catalog:true};
   if(hasSearchConstraints(parsed)&&!term)return {text:"Qual produto você quer consultar com esses filtros?",mood:"curioso",catalog:true};
   if(hasSearchConstraints(parsed))return {text:"Não há itens no catálogo com essa combinação ("+describeSearchConstraints(parsed)+"). Posso buscar outras opções se você quiser, ou consultar a equipe.",mood:"curioso",contact:true,catalog:true,scope:parsed,query:term};
   const base=companionReply(raw,products) as AssistantReply;
@@ -128,7 +133,7 @@ export function interpretIntent(raw:string,value:unknown,products:AssistantProdu
   if(safe)return safe;
   const result=parseIntent(value);
   if(!result)return null;
-  if(result.intent==="medical")return {text:"Para sua segurança, fale com Lucas Antônio e a equipe farmacêutica. Não forneço orientação médica.",contact:true,mood:"preocupado"};
+  if(result.intent==="medical")return {care:"pharmacy",text:"Para sua segurança, fale com Lucas Antônio e a equipe farmacêutica. Não forneço orientação médica.",contact:true,mood:"preocupado"};
   if(result.intent==="search"&&groundedTerm(raw,result.term))return replyWithContext(hasSearchConstraints(parseSearch(raw))?raw:result.term,products,previous);
   if(result.intent==="services"||result.intent==="benefits")return guideReply(result.intent);
   const command=commands[result.intent];

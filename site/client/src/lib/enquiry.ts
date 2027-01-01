@@ -1,20 +1,15 @@
 import {catalog} from "../data/catalog.ts";
 
-type Selection={code:string;quantity:number};
-export const quantityLimit=99;
+import {resolveSelection, referenceSubtotalCents, type Selection} from "../../../shared/commerce-selection.ts";
+export {quantityLimit} from "../../../shared/commerce-selection.ts";
 export function selectedLines(cart:Selection[]){
- const quantities = new Map<string,number>();
- for(const row of cart){
-  if(!row||!Number.isSafeInteger(row.quantity)||row.quantity<1)continue;
-  quantities.set(row.code,Math.min(quantityLimit,(quantities.get(row.code)??0)+row.quantity));
- }
- return catalog.filter(p=>quantities.has(p.code)).map(product=>({product,quantity:quantities.get(product.code)!}));
+ return resolveSelection(catalog,cart);
 }
 export const formatReal=(value:number)=>value.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 export function enquiry(cart:Selection[],method:"pickup"|"delivery",coupon=""){
  const lines=selectedLines(cart);
  if(!lines.length)return null;
- const total=lines.reduce((sum,l)=>sum+Math.round(l.product.price*100)*l.quantity,0)/100;
+ const total=referenceSubtotalCents(lines)/100;
  const message=[
   "Olá, Farmaville! Gostaria de confirmar estes itens:",
   ...lines.map(({quantity,product})=>quantity+" × "+product.name+" (#"+product.code+")"),
