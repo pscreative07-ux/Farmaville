@@ -42,7 +42,7 @@
 @media(max-width:760px){.companion-anchor{right:6px;bottom:74px;}.companion-character{width:68px;height:104px;}.companion-body{width:62px;height:88px;}.companion-label{font-size:9px;padding:4px 5px;}.companion-panel{right:12px;bottom:81px;max-height:calc(100dvh - 100px);}.companion-hint{right:69px;bottom:26px;}.is-minimized .companion-character{height:59px;}}
 @media(prefers-reduced-motion:reduce){.motion-on .companion-body,.motion-on .companion-character.is-happy .companion-body{animation:none!important;}}
 /* Never place the companion above an existing cart or quick-view modal. */
-body:has(.cart-drawer-backdrop) .farmaville-companion,body:has(.quick-view-backdrop) .farmaville-companion,body:has([role="dialog"][aria-modal="true"]) .farmaville-companion{visibility:hidden;pointer-events:none;}
+body:has(.cart-drawer-backdrop) .farmaville-companion,body:has(.quick-view-backdrop) .farmaville-companion,body:has([role="dialog"][aria-modal="true"]:not(#companion-panel)) .farmaville-companion{visibility:hidden;pointer-events:none;}
 /* Signature Living Assistant RC9 — richer presence and user-controlled voice. */
 .assistant-rc9 .companion-anchor {right:14px;bottom:22px;}
 .assistant-rc9 .companion-character {width:103px;height:157px;filter:drop-shadow(0 7px 8px #092f3825);}

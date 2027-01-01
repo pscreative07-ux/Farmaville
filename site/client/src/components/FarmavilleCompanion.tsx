@@ -21,6 +21,7 @@ import { voiceBankAvailable,voiceBankEntry,requestBankAudio,type VoiceEntry } fr
 import { decodeJaw,followAudio } from "@/lib/speech-articulation";
 const contact="https://wa.me/5562991089398?text="+encodeURIComponent("Olá, Farmaville! Gostaria de falar com a equipe.");
 const KEY="farmaville-companion-v1";
+const MOBILE_CONVERSATION="(max-width: 760px), (hover: none) and (max-height: 550px)";
 type Position={x:number;y:number};
 type Turn={id:number;question:string;reply:AssistantReply};
 const readPrefs=()=>{try{const p=JSON.parse(localStorage.getItem(KEY)||"{}");return {minimized:p.minimized===true,position:p.position&&Number.isFinite(p.position.x)&&Number.isFinite(p.position.y)?p.position as Position:null,motion:p.motion!==false,sound:p.sound===true,voiceURI:typeof p.voiceURI==="string"?p.voiceURI:""}}catch{return {minimized:false,position:null,motion:true,sound:false,voiceURI:""}}};
@@ -57,6 +58,7 @@ export default function FarmavilleCompanion(){
  const [mouth,setMouth]=useState<boolean|number>(false);
  const voiceReady=voiceBankAvailable;const [preferOriginal,setPreferOriginal]=useState(true);
  const [remoteLoading,setRemoteLoading]=useState(false),[remotePlaying,setRemotePlaying]=useState(false);
+ const preparedAudio=useRef(new Map<string,ArrayBuffer>());
  const remote=useRef<{controller:AbortController;audio?:HTMLAudioElement;url?:string;release?:()=>void}|null>(null);
  const speechBoundary=useRef(0);
  const jawTimeout=useRef<number|undefined>(undefined);
@@ -69,8 +71,9 @@ export default function FarmavilleCompanion(){
  const [turns,setTurns]=useState<Turn[]>([]);
  const activeOffer=useRef<number|null>(null);
  const [confirmedTurn,setConfirmedTurn]=useState<number|null>(null);
- const [mobile,setMobile]=useState(()=>window.matchMedia("(max-width: 760px)").matches);
+ const [mobile,setMobile]=useState(()=>window.matchMedia(MOBILE_CONVERSATION).matches);
  const panel=useRef<HTMLElement>(null);
+ const lastPointerTrigger=useRef<HTMLElement|null>(null);
  const [celebrate,setCelebrate]=useState(false);
  const [hint,setHint]=useState(false);
  const [walking,setWalking]=useState<"perfil-direita"|"perfil-esquerda"|null>(null);
@@ -110,6 +113,17 @@ export default function FarmavilleCompanion(){
  useEffect(()=>{if(location!=="/")return;const areas=["experiencia","categorias","ofertas","assistente","canais","cuidado","catalogo","servicos","contato","programa"];const update=()=>{let current="categorias";for(const id of areas){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<innerHeight*.55)current=id}setArea(current)};update();window.addEventListener("scroll",update,{passive:true});return()=>window.removeEventListener("scroll",update)},[location]);
  useEffect(()=>{const resize=()=>setPosition(p=>p?constrain(p):null);window.addEventListener("resize",resize);return()=>window.removeEventListener("resize",resize)},[]);
  useEffect(()=>{const openGuide=()=>{setChapter("");setAtlasContext(null);setOpen(true);setHint(false)};window.addEventListener("farmaville:open-companion",openGuide);return()=>window.removeEventListener("farmaville:open-companion",openGuide)},[]);
+ useEffect(()=>{
+  const openProduct=(event:Event)=>{
+   const code=(event as CustomEvent).detail;
+   const product=typeof code==="string"?catalog.find(p=>p.code===code):undefined;
+   if(!product)return;
+   clearChat();setAtlasContext(null);setOpen(true);setHint(false);
+   appendTurn("Consultar "+displayProductName(product.name),replyWithContext(product.code,catalog));
+  };
+  window.addEventListener("farmaville:product-assist",openProduct);
+  return()=>window.removeEventListener("farmaville:product-assist",openProduct);
+ },[]);
  useEffect(()=>{const openAtlas=(event:Event)=>{const context=getAtlasSelection((event as CustomEvent).detail);if(!context)return;setChapter("");setAtlasContext(context);setOpen(true);setHint(false)};window.addEventListener(atlasGuideEvent,openAtlas);return()=>window.removeEventListener(atlasGuideEvent,openAtlas)},[]);
  useEffect(()=>{if(cartCount>lastCount.current){setCelebrate(true);setHint(true);window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{setCelebrate(false);setHint(false)},4200)}lastCount.current=cartCount},[cartCount]);
  useEffect(()=>()=>window.clearTimeout(timer.current),[]);
@@ -118,16 +132,23 @@ export default function FarmavilleCompanion(){
  useEffect(()=>{const hide=()=>{if(document.hidden){stopRemote();window.speechSynthesis?.cancel();setSpeaking(false)}};document.addEventListener("visibilitychange",hide);return()=>document.removeEventListener("visibilitychange",hide)},[]);
  useEffect(()=>{if(open){scroller.current?.scrollTo({top:turns.length||chapter?scroller.current.scrollHeight:0,behavior:"auto"});setHint(false)}},[open,turns,thinking,chapter]);
  useEffect(()=>{if(location!=="/"||!pendingSection.current)return;const id=pendingSection.current;pendingSection.current=null;const t=window.setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:reduced?"instant":"smooth"}),80);return()=>clearTimeout(t)},[location]);
- useEffect(()=>{const media=window.matchMedia("(max-width: 760px)");const update=()=>setMobile(media.matches);media.addEventListener("change",update);return()=>media.removeEventListener("change",update)},[]);
+ useEffect(()=>{
+  const remember=(e:Event)=>{
+   const el=e.target instanceof Element?e.target.closest<HTMLElement>("button,a[href],[tabindex]"):null;
+   if(el&&!panel.current?.contains(el))lastPointerTrigger.current=el;
+  };
+  document.addEventListener("pointerdown",remember,true);
+  return()=>document.removeEventListener("pointerdown",remember,true);
+ },[]);
+ useEffect(()=>{const media=window.matchMedia(MOBILE_CONVERSATION);const update=()=>setMobile(media.matches);media.addEventListener("change",update);return()=>media.removeEventListener("change",update)},[]);
  useEffect(()=>{
   if(!open)return;
   const trigger=document.activeElement instanceof HTMLElement?document.activeElement:null;
-  if(trigger===document.body)launch.current?.focus();
-  const restore=trigger===document.body?launch.current:trigger;
+  const restore=trigger===document.body||!trigger?lastPointerTrigger.current??launch.current:trigger;
   panel.current?.querySelector<HTMLElement>("[data-companion-close]")?.focus({preventScroll:true});
   const listener=(e:KeyboardEvent)=>{
    if(e.key==="Escape"){e.preventDefault();setOpen(false);return}
-   if(e.key!=="Tab"||!window.matchMedia("(max-width: 760px)").matches||!panel.current)return;
+   if(e.key!=="Tab"||!window.matchMedia(MOBILE_CONVERSATION).matches||!panel.current)return;
    const items=Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), summary")).filter(el=>el.getClientRects().length>0);
    if(!items.length)return;
    const first=items[0],last=items[items.length-1];
@@ -135,9 +156,38 @@ export default function FarmavilleCompanion(){
    else if(!e.shiftKey&&(!panel.current.contains(document.activeElement)||document.activeElement===last)){e.preventDefault();first.focus()}
   };
   document.addEventListener("keydown",listener);
-  return()=>{document.removeEventListener("keydown",listener);if(restore?.isConnected&&restore.getClientRects().length)restore.focus({preventScroll:true})}
+  return()=>{document.removeEventListener("keydown",listener);queueMicrotask(()=>{if(restore?.isConnected&&restore.getClientRects().length)restore.focus({preventScroll:true})})}
  },[open]);
- useEffect(()=>{if(!open||!mobile)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous}},[open,mobile]);
+ useEffect(()=>{
+  if(!open||!mobile||!panel.current)return;
+  const dialog=panel.current, shell=dialog.closest<HTMLElement>(".farmaville-companion");
+  const previousOverflow=document.body.style.overflow;
+  document.body.style.overflow="hidden";
+  // Inert the routed content (and restore each prior value on close).
+  // aria-modal alone does not keep all touch/screen-reader users inside.
+  const siblings=shell?.parentElement?Array.from(shell.parentElement.children).filter(el=>el!==shell&&el instanceof HTMLElement) as HTMLElement[]:[];
+  const previous=siblings.map(el=>[el,el.inert] as const);
+  for(const el of siblings)el.inert=true;
+  const viewport=window.visualViewport;
+  const update=()=>{
+   const height=Math.round(viewport?.height??window.innerHeight);
+   const top=Math.round(viewport?.offsetTop??0);
+   dialog.style.setProperty("--fv-visible-height",height+"px");
+   dialog.style.setProperty("--fv-visible-top",top+"px");
+   dialog.classList.toggle("fv-keyboard-compact",height<500);
+   // Keep the current answer near the composer when the virtual keyboard opens.
+   if(scroller.current&&dialog.contains(document.activeElement)&&document.activeElement?.tagName==="INPUT"){
+    scroller.current.scrollTop=scroller.current.scrollHeight;
+   }
+  };
+  update();viewport?.addEventListener("resize",update);viewport?.addEventListener("scroll",update);window.addEventListener("resize",update);
+  return()=>{
+   viewport?.removeEventListener("resize",update);viewport?.removeEventListener("scroll",update);window.removeEventListener("resize",update);
+   for(const [el,wasInert] of previous)el.inert=wasInert;
+   document.body.style.overflow=previousOverflow;
+   dialog.style.removeProperty("--fv-visible-height");dialog.style.removeProperty("--fv-visible-top");dialog.classList.remove("fv-keyboard-compact");
+  };
+ },[open,mobile]);
  const areaNames:Record<string,string>={experiencia:"Showroom cinematográfico",ofertas:"Vitrine de coleções",categorias:"Explorar ambientes",catalogo:"Catálogo de produtos",assistente:"Guia virtual",canais:"Como comprar",cuidado:"Guia de cuidado",servicos:"Serviços de saúde",contato:"Informações da loja",programa:"Novidades"};
  function appendTurn(question:string,reply:AssistantReply){if(reply.products?.length||(!reply.care&&reply.scope))lastProductReply.current=reply;
   else if(reply.care||reply.mood==="preocupado"||reply.text.startsWith("Não encontrei")||reply.text.startsWith("Não há itens")||reply.text.startsWith("Não há outras"))lastProductReply.current=undefined;
@@ -169,15 +219,27 @@ export default function FarmavilleCompanion(){
   const controller=new AbortController(),r:{controller:AbortController;audio?:HTMLAudioElement;url?:string;release?:()=>void}={controller};remote.current=r;setRemoteLoading(true);setVoiceNotice("Preparando voz Acolhedora…");
   const timer=window.setTimeout(()=>controller.abort(),15000);
   try{
-   const bytes=await requestBankAudio(entry,controller.signal);if(remote.current!==r)return;if(!bytes)throw Error("unavailable");
-   const track=await decodeJaw(bytes);if(remote.current!==r)return;
+   let bytes=preparedAudio.current.get(entry.id);
+   if(!bytes){
+    bytes=(await requestBankAudio(entry,controller.signal))??undefined;
+    if(remote.current!==r)return;if(!bytes)throw Error("unavailable");
+    if(preparedAudio.current.size>=8)preparedAudio.current.delete(preparedAudio.current.keys().next().value!);
+    preparedAudio.current.set(entry.id,bytes);
+   }
    if(controller.signal.aborted)throw Error("timeout");
-   r.url=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));const audio=new Audio(r.url);r.audio=audio;r.release=followAudio(audio,track,setMouth);
+   r.url=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));const audio=new Audio(r.url);r.audio=audio;
    const done=()=>{if(remote.current===r)stopRemote()};
    audio.onended=done;audio.onerror=()=>{done();setVoiceNotice("A voz personalizada não pôde ser reproduzida.")};audio.onpause=done;
    audio.onplaying=()=>{if(remote.current!==r)return;setRemoteLoading(false);setRemotePlaying(true);setSpeaking(true);setVoiceNotice("Voz Acolhedora • áudio gerado localmente por IA.")};
-   window.dispatchEvent(new CustomEvent(recordedVoiceEvent,{detail:audio}));await audio.play();
-  }catch{if(remote.current===r){stopRemote();setVoiceNotice("Voz personalizada indisponível. Você pode selecionar a voz do navegador nas preferências.")}}
+   window.dispatchEvent(new CustomEvent(recordedVoiceEvent,{detail:audio}));
+   // Invoke playback before decoding, and without an await when the verified
+   // bytes are cached, so restrictive mobile browsers may start from a tap.
+   const started=audio.play();
+   const trackPromise=decodeJaw(bytes);
+   // Attach the jaw envelope only for the still-active playback.
+   void trackPromise.then(track=>{if(remote.current===r)r.release=followAudio(audio,track,setMouth)});
+   await started;
+  }catch(error){if(remote.current===r){const retry=error instanceof DOMException&&error.name==="NotAllowedError"&&preparedAudio.current.has(entry.id);stopRemote();setVoiceNotice(retry?"Áudio pronto. Toque novamente em Ouvir para iniciar a voz Acolhedora.":"Voz personalizada indisponível. Você pode selecionar a voz do navegador nas preferências.")}}
   finally{clearTimeout(timer)}
  }
  function stopRecording(){window.dispatchEvent(new CustomEvent(recordedVoiceEvent));setRecording(false);setRecordingKey(k=>k+1)}

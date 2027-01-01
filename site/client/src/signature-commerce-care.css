@@ -39,3 +39,62 @@
  .farmaville-companion .fv-dialog .companion-panel-header button{min-width:44px}
 }
 @media(max-width:380px){.fv-cart32-lines>li{grid-template-columns:1fr}.fv-cart32-line-controls{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}.fv-cart32-tools{gap:3px}}
+
+/* RC33: the panel is its own modal. Keep the composer inside the visible
+   viewport on mobile (including the keyboard and landscape). */
+@media(max-width:760px),(hover:none) and (max-height:550px){
+ body:has(.farmaville-companion.is-open) .farmaville-companion .companion-panel.fv-dialog{
+  position:fixed;inset:var(--fv-visible-top,0px) 0 auto;width:100%;max-width:none;
+  height:var(--fv-visible-height,100dvh);max-height:var(--fv-visible-height,100dvh);
+  box-sizing:border-box;border:0;border-radius:0;z-index:2000;visibility:visible;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+ }
+ body:has(.farmaville-companion.is-open) .companion-anchor{visibility:hidden}
+ .farmaville-companion .fv-dialog .companion-input{flex-shrink:0}
+ .farmaville-companion .fv-dialog .companion-input button{width:44px;height:44px;flex:0 0 44px}
+ .farmaville-companion .fv-dialog .companion-input input{height:44px;font-size:16px}
+ .farmaville-companion .fv-dialog .companion-settings :is(button,a){min-height:44px}
+ .farmaville-companion .fv-dialog.fv-keyboard-compact .rc14-stage{display:none}
+ .farmaville-companion .fv-dialog.fv-keyboard-compact .companion-disclaimer{display:none}
+ .farmaville-companion .fv-dialog.fv-keyboard-compact .companion-settings.expanded{max-height:76px}
+ .farmaville-companion .fv-dialog.fv-keyboard-compact .companion-conversation{min-height:0}
+}
+
+.fv-mobile-review{display:none}
+@media(max-width:760px){
+ .fv-order{padding-bottom:100px}
+ .fv-order main{padding-top:24px;gap:20px}
+ .fv-order h1{font-size:clamp(40px,10.5vw,55px);margin:13px 0 12px}
+ .fv-order p{font-size:15px;line-height:1.5}
+ .fv-order fieldset{margin-top:20px}
+ .fv-order fieldset button{padding:12px 13px;gap:12px}
+ .fv-cart32-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .fv-cart32-actions button{display:inline-flex;align-items:center;min-width:0;gap:6px;line-height:1.25;padding:0 4px;text-align:left}
+ .fv-cart32-lines>li{padding:14px 0}
+ .fv-cart32-ticket{scroll-margin-top:12px}
+ .fv-cart32-ticket:focus-visible{outline:3px solid #167984;outline-offset:3px}
+ .fv-mobile-review{position:fixed;z-index:40;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffefa;box-shadow:0 -6px 30px #0b49461a;border-top:1px solid #cbded9;padding:10px 16px max(10px,env(safe-area-inset-bottom));color:#073a41}
+ .fv-mobile-review small{font-size:11px;margin:0}
+ .fv-mobile-review strong{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.2}
+ .fv-mobile-review button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;background:#006873;color:white;font-size:14px;font-weight:750;padding:10px 16px;border-radius:12px}
+ body:has(.farmaville-companion.is-open) .fv-mobile-review,body:has([role="alertdialog"][aria-modal="true"]) .fv-mobile-review{visibility:hidden}
+}
+
+/* Contextual guide replaces the floating character on mobile product details,
+   so no mascot obscures the primary transaction control. */
+.fv-product-guide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:1px solid #b5ceca;border-radius:12px;color:#006873;font-size:14px;font-weight:700;background:#fffefa;margin-top:12px;padding:10px}
+.fv-product-guide:hover{background:#e6f6f1}
+.product-page .product-quantity button{width:44px;height:44px}
+.product-page .product-quantity button:disabled{opacity:.38;cursor:not-allowed}
+.product-page .product-fulfillment svg{color:#08727a}
+.product-page .product-add-button{min-height:52px}
+.cart-drawer .cart-drawer-checkout{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;min-height:54px;background:#006873;color:#fff;font-weight:700;font-size:15px;border-radius:14px;text-align:center;line-height:1.3;padding:12px 16px;white-space:normal}
+.cart-drawer .cart-drawer-checkout svg{flex-shrink:0}
+.cart-drawer .cart-drawer-checkout:hover{background:#034449}
+.cart-drawer .drawer-save-cart,.cart-drawer .cart-drawer-clear{min-height:44px}
+.cart-drawer .cart-drawer-line-tools{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));gap:5px;justify-items:end}
+.cart-drawer .cart-drawer-line-tools .line-quantity{grid-column:1/-1;width:max-content}
+.cart-drawer .cart-drawer-line-tools :is(.wishlist-line,.remove-line){display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #cbded9;border-radius:9px;color:#006873}
+@media(max-width:760px),(hover:none) and (max-height:550px){
+ body:has(.product-page) .farmaville-companion .companion-anchor{display:none!important}
+}

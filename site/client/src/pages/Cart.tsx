@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookHeart, Check, MessageCircle, Minus, Plus, Save, ShoppingBag, Store, Trash2, Truck } from "lucide-react";
 import { Link } from "wouter";
 import { useShop } from "@/contexts/ShopContext";
@@ -9,6 +9,14 @@ import ClearCartDialog from "@/components/ClearCartDialog";
 export default function Cart() {
   const { cartLines, cartCount, subtotal, fulfillment, setFulfillment, updateQuantity, removeFromCart, moveToWishlist, saveCart, savedCartAt } = useShop();
   const [savedFeedback, setSavedFeedback] = useState<"saved"|"failed"|null>(null);
+  const review=useRef<HTMLElement>(null), primary=useRef<HTMLDivElement>(null);
+  const [showQuickReview,setShowQuickReview]=useState(false);
+  useEffect(()=>{
+    if(!cartCount||!primary.current)return;
+    const observer=new IntersectionObserver(([entry])=>setShowQuickReview(!entry.isIntersecting),{threshold:.5});
+    observer.observe(primary.current);
+    return()=>{observer.disconnect();setShowQuickReview(false)};
+  },[cartCount]);
   return <div className="fv-order fv-cart32">
     <header>
       <Link href="/#catalogo"><ArrowLeft size={17}/> Catálogo</Link>
@@ -22,7 +30,7 @@ export default function Cart() {
         {cartLines.length ? <>
           <p>Revise os itens e quantidades. A equipe confirma disponibilidade e valores antes de concluir.</p>
           <div className="fv-cart32-actions">
-            <button type="button" className="fv-copy" onClick={()=>{setSavedFeedback(saveCart()?"saved":"failed")}}><Save size={16}/> {savedFeedback==="saved"?"Sacola salva":"Salvar neste dispositivo"}</button>
+            <button type="button" className="fv-copy" onClick={()=>{setSavedFeedback(saveCart()?"saved":"failed")}}><Save size={16}/> {savedFeedback==="saved"?"Sacola salva":"Salvar sacola"}</button>
             <ClearCartDialog className="clear-cart"/>
           </div>
           <ul className="fv-cart32-lines">{cartLines.map(({product,quantity})=>{
@@ -47,7 +55,7 @@ export default function Cart() {
           {savedCartAt&&<p className="fv-cart32-saved" role="status"><Check size={16}/> Sacola salva neste dispositivo.</p>}
         </>:<div className="fv-cart32-empty"><ShoppingBag size={34}/><h2>Sua sacola está vazia.</h2><p>Encontre os produtos que deseja consultar no catálogo.</p><Link className="fv-action" href="/#catalogo">Explorar seleção <ArrowRight size={18}/></Link></div>}
       </section>
-      {cartLines.length>0&&<section className="fv-ticket fv-cart32-ticket">
+      {cartLines.length>0&&<section ref={review} tabIndex={-1} aria-label="Resumo da consulta" className="fv-ticket fv-cart32-ticket">
         <span className="fv-kicker">Sua consulta</span>
         <fieldset><legend>Como prefere receber?</legend>
           <button type="button" aria-pressed={fulfillment==="pickup"} onClick={()=>setFulfillment("pickup")}><Store/><span>Retirar na loja<small>Disponibilidade a confirmar</small></span>{fulfillment==="pickup"&&<Check size={17}/>}</button>
@@ -55,10 +63,14 @@ export default function Cart() {
         </fieldset>
         <div className="fv-sum" aria-live="polite" aria-atomic="true"><span>Subtotal de referência ({cartCount} un.)</span><strong>{formatReal(subtotal)}</strong></div>
         <small>Sem taxas ou descontos. Nenhuma cobrança pelo site.</small>
-        <Link href="/checkout" className="fv-action">Revisar para WhatsApp <ArrowRight size={18}/></Link>
+        <div ref={primary}><Link href="/checkout" className="fv-action">Revisar para WhatsApp <ArrowRight size={18}/></Link></div>
         <p>Confira a mensagem antes de enviá-la à equipe.</p>
         <button type="button" className="fv-help" onClick={()=>window.dispatchEvent(new Event("farmaville:open-companion"))}>Ajuda com a sacola <MessageCircle size={17}/></button>
       </section>}
     </main>
+    {cartCount>0&&showQuickReview&&<div className="fv-mobile-review" aria-label="Resumo rápido da sacola">
+      <div><small>Subtotal estimado</small><strong>{formatReal(subtotal)}</strong></div>
+      <button type="button" onClick={()=>{review.current?.focus({preventScroll:true});review.current?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"start"})}}>Ver resumo <ArrowRight size={17}/></button>
+    </div>}
   </div>;
 }
